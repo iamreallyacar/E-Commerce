@@ -1,16 +1,6 @@
 # Mock E-Commerce App
 
-A full-stack e-commerce web application built as a portfolio project.
-
 ## Purpose
-
-This project shows I can design, build, test and deploy a complete production-style web application from start to finish. It is not a real store. Payments run in test mode and the product catalogue is seed data. Every part a real shop needs is still built properly: authentication, a product catalogue, a cart, checkout, order management and an admin back office.
-
-The goals are to:
-
-- **Show full-stack skills**: a typed frontend, a REST API, a relational database, and authentication with role-based access.
-- **Practise real-world concerns**: input validation, error handling, security basics, testing, CI and deployment.
-- **Have something live to point to**: a deployed demo with seeded data and demo accounts that a recruiter can click through in a few minutes.
 
 ## Scope
 
