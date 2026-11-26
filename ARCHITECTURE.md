@@ -4,7 +4,7 @@ How the store is split into components, what each owns, and how they connect. Ho
 
 ## STRUCTURE
 
-The store is one Next.js app made of nine components. People reach it through their browser, and Stripe reaches it with payment notices. Every request from outside enters through Pages, which is the only component that talks to a browser. Below Pages, each component owns its own data and decisions and reaches other components only through the connections listed here. Every component reads its settings, the database and the time through Environment (CON-22), which the diagram leaves out to stay readable.
+The store is one Next.js app made of nine components. People reach it through their browser, and Stripe reaches it with payment notices. Every request from outside enters through Pages, which is the only component that talks to a browser. The only other ways in are run by the owner: the setup command, which is part of Demo, and the deploy build's settings check, which is part of Environment, so neither needs a connection. Below Pages, each component owns its own data and decisions and reaches other components only through the connections listed here. Every component reads its settings, the database and the time through Environment (CON-22), which the diagram leaves out to stay readable.
 
 ```mermaid
 flowchart LR
@@ -37,29 +37,31 @@ An arrow points from the component that asks to the component that answers. Pict
 
 Every connection is a call inside the store's code, in whichever copy of the store is answering the request (see Hosting), except CON-1, CON-2 and CON-14, which cross the internet over https. Errors come in two kinds. A refusal is an expected outcome with a reason the caller can show or act on, such as "only 3 available"; it is returned, not thrown, and the connection's row lists them. A failure is anything else, such as the database being unreachable; it propagates with its context to Pages, which logs it and shows the framework's error page.
 
+CON-15 belonged to a timer component that the move to Vercel removed, and its number isn't reused.
+
 | ID | From → to | Used by | Sent | Returned | Refusals |
 | --- | --- | --- | --- | --- | --- |
-| CON-1 | Browser → Pages | SYS-1 to SYS-26, SYS-29 to SYS-45, SYS-47, SYS-48, SYS-51 to SYS-54 | Page requests and form submissions over https, with the login cookie when there is one, and the visitor's cart lines from the browser's local storage when a page needs them | Pages, redirects, the login cookie set or cleared, and an instruction to the browser to empty or keep its own cart | Each entry's message from SYS-40, the access messages from SYS-42, and the other messages SYS-1 to SYS-39 quote, shown on the page |
+| CON-1 | Browser → Pages | SYS-1 to SYS-26, SYS-29 to SYS-45, SYS-47, SYS-48, SYS-51 to SYS-54 | Page requests and form submissions over https, with the login cookie when there is one, and the visitor's cart cookie when there is one | Pages, redirects, and the login cookie and visitor's cart cookie set or cleared | Each entry's message from SYS-40, the access messages from SYS-42, and the other messages SYS-1 to SYS-39 quote, shown on the page |
 | CON-2 | Stripe → Pages | SYS-27, SYS-28, SYS-30, SYS-39, SYS-45 | A payment notice: Stripe's signed request body and its signature | 200 when the notice was handled, was already handled, or names an order the store doesn't have; 400 when the signature can't be verified | A failure returns 500, so Stripe sends the notice again later |
 | CON-3 | Pages → Accounts | SYS-1 to SYS-8, SYS-21, SYS-23, SYS-42 | Registration details; email, password and the network address for a login; a login token to look up or end; profile changes | The new or logged-in account with a login token and its end time; the account behind a token (name, email, role, saved address) or none; the saved profile. Never a password or its hash | Email already in use; email or password wrong; too many attempts, with the minutes left; token unknown or ended |
 | CON-4 | Pages → Catalogue | SYS-9 to SYS-13, SYS-35, SYS-36, SYS-38 | A product list request (search, category, price range, sort, page, and who is looking); a product to show; categories to list; staff product and category changes; a request for the low-stock list | Pages of products with what each list shows, including the available count for the viewer; one product; the categories; the staff product list with stock and held units; the low-stock list | Product not found; product off sale; category not found; nothing on this page; a category with this name exists; category still has N products; stock below held units, with the held count |
-| CON-5 | Pages → Cart | SYS-15 to SYS-17, SYS-20 to SYS-22, SYS-24, SYS-49 | A customer's cart to show; a line to add, change or remove; a visitor's cart lines to check or to add to a customer's cart at login | The cart: each line with its product name, current price, quantity, line total and problem if any, the subtotal, and whether checkout can start | Only N available; product no longer available; the cart's problems as above, which Pages shows on the cart |
-| CON-6 | Pages → Orders | SYS-18, SYS-25, SYS-27 to SYS-34, SYS-37, SYS-38, SYS-44, SYS-45 | Before Pages handles a request, end the holds that are due; start paying for a customer, with the shipping address; a payment notice passed on from CON-2; an order to show for a customer (with the payment page reference from Stripe's return address, if any) or for staff; history and staff list requests; a status change; a request for the sales summary | How many due orders were cancelled, are waiting on a payment that succeeded, or couldn't be ended because Stripe couldn't be reached; the address of Stripe's payment page; the order with its status message; pages of orders; the revenue and number of counted orders | The cart can't be bought as it is; payment isn't possible right now; order not found; this order can't be marked as that status; nothing on this page; the notice isn't Stripe's |
+| CON-5 | Pages → Cart | SYS-15 to SYS-17, SYS-19 to SYS-22, SYS-24, SYS-49 | A customer's cart to show; a line to add, change or remove; a visitor's cart lines to check or to add to a customer's cart at login | The cart: each line with its product name, current price, quantity, line total and problem if any, the subtotal, and whether checkout can start | Only N available; product no longer available; the cart's problems as above, which Pages shows on the cart |
+| CON-6 | Pages → Orders | SYS-18, SYS-25 to SYS-34, SYS-37, SYS-38, SYS-43 to SYS-45 | Before Pages handles a request, end the holds that are due; start paying for a customer, with the shipping address and the store's addresses for Stripe to return the customer to; a payment notice passed on from CON-2; an order to show for a customer (with the payment page reference from Stripe's return address, if any) or for staff; history and staff list requests; a status change; a request for the sales summary | How many due orders were cancelled, are waiting on a payment that succeeded, or couldn't be ended because Stripe couldn't be reached; the address of Stripe's payment page; the order with its status message; pages of orders; the revenue and number of counted orders | The cart can't be bought as it is; payment isn't possible right now; order not found; this order can't be marked as that status; nothing on this page; the notice isn't Stripe's |
 | CON-7 | Catalogue → Stock | SYS-9, SYS-13, SYS-35, SYS-38 | Products whose numbers are wanted, and who is looking; a product's new stock; a new product's first stock | For each product, its stock, its held units and the count available to the viewer; the products with low stock, fewest first | Stock below held units, with the held count |
-| CON-8 | Cart → Catalogue | SYS-15, SYS-17, SYS-18, SYS-21, SYS-24, SYS-25 | The products in a cart | For each, its current name, price and whether it is on sale, or that it doesn't exist | None |
+| CON-8 | Cart → Catalogue | SYS-15 to SYS-18, SYS-21, SYS-24, SYS-25 | The products in a cart | For each, its current name, price and whether it is on sale, or that it doesn't exist | None |
 | CON-9 | Cart → Stock | SYS-15 to SYS-17, SYS-21, SYS-25 | The products in a cart and the customer, if any, inside the caller's transaction when there is one | The count available to that customer for each, locking those products' numbers until the transaction ends when asked to | None |
-| CON-10 | Orders → Cart | SYS-18, SYS-25, SYS-27 | A customer's cart to read for paying, inside Orders' transaction; a customer's cart to empty | The checked cart as in CON-5, with the products locked as in CON-9 | None |
+| CON-10 | Orders → Cart | SYS-18, SYS-25, SYS-27 | A customer's cart to read for paying, inside Orders' transaction; a customer's cart to empty | The checked cart as in CON-5, with the products locked as in CON-9; done, for emptying | None |
 | CON-11 | Orders → Stock | SYS-25, SYS-27, SYS-30 | Units to hold for an order and its customer; an order whose holds end; an order whose held units are sold. Always inside Orders' transaction | Done | Not enough available, which can only happen if the caller skipped CON-10's lock, so Orders treats it as a failure |
-| CON-12 | Orders → Payments | SYS-25 to SYS-28, SYS-30, SYS-39, SYS-45 | An order number, its lines, its total and the time its page must end, to open a payment page for; a payment page to end, which Payments answers by reading the page's state from Stripe whenever Stripe refuses to end it; a notice body and signature to verify | The payment page's reference and address; that the page is ended or had already ended, or that its payment already succeeded; the verified notice, saying which order was paid, or that it is about something else | Stripe can't be reached or refused; the notice isn't Stripe's |
+| CON-12 | Orders → Payments | SYS-25 to SYS-30, SYS-39, SYS-45 | An order number, its lines, its total, the time its page must end and the return addresses from Pages, to open a payment page for; a payment page whose state to read; a payment page to end, which Payments answers by reading the page's state from Stripe whenever Stripe refuses to end it; a notice body and signature to verify | The payment page's reference and address; that the page is ended or had already ended, or that its payment already succeeded; the page's state, open, complete or expired; the verified notice, saying which order was paid, or that it is about something else | Stripe can't be reached or refused; the notice isn't Stripe's |
 | CON-13 | Orders → Accounts | SYS-25, SYS-32, SYS-37 | A customer | Their name and email | Account not found |
-| CON-14 | Payments → Stripe | SYS-25, SYS-26, SYS-30, SYS-39, SYS-45, SYS-49, SYS-50 | Over https with the test-mode secret key: create a Checkout Session in yen for the order's lines, with the order number attached, the time the session expires, and the return addresses for success and leaving; expire a Checkout Session; read a Checkout Session | The session's id and payment page address; the expired session, or Stripe's error that it can't be expired; the session with its state: open, complete or expired | Stripe's errors, and no answer within the time limit, which Payments turns into CON-12's refusals |
+| CON-14 | Payments → Stripe | SYS-25, SYS-26, SYS-29, SYS-30, SYS-39, SYS-45, SYS-49, SYS-50 | Over https with the test-mode secret key: create a Checkout Session in yen for the order's lines, with the order number attached, the time the session expires, and the return addresses for success and leaving; expire a Checkout Session; read a Checkout Session | The session's id and payment page address; the expired session, or Stripe's error that it can't be expired; the session with its state: open, complete or expired | Stripe's errors, and no answer within the time limit, which Payments turns into CON-12's refusals |
 | CON-16 | Pages → Demo | SYS-39, SYS-45 | Reset if one is due, before Pages handles a request | Whether a reset ran | None |
-| CON-17 | Demo → Accounts | SYS-39, SYS-46 | The starting accounts, inside Demo's transaction | Done, with every account, login and failed-login count replaced | None |
+| CON-17 | Demo → Accounts | SYS-5, SYS-39, SYS-46 | The starting accounts, inside Demo's transaction | Done, with every account and login replaced. Failed-login counts are kept, so a lockout lasts its full 15 minutes across a reset (SYS-5) | None |
 | CON-18 | Demo → Catalogue | SYS-39, SYS-46 | The starting categories and products, with their fixed ids, inside Demo's transaction | Done, with every category and product replaced | None |
 | CON-19 | Demo → Stock | SYS-39, SYS-46 | The starting stock of each product, inside Demo's transaction | Done, with all stock replaced and every hold removed | None |
 | CON-20 | Demo → Cart | SYS-39, SYS-46 | The starting customer carts, inside Demo's transaction | Done, with every customer cart replaced | None |
-| CON-21 | Demo → Orders | SYS-39, SYS-45, SYS-46 | Inside Demo's transaction: first, end every open payment page; then replace all orders with the starting orders | How many payment pages couldn't be ended; then done | None; pages that couldn't be ended are logged and the reset goes on (SYS-45) |
-| CON-22 | Any component → Environment | SYS-3, SYS-5, SYS-25, SYS-27, SYS-30, SYS-39, SYS-46, SYS-50 | A setting's name; a request for the database or a new transaction; a request for the time | The checked setting's value; the database client or transaction; the current time | None at run time; a missing or wrong setting stops the store at start (SYS-46) |
+| CON-21 | Demo → Orders | SYS-39, SYS-45, SYS-46 | Inside Demo's transaction: first, lock every order, waiting for orders still being created; then end every open payment page; then replace all orders with the starting orders | How many payment pages couldn't be ended; then done | None; pages that couldn't be ended are logged and the reset goes on (SYS-45) |
+| CON-22 | Any component → Environment | SYS-3, SYS-5, SYS-25, SYS-27, SYS-30, SYS-35, SYS-36, SYS-39, SYS-46, SYS-50 | A setting's name; a request for the database or a new transaction; a request for the time | The checked setting's value; the database client or transaction; the current time | None at run time; a missing or wrong setting stops the store at start (SYS-46) |
 
 ## DESIGN
 
@@ -94,16 +96,17 @@ Every connection is a call inside the store's code, in whichever copy of the sto
 
 - Data ownership: each component owns its tables, and only that component's code reads or writes them. Others ask through a connection. All tables live in one database, so work that must happen all or nothing across components runs in one transaction that the caller opens and passes along the connection.
 - Holding the last unit: when a customer starts paying, Orders opens one transaction, reads the cart through Cart, which asks Stock to lock the cart's products' numbers, creates the order and its holds, talks to Stripe, and commits only when everything worked. Another customer starting to pay for the same products waits for that transaction, so two customers can't hold the same last unit (SYS-25). The lock stays held while Stripe is called, so every Stripe call has a time limit of 10 seconds. Every transaction with Stripe calls inside it, which are Orders' when paying and when ending a due hold and Demo's reset, has its own time limit set longer than those calls by the component that opens it.
+- Lock order: every transaction that locks both orders and stock locks the orders first. Starting to pay locks the customer's pending orders before Cart has Stock lock the cart's products, and the payment notice and the end of a hold lock their order before asking Stock. The reset locks every order, in a way that also waits for any order still being created, before it ends payment pages or touches stock. So two of these can't wait on each other, and a payment page opened by a customer still starting to pay when the reset begins is seen and ended by it (SYS-39).
 - Order of Stripe calls when paying again: the new payment page is opened before the earlier one is ended, so if opening fails the earlier order and its page are untouched (SYS-25). If ending the earlier page then fails, the new page is ended and the transaction rolled back; if that also fails, the new page belongs to no order, and a payment on it changes nothing (SYS-28). Both are logged.
-- Cancelling: an order is cancelled only after Stripe confirms its payment page can no longer take payment, by ending it with Stripe's expire call or, when Stripe refuses to expire it, by reading the session and finding it expired. Stripe may give one error for a page that is paid and one that has ended, so Payments always reads the session's state before answering. Before Pages handles any request, it asks Orders to end the holds that are due, so whoever looks at the store sees an order cancelled from the first request after its 30 minutes (SYS-30). If the session is complete, the order is left pending for the payment notice to mark it paid. If Stripe can't be reached, the order stays pending and is tried again at a request a minute or more later, so an outage slows at most one request a minute. Each due order is locked while it is handled, so two copies of the store don't handle it at once, and the Stripe calls for several due orders run at the same time, so a request waits at most one 10-second time limit for them.
-- Payment page end: so that a payment page also stops taking payment while nobody uses the store, Orders gives each page an end 30 minutes after the customer started paying, and Payments sets the session's expiry to that time when it creates the session, or to the earliest time Stripe accepts if that is later. Stripe accepts no expiry sooner than 30 minutes after it creates the session, and Payments creates it just after the customer starts paying, so the page ends within seconds of the end Orders gave it, inside the 31 minutes of SYS-30. The Stripe spike showed Stripe ends the page at its expiry to the second.
+- Cancelling: an order is cancelled only after Stripe confirms its payment page can no longer take payment, by ending it with Stripe's expire call or, when Stripe refuses to expire it, by reading the session and finding it expired. Stripe may give one error for a page that is paid and one that has ended, so whenever Stripe refuses to expire a page, Payments reads the session's state before answering. Before Pages handles any request, it asks Orders to end the holds that are due, so whoever looks at the store sees an order cancelled from the first request after its 30 minutes (SYS-30). If the session is complete, the order is left pending for the payment notice to mark it paid. Whenever an order is left pending, because Stripe can't be reached or because its payment succeeded and the notice hasn't arrived, Orders records when it tried and tries again only at a request a minute or more later, so a missing notice or an outage slows at most one request a minute. Each due order is locked while it is handled, so two copies of the store don't handle it at once, and the Stripe calls for several due orders run at the same time, so a request waits at most one 10-second time limit for them.
+- Payment page end: so that a payment page also stops taking payment while nobody uses the store, Orders gives each page an end 30 minutes after the customer started paying, and Payments sets the session's expiry to that time when it creates the session, or, if that is less than 30 minutes and 30 seconds after Environment's current time, to that later time. Stripe accepts no expiry sooner than 30 minutes after it creates the session, and the Stripe spike found an expiry a little under 30 minutes by the store's clock accepted only sometimes, so the 30 seconds cover the delay and the difference between clocks. Payments creates the session within seconds of the customer starting to pay, so the page ends at most about 30 seconds after the end Orders gave it, inside the 31 minutes of SYS-30. The Stripe spike showed Stripe ends the page at its expiry to the second.
 - Payment notices: only Stripe's checkout.session.completed notice with a paid status marks an order paid, verified with the webhook signing secret, and every other notice changes nothing. Marking paid, selling the held units and emptying the cart happen in one transaction, and only when the order is still pending, so a repeated notice changes nothing (SYS-27, SYS-28).
-- Being confirmed: Stripe's success return address carries the Checkout Session id. The confirmation of a pending order says "Your payment is being confirmed." only when that id matches the order's payment page, which Stripe sends the customer to only after the payment is completed; otherwise it says "This order hasn't been paid yet." (SYS-29). This needs no call to Stripe, so the confirmation works while Stripe is unreachable.
+- Being confirmed: Stripe's success return address carries the Checkout Session id, but that id is also in the payment page's own address, so a matching id alone doesn't prove payment. The confirmation of a pending order says "Your payment is being confirmed." only when that id matches the order's payment page and Payments reads the page from Stripe as complete; otherwise it says "This order hasn't been paid yet." (SYS-29, SYS-44). If Stripe can't be reached for that read, a matching id is taken as enough, so a customer who just paid still sees their payment being confirmed during an outage; at worst a person who edits the address by hand sees that message about their own unpaid order, which changes nothing.
 - Logins: a login is a random token kept in the database and sent to the browser as a cookie that is HttpOnly, Secure and SameSite=Lax, ending 7 days after login. Logout and the demo reset delete the stored token, so the old cookie stops working (SYS-3, SYS-4, SYS-39). Signed tokens such as JWTs were rejected because they can't be ended before they expire.
 - Network address for the lockout: the store reads the visitor's address from the x-real-ip header, which Vercel sets to the address that connected to it. That header can be trusted only because Vercel writes it itself instead of passing on one the visitor sent, as the hosting spike showed. Locally and in system tests nothing sets it, so the test setup sends it in Vercel's place.
 - Server-side checks: every access rule (SYS-42) and entry rule (SYS-40) is checked in Pages' server code, whatever the browser sent; the browser only hides controls a person can't use (SYS-44). Prices always come from Catalogue at the moment of paying, never from the request (SYS-18). Next.js checks that form submissions come from the store's own pages, and no other origin is allowed.
 - Text shown as written: React escapes everything it shows, the store never inserts raw HTML, and a Content Security Policy blocks scripts the store didn't send (SYS-54).
-- Visitor carts: a visitor's cart lives only in the browser's local storage, so the demo reset can't touch it (SYS-19, SYS-39). The starting products have fixed ids, so after a reset a visitor's line for a starting product still finds it, and a line for a product added since finds nothing and is marked "No longer available." (SYS-17).
+- Visitor carts: a visitor's cart lives only in a cookie that Pages sets from the server, so the demo reset can't touch it (SYS-19, SYS-39). The cookie lasts at least 30 days after the cart last changed and is renewed at every change. It isn't kept in the browser's local storage, because Safari deletes storage written by a page's scripts after 7 days of use without a visit, which would break SYS-19 in Safari (SYS-51), while it keeps a cookie set by the server for as long as the cookie asks. The starting products have fixed ids, so after a reset a visitor's line for a starting product still finds it, and a line for a product added since finds nothing and is marked "No longer available." (SYS-17).
 - Money: amounts are whole yen in whole-number types everywhere, which is also how Stripe expects yen (zero-decimal currency).
 - Stripe account: the store's Stripe account is set to Japan, so it pays out in yen and its limits are the yen limits in SYS-49. An account set to another country refuses any payment worth less than that country's minimum after conversion, which the Stripe spike found when ¥50 was refused.
 - Time: every component reads the time from Environment. In the test build, system tests can move that clock forward, which is how the 7-day, 15-minute, 30-minute and 04:00 checks run without waiting. Outside the test build there is no way to move it.
@@ -125,7 +128,7 @@ Each spike is a small throwaway program kept outside the main code and deleted o
 ```mermaid
 flowchart LR
     subgraph Browser
-        LocalCart[(Visitor cart in local storage)]
+        LocalCart[(Visitor cart cookie)]
         Cookie[(Login cookie)]
     end
     subgraph Store [Store on Vercel]
@@ -158,17 +161,17 @@ Each walkthrough below covers the SYS items named in its heading. Every request,
 
 ### Register and log in (SYS-1, SYS-2, SYS-5, SYS-6, SYS-21, SYS-40)
 
-1. The browser sends the form over CON-1, with the visitor's cart lines from local storage.
+1. The browser sends the form over CON-1, with the visitor's cart cookie.
 2. Pages checks the entries against SYS-40 and shows every wrong entry's message if any fail, keeping what was typed (SYS-41).
 3. Pages sends the details to Accounts over CON-3, with the network address from Vercel's header for a login.
 4. Accounts checks the lockout count for that email and address, then the password hash, and answers with a new login token or a refusal. It never returns the password or its hash.
 5. For a customer, Pages sends the visitor's lines to Cart over CON-5, which adds them to the customer's cart. Cart checks each product with Catalogue over CON-8 and Stock over CON-9, so a line over the available count is kept and marked.
-6. Pages sets the login cookie and tells the browser to empty its own cart. For staff, it does the same without step 5.
+6. Pages sets the login cookie and clears the visitor's cart cookie. For staff, it does the same without step 5.
 
 ### Log out (SYS-4, SYS-21)
 
 1. Pages sends the token to Accounts over CON-3, which deletes it.
-2. Pages clears the cookie and tells the browser its cart is empty, since the customer's cart stays with the account.
+2. Pages clears the login cookie and sets no visitor's cart cookie, so the browser's cart is empty, since the customer's cart stays with the account.
 
 ### Profile (SYS-8, SYS-23)
 
@@ -181,6 +184,8 @@ Each walkthrough below covers the SYS items named in its heading. Every request,
 2. Pages sends them to Catalogue over CON-4, with the customer if one is logged in.
 3. Catalogue finds the matching products that are on sale and asks Stock over CON-7 for their available counts for that viewer.
 4. Catalogue returns the page; Pages shows each count, or "Out of stock" at 0, and the browser replaces any picture that doesn't load with "No picture available" (SYS-14).
+5. A product page asks Catalogue over CON-4 for that one product, which Catalogue refuses as not found or off sale, and otherwise returns with its available count from Stock over CON-7 as in step 3 (SYS-13).
+6. The category list asks Catalogue over CON-4 for the categories (SYS-12).
 
 ### Customer cart (SYS-15 to SYS-17, SYS-20, SYS-49)
 
@@ -191,10 +196,10 @@ Each walkthrough below covers the SYS items named in its heading. Every request,
 
 ### Visitor cart (SYS-15 to SYS-17, SYS-19)
 
-1. The browser keeps the cart lines in local storage, where they stay until the browser's storage is cleared.
-2. To add or change a line, or to show the cart, the browser sends its lines and the change to Pages over CON-1, and Pages sends them to Cart over CON-5 to check.
+1. The browser keeps the cart lines in the visitor's cart cookie, which Pages set, and sends it with every request over CON-1.
+2. To add or change a line, or to show the cart, Pages sends the cookie's lines and the change to Cart over CON-5 to check.
 3. Cart checks them as in step 2 of Customer cart, with no customer, and returns the checked cart or the refusal.
-4. The browser saves the lines only if Cart accepted them, and Pages shows the cart.
+4. Pages sets the cookie to the new lines only if Cart accepted them, and shows the cart.
 
 ### Checkout steps (SYS-22 to SYS-24)
 
@@ -202,12 +207,12 @@ Each walkthrough below covers the SYS items named in its heading. Every request,
 2. The address step is filled in from Accounts as in Profile. Pages checks the entered address against SYS-40, and the browser keeps it in the checkout form until Pay; it is never saved to the profile.
 3. The review step asks Cart for the cart again and shows it with the address. Going back changes nothing anywhere.
 
-### Start paying (SYS-18, SYS-25, SYS-26, SYS-43, SYS-45)
+### Start paying (SYS-18, SYS-25, SYS-26, SYS-32, SYS-43, SYS-45)
 
 1. Pressing Pay sends the address to Pages over CON-1, which checks it against SYS-40 and sends it with the customer to Orders over CON-6. Any price in the request is ignored.
-2. Orders opens a transaction from Environment over CON-22 and reads the cart from Cart over CON-10. Cart checks it as in Customer cart and has Stock lock the products' numbers. If checkout can't start, Orders rolls back and Pages shows the cart with its problems.
+2. Orders opens a transaction from Environment over CON-22, locks the customer's pending orders (Lock order in Design rules), and reads the cart from Cart over CON-10. Cart checks it as in Customer cart and has Stock lock the products' numbers. If checkout can't start, Orders rolls back and Pages shows the cart with its problems.
 3. Orders creates a pending order with a new order number, the customer's name from Accounts over CON-13, the address, and each line's name and price from Cart, and asks Stock over CON-11 to hold its units.
-4. Orders asks Payments over CON-12 to open a payment page that ends 30 minutes after this start, and Payments creates a Checkout Session with Stripe over CON-14. If Stripe can't be reached or refuses, Orders rolls back and Pages shows "Payment isn't possible right now. Your cart is kept, so please try again later."
+4. Orders asks Payments over CON-12 to open a payment page that ends 30 minutes after this start, with the return addresses Pages sent, and Payments creates a Checkout Session with Stripe over CON-14. If Stripe can't be reached or refuses, Orders rolls back and Pages shows "Payment isn't possible right now. Your cart is kept, so please try again later."
 5. If the customer had an earlier pending order, Orders asks Payments over CON-12 to end its payment page. If Stripe confirms, Orders cancels that order and asks Stock over CON-11 to end its holds. If Stripe can't, or says that payment already succeeded, Orders asks Payments to end the new page, rolls back, and Pages shows the same message as in step 4.
 6. Orders commits and returns the payment page's address, and Pages sends the browser to Stripe.
 7. On Stripe's page, a successful test card sends the browser to the confirmation with the session id, a declined card stays on Stripe's page, and leaving sends the browser to the cart (SYS-26).
@@ -222,14 +227,15 @@ Each walkthrough below covers the SYS items named in its heading. Every request,
 ### Confirmation and own orders (SYS-29, SYS-31 to SYS-33)
 
 1. Pages sends the order number, the customer and any session id from Stripe's return address to Orders over CON-6.
-2. Orders answers "Order not found." for an order that isn't this customer's or doesn't exist, and otherwise returns the order as it was kept at paying, with its status message chosen as in Being confirmed in Design rules.
-3. For the history, Orders returns the customer's paid, shipped and delivered orders, newest first, 20 to a page.
+2. For a pending order whose payment page matches that session id, Orders asks Payments over CON-12 to read the page's state, which Payments does with Stripe over CON-14.
+3. Orders answers "Order not found." for an order that isn't this customer's or doesn't exist, and otherwise returns the order as it was kept at paying, with its status message chosen as in Being confirmed in Design rules.
+4. For the history, Orders returns the customer's paid, shipped and delivered orders, newest first, 20 to a page.
 
 ### Hold ends after 30 minutes (SYS-30, SYS-45)
 
 1. Before handling any request, and after the reset check in Demo reset and setup, Pages asks Orders over CON-6 to end the holds that are due.
 2. Orders finds the pending orders started 30 minutes ago or more, by Environment's clock, leaving out those it tried less than a minute ago, and for each asks Payments over CON-12 to end its payment page, which Payments does with Stripe over CON-14.
-3. When Stripe confirms, or Payments finds the page had already ended, Orders cancels the order and asks Stock over CON-11 to end its holds, in one transaction. The cart isn't touched, so it keeps its lines. When Payments finds the payment already succeeded, Orders leaves the order pending for the notice. When Stripe can't be reached, Orders leaves it pending, records when it tried, and tries again at a request a minute or more later.
+3. When Stripe confirms, or Payments finds the page had already ended, Orders cancels the order and asks Stock over CON-11 to end its holds, in one transaction. The cart isn't touched, so it keeps its lines. When Payments finds the payment already succeeded, Orders leaves the order pending for the notice. When Stripe can't be reached, Orders leaves it pending too. In both cases Orders records when it tried and tries again only at a request a minute or more later.
 4. Pages then handles the request, so what it shows already counts the cancelled orders' units as available.
 5. While nobody uses the store, Stripe still ends the page at the end Orders gave it (Payment page end in Design rules), so it stops taking payment, and the order is cancelled at the next request.
 
@@ -249,7 +255,7 @@ Each walkthrough below covers the SYS items named in its heading. Every request,
 ### Demo reset and setup (SYS-39, SYS-45, SYS-46)
 
 1. Before handling any request, whether a page, a form or a Stripe notice, Pages asks Demo over CON-16 to reset if one is due. One is due when no reset has run since the most recent 04:00 Japan time, by Environment's clock, so the reset runs at the first request after 04:00, and a reset missed while nobody used the store runs at the next request. Demo opens one transaction for the check and the whole reset, and first takes a lock that lasts until that transaction ends, since Neon's pooled connection doesn't keep a lock past a transaction. So when several requests arrive at once, only one runs the reset, and the others wait for it and then find no reset due. A payment page opened before 04:00 can still take payment until that first request ends it, and never past the end Orders gave it (Payment page end in Design rules); a payment made on it is for an order the reset removes, so its notice changes nothing (SYS-28, SYS-30, SYS-39).
-2. In that transaction, Demo asks Orders over CON-21 to end every open payment page, which Orders does through Payments over CON-12 and Payments with Stripe over CON-14, with the Stripe calls run at the same time. Pages that can't be ended are logged and the reset goes on.
+2. In that transaction, Demo asks Orders over CON-21 to lock every order, which waits for any customer still starting to pay (Lock order in Design rules), and then to end every open payment page, which Orders does through Payments over CON-12 and Payments with Stripe over CON-14, with the Stripe calls run at the same time. Pages that can't be ended are logged and the reset goes on.
 3. In the same transaction, Demo gives each component its part of the starting data: Orders over CON-21, Cart over CON-20, Stock over CON-19, Catalogue over CON-18 and Accounts over CON-17. Accounts' part deletes every login, so everyone is logged out. Demo records the time of the reset and commits.
 4. Visitor carts aren't touched, because they live in browsers.
 5. Setting the store up runs the same reset once from the setup command, which is part of Demo, so the starting data is the same at setup and at every reset.
@@ -266,7 +272,7 @@ Each component's file in MODULES/ is written in the first milestone that touches
 
 - Responsibility: everything a browser sees and sends: pages, forms, and the endpoint for Stripe's notices.
 - Implements: SYS-1 to SYS-45, SYS-47, SYS-48, SYS-51 to SYS-54.
-- Owns: the visitor's cart in the browser's local storage; the checkout address until Pay; the login cookie; which pages and actions each role may use (SYS-42); the entry rules and their messages (SYS-40, SYS-41); the work done before every request and its order (the reset check, then ending due holds); taking the visitor's network address from Vercel's header; how things are shown, including prices, dates in Japan time, addresses (SYS-52), the picture placeholder (SYS-14) and layouts for both screen sizes (SYS-48); and the Content Security Policy (SYS-54).
+- Owns: the visitor's cart cookie; the checkout address until Pay; the addresses Stripe returns the customer to; the login cookie; which pages and actions each role may use (SYS-42); the entry rules and their messages (SYS-40, SYS-41); the work done before every request and its order (the reset check, then ending due holds); taking the visitor's network address from Vercel's header; how things are shown, including prices, dates in Japan time, addresses (SYS-52), the picture placeholder (SYS-14) and layouts for both screen sizes (SYS-48); and the Content Security Policy (SYS-54).
 - Connections: CON-1, CON-2, CON-3, CON-4, CON-5, CON-6, CON-16, CON-22.
 - Module design: [MODULES/pages.md](MODULES/pages.md).
 
@@ -281,7 +287,7 @@ Each component's file in MODULES/ is written in the first milestone that touches
 ### Catalogue
 
 - Responsibility: what the shop sells and how customers find it.
-- Implements: SYS-9 to SYS-13, SYS-15, SYS-17, SYS-21, SYS-35, SYS-36, SYS-38 to SYS-40.
+- Implements: SYS-9 to SYS-13, SYS-15 to SYS-18, SYS-21, SYS-24, SYS-25, SYS-35, SYS-36, SYS-38 to SYS-40.
 - Owns: products with their name, description, price, pictures, category, on-sale state and time added; categories. Decides which products are shown, search, filter, sort and paging (SYS-9 to SYS-11), that category names are unique, and that only an empty category can be deleted (SYS-36).
 - Connections: CON-4, CON-7, CON-8, CON-18, CON-22.
 - Module design: [MODULES/catalogue.md](MODULES/catalogue.md).
@@ -297,7 +303,7 @@ Each component's file in MODULES/ is written in the first milestone that touches
 ### Cart
 
 - Responsibility: what each customer means to buy, and whether it can be bought as it is.
-- Implements: SYS-15 to SYS-18, SYS-20 to SYS-22, SYS-24, SYS-25, SYS-27, SYS-39, SYS-49.
+- Implements: SYS-15 to SYS-22, SYS-24, SYS-25, SYS-27, SYS-39, SYS-49.
 - Owns: customers' carts. Decides how lines join (one line per product, quantities added), each line's problem (SYS-17), and whether checkout can start, including the ¥99,999,999 limit (SYS-49). Checks visitors' lines the same way without keeping them.
 - Connections: CON-5, CON-8, CON-9, CON-10, CON-20, CON-22.
 - Module design: [MODULES/cart.md](MODULES/cart.md).
@@ -313,8 +319,8 @@ Each component's file in MODULES/ is written in the first milestone that touches
 ### Payments
 
 - Responsibility: talking to Stripe.
-- Implements: SYS-25 to SYS-28, SYS-30, SYS-39, SYS-45, SYS-49, SYS-50.
-- Owns: no stored data. Decides how an order becomes a Checkout Session, including the earliest expiry Stripe accepts, how Stripe's answers and errors become CON-12's answers and refusals, the 10-second time limit, and whether a notice is Stripe's.
+- Implements: SYS-25 to SYS-30, SYS-39, SYS-45, SYS-49, SYS-50.
+- Owns: no stored data. Decides how an order becomes a Checkout Session, including its expiry and the 30-second margin, how Stripe's answers and errors become CON-12's answers and refusals, the 10-second time limit, and whether a notice is Stripe's.
 - Connections: CON-12, CON-14, CON-22.
 - Module design: [MODULES/payments.md](MODULES/payments.md).
 
@@ -329,7 +335,7 @@ Each component's file in MODULES/ is written in the first milestone that touches
 ### Environment
 
 - Responsibility: what the store runs on: its settings, its database connection and its clock.
-- Implements: SYS-46, SYS-50, the clock behind SYS-3, SYS-5, SYS-30 and SYS-39, and the transactions behind SYS-25, SYS-27, SYS-30 and SYS-39.
+- Implements: SYS-46, SYS-50, the clock behind SYS-3, SYS-5, SYS-30 and SYS-39, and the transactions behind SYS-25, SYS-27, SYS-30, SYS-35, SYS-36 and SYS-39.
 - Owns: the settings and their checks, including refusing a key that isn't a Stripe test-mode key; the database client and transactions; the current time, and in the test build only, a way to move it.
 - Connections: CON-22.
 - Module design: [MODULES/environment.md](MODULES/environment.md).
