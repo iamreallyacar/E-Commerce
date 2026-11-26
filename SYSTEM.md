@@ -333,12 +333,13 @@ Staff can mark a paid order as shipped and a shipped order as delivered, and eve
 
 ### SYS-35 Staff product tools
 
-Serves: REQ-26.1, REQ-26.2, REQ-26.3, REQ-26.4, REQ-26.5, REQ-26.6, REQ-26.7, REQ-2.1.
+Serves: REQ-26.1, REQ-26.2, REQ-26.3, REQ-26.4, REQ-26.5, REQ-26.6, REQ-26.7, REQ-26.8, REQ-2.1.
 
 Staff see every product, newest first, 20 to a page, with its price, stock, held units and whether it is on sale; they can add a product, which goes on sale at once, change one, and take it off sale or put it back, with every entry following SYS-40.
 
 - Check: add "Cotton Camp Towel" with a description, ¥1,600, stock 10, category Cooking and one picture address. A visitor searching for "towel" finds it with that picture.
 - Check: change its price to ¥1,800 and stock to 12. Its product page shows ¥1,800 and "12 available".
+- Check: add "Kindling Bundle" at ¥50. It is saved and its product page shows "¥50".
 - Check: save with an empty name, a price of 0, -1, 49 or 1600.5, a stock of -1 or 2.5, or no category. Nothing is saved and the wrong entry shows its message, with the other entries still filled in.
 - Check: take "Candle Lantern", which is in past orders, off sale. Visitors see it as SYS-9, SYS-13 and SYS-17 describe, past orders still show it, and the staff list shows it marked "Off sale". Putting it back makes it findable and buyable again.
 - Check: with Jo paying for a candle, take the candle off sale, then let Jo pay. The order becomes paid.
