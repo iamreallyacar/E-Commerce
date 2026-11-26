@@ -1,112 +1,38 @@
 # Mock E-Commerce App
 
-## Purpose
+## OVERVIEW
 
-## Scope
+A full-stack online store for Hoshizora Camp Supply, a made-up camping shop in Japan.
 
-The scope is deliberately small. It covers enough to make the app a *complete* store, where a customer can go from browsing to a paid order and an admin can fulfil it, and nothing more. Anything outside this list is a stretch goal.
+The stack is not chosen yet. It is decided in the architecture layer and listed here once chosen.
 
-### In scope (MVP)
+## PURPOSE
 
-#### 1. Accounts & authentication
-- Register, log in and log out with email and password (passwords hashed).
-- Session or JWT-based authentication, with protected routes on both client and server.
-- Two roles: **customer** and **admin**.
-- A basic profile page where customers can view and edit their name and shipping address.
+Hoshizora Camp Supply is a made-up small camping shop near the Fuji Five Lakes in Japan. It sells gear for relaxed, small-group camping, such as stoves, titanium mugs, tarps, sleeping bags, lanterns and firewood. It has a small team, a few hundred products and no online store, so it can only sell to people who walk in.
 
-#### 2. Product catalogue
-- A product list page with pagination.
-- Search by name, filter by category and price range, and sort by price or newest.
-- A product detail page with images, description, price and stock status.
-- Categories (one level deep is enough).
+This app is the online store Hoshizora Camp Supply needs. Customers can browse products, pay for an order and track it, from a phone or a computer. Staff can manage products, see how the shop is doing and what needs restocking, and ship orders.
 
-#### 3. Shopping cart
-- Add, update the quantity of, and remove items.
-- The cart persists for logged-in users (stored on the server). Guests use local storage, and the guest cart merges into the account cart on login.
-- Subtotal is calculated on the server. The client is never trusted for prices.
-- Stock is checked, so a customer cannot add more items than are available.
+The company is invented to give the project a realistic target. It takes its mood from laid-back camping stories, but its name, products and pictures are its own and borrow nothing from them. When a feature or design choice is unclear, ask "what would Hoshizora Camp Supply need?" The app is also a practice and portfolio project, so anyone should be able to try it live, both as a customer and as staff. It takes test payments only and never handles real money.
 
-#### 4. Checkout & payments
-- A checkout flow: shipping address, then order review, then payment.
-- Payment through **Stripe in test mode** (Checkout or Payment Intents), confirmed by a webhook.
-- An order is created as `pending` and moves to `paid` only after the webhook confirms payment.
-- Stock goes down when an order is paid.
-- An order confirmation page, with an optional confirmation email.
+## SCOPE
 
-#### 5. Orders
-- Customers can see their order history and the details of each order.
-- Order statuses: `pending` → `paid` → `shipped` → `delivered`, with `cancelled` also possible.
+The scope is deliberately small. It covers enough to make the app a complete store, where a customer can go from browsing to a paid order and staff can fulfil it, and nothing more. The details of each area live in [REQUIREMENTS/](REQUIREMENTS/README.md).
 
-#### 6. Admin dashboard
-- Create, edit and delete products and categories, including image upload or image URLs.
-- See all orders, filter them by status, and update an order's status.
-- Simple overview stats: total revenue, number of orders and low-stock products.
+The app does:
 
-#### 7. Quality & engineering
-- Input validation on every API endpoint, with consistent error responses.
-- Basic security: password hashing, rate limiting on authentication routes, a CORS configuration, and secrets kept in environment variables.
-- **Tests**: unit tests for core business logic (cart totals, stock checks, order state changes) and a few end-to-end tests for the main flows (sign up → add to cart → checkout).
-- **CI**: lint, type-check and tests run on every push or pull request (GitHub Actions).
-- **Deployment**: a live demo with a hosted database, seed data and demo accounts listed below.
-- A responsive UI that works on mobile and desktop.
+- Customer accounts, and staff accounts that alone can use the staff tools
+- A product catalogue with search, filters and categories
+- A shopping cart for visitors and logged-in customers
+- Checkout with test payments
+- Order history and order status tracking
+- Staff tools for products, categories and orders
+- A live demo anyone can try
 
-### Out of scope (stretch goals)
+The app does not:
 
-These are left out on purpose so the project can actually be finished. Any of them can be added later:
+- Take real payments or handle real money
+- Do anything listed in [REQUIREMENTS/BACKLOG.md](REQUIREMENTS/BACKLOG.md), which holds the features a reader might expect from a store but that are left out of this version
 
-- Product reviews and ratings
-- Wishlists
-- Discount codes and coupons
-- Product variants (size and colour)
-- Real shipping-rate or tax calculation
-- Multiple currencies or languages
-- OAuth or social login, and password reset by email
-- Recommendations and "related products"
-- Multi-vendor or marketplace features
-- Real (live-mode) payments
-
-## Core user flows
-
-**Customer:** browse or search → view product → add to cart → log in or register → enter shipping → pay (Stripe test card `4242 4242 4242 4242`) → see confirmation → view order in history.
-
-**Admin:** log in → add or edit a product → see the new paid order → mark it as shipped.
-
-## Data model (overview)
-
-| Entity      | Key fields                                                             |
-|-------------|------------------------------------------------------------------------|
-| User        | id, name, email, passwordHash, role, address                           |
-| Category    | id, name, slug                                                         |
-| Product     | id, name, slug, description, price, stock, images, categoryId          |
-| Cart        | id, userId                                                             |
-| CartItem    | id, cartId, productId, quantity                                        |
-| Order       | id, userId, status, total, shippingAddress, paymentId, createdAt       |
-| OrderItem   | id, orderId, productId, quantity, unitPrice *(copied at purchase time)* |
-
-## Tech stack
-
-_To be decided._ Fill this in once the stack is chosen, for example:
-
-- **Frontend:** React / Next.js with TypeScript, Tailwind CSS
-- **Backend:** Node.js (Express / Next.js API routes) with TypeScript
-- **Database:** PostgreSQL with Prisma ORM
-- **Payments:** Stripe (test mode)
-- **Testing:** Vitest / Jest, Playwright
-- **CI/CD & hosting:** GitHub Actions, Vercel / Render / Railway
-
-## Getting started
-
-_Setup instructions will go here once the project is scaffolded (install, environment variables, database migration and seed, run the app)._
-
-## Live demo
-
-_Link and demo accounts will go here once the app is deployed._
-
-| Role     | Email                | Password |
-|----------|----------------------|----------|
-| Customer | _tbd_                | _tbd_    |
-| Admin    | _tbd_                | _tbd_    |
-
-## License
+## LICENSE
 
 [MIT](LICENSE)
