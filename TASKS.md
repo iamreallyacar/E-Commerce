@@ -2,13 +2,13 @@
 
 ## STATUS
 
-Current layer: architecture. The draft is written and both spikes have run; the check, review and gate are still to do.
+Current layer: planning the milestones. The top three layers have passed their gates.
 
 | Layer | Gate passed |
 | --- | --- |
 | Requirements | 2026-11-26, passed again 2026-11-26 after the ¥50 lowest price, and again 2026-11-26 after the clash fixes |
 | System design | 2026-11-26, passed again 2026-11-26 after SYS-39 moved the reset to the first use after 04:00, and again 2026-11-26 after SYS-45 covered the confirmation while Stripe is down |
-| Architecture | not yet |
+| Architecture | 2026-11-26 |
 
 ## MILESTONES
 
@@ -16,15 +16,11 @@ Written once the architecture passes its gate.
 
 ## HANDOVER
 
-2026-11-26: the architecture draft is in [ARCHITECTURE.md](ARCHITECTURE.md) on the architecture branch. The stack was chosen in chat: Next.js full-stack. Hosting first went to the owner's home Proxmox server through Tailscale Funnel, then moved in chat to Vercel's free Hobby plan with the database on Neon's free plan, so that the public demo doesn't reach into the owner's home network. With no timers on Vercel, the demo reset and the end of holds run at the first request after they are due (see Hosting in DESIGN). Every TO SORT note has been placed, and the old data model table was dropped because data fields belong to module design; it is still in git history for the MODULES files.
+2026-11-26: the requirements, system design and architecture layers have all passed their gates, and the architecture branch is merged into main. The next session writes MILESTONES in this file, as MILESTONES in WORKFLOW in [CLAUDE.md](CLAUDE.md) describes, with the walking skeleton first.
 
-The move to request-time work changed SYS-39 so the reset happens at the first use of the store after 04:00, and the system design gate passed again on 2026-11-26.
+Hosting is Vercel's free Hobby plan with the database on Neon's free plan, both in Singapore (see Hosting in DESIGN in [ARCHITECTURE.md](ARCHITECTURE.md#hosting)). The owner has accounts on both and no projects yet; the walking skeleton creates the real ones, and the owner deletes or creates projects on the websites when the Vercel CLI asks for a person's approval. Installing Prisma 7 with npm 11 needs `npm install-scripts approve @prisma/engines prisma`, which DEVELOPER SETUP in GUIDE.md will need to say.
 
-Both spikes ran on 2026-11-26 and their results are in Spikes in DESIGN in [ARCHITECTURE.md](ARCHITECTURE.md#spikes). Their throwaway code is deleted, and so are the spike's Vercel and Neon projects; the walking skeleton creates the real ones. Installing Prisma 7 with npm 11 needs `npm install-scripts approve @prisma/engines prisma`, which DEVELOPER SETUP in GUIDE.md will need to say.
-
-The Stripe account is a sandbox (test mode only) named Hoshizora Camp Supply, set to Japan during the spike. Its test secret key is kept as STRIPE_SECRET_KEY in ~/spikes/stripe/.env, outside the repo, for the walking skeleton. The Stripe CLI v1.55.15 is in /usr/local/bin and logged in to that sandbox.
-
-The next session runs the architecture check, has a subagent review it against SYSTEM.md, fixes what it finds, and presents the gate.
+The Stripe account is a sandbox (test mode only) named Hoshizora Camp Supply and set to Japan. Its test secret key is kept as STRIPE_SECRET_KEY in ~/spikes/stripe/.env, outside the repo, for the walking skeleton. The Stripe CLI v1.55.15 is in /usr/local/bin and logged in to that sandbox; it forwards notices to this computer and prints the webhook signing secret.
 
 When the walking skeleton is planned, it sets up VERIFICATION TOOLS in [CLAUDE.md](CLAUDE.md) and TESTING.md, with lint, type-check and every test level run in GitHub Actions on every push and pull request.
 
@@ -54,4 +50,5 @@ When the walking skeleton is planned, it sets up VERIFICATION TOOLS in [CLAUDE.m
 | Go back up: SYS-45 confirmation while Stripe is down and SYS-5 lockout across the reset, system design gate passed again | passed 2026-11-26 |
 | Run the architecture check and fix what fails | done |
 | Subagent review of the architecture, findings fixed | done, two rounds |
-| Architecture approval gate | to do |
+| Architecture approval gate | passed 2026-11-26 |
+| Write MILESTONES, starting with the walking skeleton | to do |
