@@ -94,7 +94,7 @@ The product list shows only products on sale, 20 to a page, each with its name, 
 
 ### SYS-10 Search by name
 
-Serves: REQ-9.1, REQ-9.2.
+Serves: REQ-9.1, REQ-9.2, REQ-1.1.
 
 A search shows the products on sale whose name contains the search text anywhere, ignoring capitals and spaces at both ends of the search, and an empty search shows every product on sale.
 
@@ -143,7 +143,7 @@ A picture whose web address can't be loaded is replaced by "No picture available
 
 ### SYS-15 Add to the cart
 
-Serves: REQ-13.1, REQ-13.2, REQ-14.1, REQ-22.1.
+Serves: REQ-13.1, REQ-13.2, REQ-14.1, REQ-22.1, REQ-1.1.
 
 Adding a quantity of a product to the cart puts it on that product's one line, and is refused with "Only N available." and no change when the line would then hold more than are available.
 
@@ -251,7 +251,7 @@ Pressing Pay checks every line again and, if all can be bought, cancels the cust
 
 ### SYS-26 Pay on Stripe's payment page
 
-Serves: REQ-20.1, REQ-20.2, REQ-20.3, REQ-21.2.
+Serves: REQ-20.1, REQ-20.2, REQ-20.3, REQ-21.2, REQ-1.1.
 
 The customer enters card details on Stripe's own payment page, in Stripe's test mode, where a test card that succeeds returns them to the confirmation, a declined card is refused and can be retried, and leaving the page returns them to the cart with the order still pending.
 
@@ -280,7 +280,7 @@ An order is marked paid only by a notice the store can verify came from Stripe, 
 
 ### SYS-29 Confirmation
 
-Serves: REQ-23.1, REQ-23.2.
+Serves: REQ-23.1, REQ-23.2, REQ-1.1.
 
 After paying, the customer sees their order's confirmation with its order number, lines, total, shipping address and status, which says "Paid" once the payment is accepted, "Your payment is being confirmed." until then, and "This order was cancelled because it wasn't paid in time." if it was cancelled.
 
@@ -298,7 +298,7 @@ An order still pending between 30 and 32 minutes after its customer started payi
 
 ### SYS-31 Order history
 
-Serves: REQ-24.1, REQ-24.5.
+Serves: REQ-24.1, REQ-24.5, REQ-1.1.
 
 A customer's order history lists their paid, shipped and delivered orders, newest first, 20 to a page, each with its order number, date, status and total, and lists no pending or cancelled orders.
 
