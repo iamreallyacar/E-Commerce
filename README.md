@@ -4,7 +4,7 @@
 
 A full-stack online store for Hoshizora Camp Supply, a made-up camping shop in Japan.
 
-The stack is not chosen yet. It is decided in the architecture layer and listed here once chosen.
+Stack: TypeScript, Next.js, PostgreSQL and Stripe in test mode, running in Docker on a home server and reached through Tailscale Funnel. The full list and the reasons are in DESIGN in [ARCHITECTURE.md](ARCHITECTURE.md#design).
 
 ## PURPOSE
 
