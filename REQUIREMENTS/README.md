@@ -15,7 +15,7 @@ What the current version must do for its users, one file per area. How requireme
 - Available: how many units of a product a customer can add and buy: the stock minus the units held for other customers who are paying right now (see REQ-22).
 - Low stock: 5 or fewer in stock, counting units held for customers who are paying.
 - Start paying: pressing Pay on the review step of checkout. Unless something stops it (REQ-14.4, REQ-20.4), this creates the order as pending and holds its units (REQ-22).
-- Prices: all prices are in Japanese yen, in whole yen, shown like ¥2,400.
+- Prices: all prices are in Japanese yen, in whole yen, shown like ¥2,400. The lowest price a product can have is ¥50.
 - Shipping address: a postcode of 7 digits written like 401-0301, a prefecture, a city and a street address, all required, plus an optional line for the building and room. Orders are sent to the customer's account name, and the store only ships within Japan.
 - On sale: a product customers can see. Staff can take a product off sale and put it back (see REQ-26).
 

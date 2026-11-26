@@ -13,6 +13,7 @@ Staff can add products, change them, and take them off sale or put them back.
 - REQ-26.5: Given "Candle Lantern" is off sale, when staff put it back on sale, then visitors can find and buy it again.
 - REQ-26.6: Given Jo has started paying for a candle, when staff take the candle off sale, then Jo can still finish paying for it.
 - REQ-26.7: Given 10 candles in stock with 2 held for customers who are paying, when staff try to set the stock to 1, then the change is refused and they are told 2 are held.
+- REQ-26.8: Given staff are adding "Kindling Bundle", when they enter a price of ¥50 and save, then it is saved and visitors see ¥50.
 
 ## REQ-27 Manage categories
 
