@@ -55,6 +55,7 @@ Reason for clearing the count on success: a person who mistypes a few times and 
 - Check: 15 minutes and 1 second after the 10th failure, log in from A with the right password. Jo is logged in.
 - Check: from A, fail 9 logins for jo@example.com, log in with the right password, log out, then fail 1 more. That attempt gets "The email or password is wrong.", because a successful login clears the count.
 - Check: from A, fail 5 logins for "Jo@Example.com" and 5 for "jo@example.com". The 10th shows the lockout message, because they count as one email.
+- Check: from address A, fail 10 logins for jo@example.com, with the 10th at 03:55:00. At 04:05:00, after the demo reset (SYS-39), log in from A with the right password. It is refused with "Too many attempts. Try again in 5 minutes."
 - Check: fail 10 logins from A for nobody@example.com, which has no account. The 10th and later attempts get the same lockout messages as for Jo, so the lockout doesn't show which emails have accounts.
 
 ### SYS-6 Passwords are never shown
@@ -393,7 +394,7 @@ The overview shows the total and number of all paid, shipped and delivered order
 
 Serves: REQ-32.4, REQ-32.5, REQ-32.6, REQ-32.7.
 
-Once a day, the first time the store is used after 04:00 Japan time, whether by a visitor or by a notice from Stripe, and before the store answers, the demo goes back to its starting data (SYS-46): every product, category, order, profile and customer's cart is restored, accounts registered since are removed, everyone is logged out, and every open payment page stops taking payment, while carts of visitors who aren't logged in are kept as they are. Until that first use, a payment page opened before 04:00 can still take payment, though never more than 31 minutes after its customer started paying (SYS-30), and that payment is for an order the reset then removes, so it changes nothing (SYS-28).
+Once a day, the first time the store is used after 04:00 Japan time, whether by a visitor or by a notice from Stripe, and before the store answers, the demo goes back to its starting data (SYS-46): every product, category, order, profile and customer's cart is restored, accounts registered since are removed, everyone is logged out though a login lockout runs its full 15 minutes (SYS-5), and every open payment page stops taking payment, while carts of visitors who aren't logged in are kept as they are. Until that first use, a payment page opened before 04:00 can still take payment, though never more than 31 minutes after its customer started paying (SYS-30), and that payment is for an order the reset then removes, so it changes nothing (SYS-28).
 
 - Check: change a product, a category, an order status, the demo customer's profile and cart, and register a new account. After 04:00, open any store page. All match the starting data, the new account can't log in, and a browser that was logged in shows the login page when it opens the profile.
 - Check: as a visitor who isn't logged in, put 1 candle in the cart before the reset. After it, the cart still shows 1 candle.
@@ -483,14 +484,17 @@ Every rule in this document holds for every request the store receives, whether 
 
 Serves: REQ-20.1, REQ-20.2, REQ-20.3, REQ-20.4, REQ-21.1, REQ-22.2, REQ-22.4, REQ-23.2, REQ-32.7.
 
-The store uses Stripe in test mode in three ways: it asks Stripe to open a payment page for an order's total, it receives Stripe's notices that a payment succeeded, and it asks Stripe to end a payment page that must no longer take payment.
+The store uses Stripe in test mode in four ways: it asks Stripe to open a payment page for an order's total, it receives Stripe's notices that a payment succeeded, it asks Stripe to end a payment page that must no longer take payment, and it asks Stripe whether the payment on a page was completed.
 
 - When Stripe can't be reached or refuses to open a payment page, paying doesn't start, as in SYS-25.
 - When Stripe's notice is late, the order stays pending and the confirmation says the payment is being confirmed, as in SYS-29, until the notice arrives.
+- When Stripe can't be reached to check whether a payment was completed, the confirmation of a pending order says "Your payment is being confirmed." when it is opened from the address Stripe sends the customer to after completing that order's payment, and "This order hasn't been paid yet." otherwise. Someone who types that address by hand without paying also sees the first message, about their own order, and nothing changes.
 - When Stripe can't be reached to end a payment page, the order stays pending and its units stay held until Stripe can be reached, as in SYS-30.
 - When a notice can't be verified as Stripe's, it is refused and changes nothing, as in SYS-28.
 - When Stripe can't be reached to end the open payment pages at a demo reset, the reset still happens, and a payment later made on one of those pages is for an order the store no longer has, so it changes nothing, as in SYS-28.
 - Check: each case above, with Stripe made unreachable or its notice held back or forged in the test setup.
+- Check: Jo completes payment with the test card, and before the notice arrives Stripe is made unreachable. Jo lands on the confirmation from Stripe's page, and it shows "Your payment is being confirmed."
+- Check: Jo starts paying and leaves the payment page without paying, then Stripe is made unreachable and Jo opens the order's confirmation. It shows "This order hasn't been paid yet."
 
 ### SYS-46 Settings and starting data
 
