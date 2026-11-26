@@ -2,7 +2,7 @@
 
 ## STATUS
 
-Current layer: architecture. It hasn't started yet.
+Current layer: architecture. The draft is written; the spikes, check, review and gate are still to do.
 
 | Layer | Gate passed |
 | --- | --- |
@@ -16,11 +16,16 @@ Written once the architecture passes its gate.
 
 ## HANDOVER
 
-The system design passed its gate on 2026-11-26. The next session starts the architecture layer on its own branch, once system-design is merged into main: write ARCHITECTURE.md from SYSTEM.md, and sort or drop every note in its TO SORT section, including the Stripe spike. The requirements passed their gate on 2026-11-26. The system design draft is on the system-design branch. Its open decisions were settled on 2026-11-26. One of them went back up: the lowest product price is now ¥50, the least Stripe takes in yen, changing REQ-26.3 and REQ-30.2, and added REQ-26.8. The requirements gate passed again on 2026-11-26. The system design review then found clashes between requirements (lockout per device, visitor carts against the demo reset, a payment completed just before the hold ends, and others). They were fixed, check point 4 in CLAUDE.md gained a method for finding clashes, and the requirements gate passed a third time on 2026-11-26. The notes from TO SORT that belong to the architecture now wait in TO SORT in [ARCHITECTURE.md](ARCHITECTURE.md).
+2026-11-26: the architecture draft is in [ARCHITECTURE.md](ARCHITECTURE.md) on the architecture branch. The stack and hosting were chosen in chat: Next.js full-stack, and the owner's home Proxmox server reached through Tailscale Funnel, because it costs nothing and keeps the timers inside the app. Every TO SORT note has been placed, and the old data model table was dropped because data fields belong to module design; it is still in git history for the MODULES files.
 
-2026-11-26: README, REQUIREMENTS/ and SYSTEM.md were rewritten for layer 1 of WORKFLOW. Notes that don't belong in the requirements wait in TO SORT in [SYSTEM.md](SYSTEM.md). The data model table in [ARCHITECTURE.md](ARCHITECTURE.md) is left as it is until the architecture layer.
+The next session runs the two spikes listed in Spikes in DESIGN in [ARCHITECTURE.md](ARCHITECTURE.md#spikes), which ask the questions each must answer. The owner is preparing:
 
-Later the same day the shop changed from Juniper Goods, a UK-style home shop, to Hoshizora Camp Supply, a camping shop in Japan. All proposed decisions were then accepted. Their answers live in the requirements themselves. The gate review then added a few more choices (page size, screen sizes, postcode format, orders sent to the account name, and others); they are listed in the gate summary and are part of what the gate approves.
+- Stripe: a Stripe account in test mode, with its test secret key (sk_test_…) saved as STRIPE_SECRET_KEY in ~/spikes/stripe/.env, outside the repo. The spike script is written next session; one step needs the owner to type a test card on Stripe's payment page in a browser.
+- Tailscale Funnel: a virtual machine on the Proxmox server with Docker and Tailscale, unless the owner asks for setup steps. The next session writes a tiny test server and a compose file for the owner to run there.
+
+If the Funnel spike shows that http:// gets no answer instead of being sent to https://, SYS-53 can't be met as written and needs going back up to the system design. Once both spikes are recorded and their throwaway code deleted, run the architecture check, have a subagent review it against SYSTEM.md, fix what it finds, and present the gate.
+
+When the walking skeleton is planned, it sets up VERIFICATION TOOLS in [CLAUDE.md](CLAUDE.md) and TESTING.md, with lint, type-check and every test level run in GitHub Actions on every push and pull request.
 
 ## TASK LIST
 
@@ -39,4 +44,10 @@ Later the same day the shop changed from Juniper Goods, a UK-style home shop, to
 | Run the system design check and fix what fails | done |
 | Subagent review of the system design, findings fixed | done, two rounds |
 | System design approval gate | passed 2026-11-26 |
-| Write the architecture layer in ARCHITECTURE.md, starting from TO SORT | to do |
+| Choose the stack and hosting | done |
+| Write the architecture layer in ARCHITECTURE.md, starting from TO SORT | done |
+| Run the Stripe Checkout spike and record the result | to do, waiting on the owner's Stripe test key |
+| Run the Tailscale Funnel spike and record the result | to do, waiting on the owner's VM |
+| Run the architecture check and fix what fails | to do |
+| Subagent review of the architecture, findings fixed | to do |
+| Architecture approval gate | to do |
