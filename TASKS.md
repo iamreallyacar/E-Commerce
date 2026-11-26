@@ -2,7 +2,7 @@
 
 ## STATUS
 
-Current layer: system design, drafted and being checked.
+Current layer: system design, waiting for its approval gate.
 
 | Layer | Gate passed |
 | --- | --- |
@@ -36,6 +36,6 @@ Later the same day the shop changed from Juniper Goods, a UK-style home shop, to
 | Settle the open decisions | done |
 | Go back up: lowest price ¥50 in REQ-26.3 and REQ-30.2, requirements gate passed again | passed 2026-11-26 |
 | Go back up: clashes found by the system design review, requirements gate passed again | passed 2026-11-26 |
-| Run the system design check and fix what fails | to do |
-| Subagent review of the system design, findings fixed | to do |
+| Run the system design check and fix what fails | done |
+| Subagent review of the system design, findings fixed | done, two rounds |
 | System design approval gate | to do |

@@ -311,7 +311,7 @@ An order still pending 30 minutes after its customer started paying is cancelled
 
 ### SYS-31 Order history
 
-Serves: REQ-24.1, REQ-24.5, REQ-1.1. The 20 to a page matches the catalogue (REQ-8), so no list grows without limit.
+Serves: REQ-24.1, REQ-24.5, REQ-1.1. The 20 to a page matches the catalogue (SYS-9), so no list grows without limit.
 
 A customer's order history lists their paid, shipped and delivered orders, newest first, 20 to a page, each with its order number, date, status and total, and lists no pending or cancelled orders.
 
