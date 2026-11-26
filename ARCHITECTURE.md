@@ -47,7 +47,7 @@ Temporary. Notes moved here from SYSTEM.md once the system design layer had plac
     - CI/CD and hosting: GitHub Actions, Vercel, Render or Railway
 - Login with sessions or JWTs (SYS-3, SYS-4).
 - Access rules are enforced by the server; the browser only hides what a user can't use (SYS-42, SYS-44).
-- A visitor's cart is kept in the browser's local storage (SYS-19), and must be emptied after a demo reset (SYS-39).
+- A visitor's cart is kept in the browser's local storage (SYS-19), and is left alone by the demo reset (SYS-39).
 - Passwords are stored with a slow password hash such as bcrypt or argon2 (REQ-5.1). bcrypt reads only the first 72 bytes, which matters for the 128-character limit in SYS-40.
 - Rate limiting on login (SYS-5).
 - A CORS configuration.

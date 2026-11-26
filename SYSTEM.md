@@ -45,16 +45,16 @@ Logging out ends the login for good, so the browser, or anyone replaying a reque
 
 ### SYS-5 Lock out password guessing
 
-Serves: REQ-5.2, REQ-5.3.
+Serves: REQ-5.2, REQ-5.3, REQ-5.4.
 
-After 10 failed logins for one email from one network address within 15 minutes, every login for that email from that address is refused with "Too many attempts. Try again in 15 minutes." until 15 minutes have passed since the 10th failure, while logins from other addresses are not affected.
+After 10 failed logins for one email from one internet connection, as seen by its network address, within 15 minutes, every login for that email from that address is refused with "Too many attempts. Try again in N minutes.", where N is the whole minutes left, rounded up, until 15 minutes after the 10th failure, while logins from other addresses are not affected and emails with no account are treated the same way.
 
-- Check: from address A, fail 10 logins for jo@example.com within 15 minutes, then log in from A with the right password. It is refused with that message.
+- Check: from address A, fail 10 logins for jo@example.com within 15 minutes. The 10th already shows "Too many attempts. Try again in 15 minutes."
+- Check: 4 minutes after the 10th failure, log in from A with the right password. It is refused with "Too many attempts. Try again in 11 minutes."
 - Check: right after the previous check, log in as Jo from address B with the right password. Jo is logged in.
 - Check: 15 minutes and 1 second after the 10th failure, log in from A with the right password. Jo is logged in.
-- Check: from A, fail 9 logins for jo@example.com, log in with the right password, log out, then fail 1 more. That last attempt gets "The email or password is wrong.", because a successful login clears the count.
-- Check: from A, fail 10 logins for jo@example.com. The 10th already shows the lockout message.
-- Check: fail 10 logins from A for nobody@example.com, which has no account. The 11th attempt gets the same lockout message, so the lockout doesn't show which emails have accounts.
+- Check: from A, fail 9 logins for jo@example.com, log in with the right password, log out, then fail 1 more. That attempt gets "The email or password is wrong.", because a successful login clears the count.
+- Check: fail 10 logins from A for nobody@example.com, which has no account. The 10th and later attempts get the same lockout messages as for Jo, so the lockout doesn't show which emails have accounts.
 
 ### SYS-6 Passwords are never shown
 
@@ -166,14 +166,14 @@ A cart line's quantity can be changed to a whole number from 1 up to the number 
 
 ### SYS-17 Cart shows current prices and problems
 
-Serves: REQ-14.2, REQ-14.3, REQ-15.1, REQ-15.2, REQ-16.4.
+Serves: REQ-14.2, REQ-14.3, REQ-15.1, REQ-15.2, REQ-16.4, REQ-32.6.
 
 The cart shows each line with the product's current price, quantity and line total, and the subtotal, and marks every line that can't be bought as it is, which stops checkout from starting until the line is fixed or removed.
 
 - Check: with 2 mugs at ¥2,400 and 1 candle at ¥1,900, open the cart. It shows ¥4,800, ¥1,900 and a subtotal of ¥6,700.
 - Check: with 1 mug in the cart, staff change its price from ¥2,400 to ¥2,800. Opening the cart shows ¥2,800.
 - Check: with 2 mugs in Jo's cart, the number available drops to 1. The cart line says "Only 1 available." and checkout won't start. After lowering the quantity to 1, it starts.
-- Check: with 0 available, the line says "Out of stock." With the candle taken off sale, its line says "No longer available." Checkout won't start in either case until the line is removed.
+- Check: with 0 available, the line says "Out of stock." With the candle taken off sale, or a product that no longer exists after a demo reset, its line says "No longer available." Checkout won't start in any of these cases until the line is removed.
 
 ### SYS-18 Prices sent in requests are ignored
 
@@ -203,13 +203,14 @@ A logged-in customer's cart is the same in every browser they are logged in on, 
 
 ### SYS-21 Carts at login and logout
 
-Serves: REQ-16.3, REQ-16.4, REQ-16.5, REQ-17.1.
+Serves: REQ-16.3, REQ-16.4, REQ-16.5, REQ-17.1, REQ-6.6.
 
 When a visitor logs in or registers as a customer, every line of the browser's cart is added to the account's cart, adding quantities of the same product, and the browser's own cart is emptied; when a staff member logs in, the browser's cart is emptied, because staff can't shop; when a customer logs out, the browser shows an empty cart.
 
 - Check: with 2 mugs in the visitor's cart, 1 mug and 1 candle in Jo's cart and 10 mugs available, log in as Jo. The cart shows 3 mugs and 1 candle.
 - Check: with 2 mugs in the visitor's cart, 3 in Jo's cart and 4 available, log in as Jo. The cart shows 5 mugs and "Only 4 available."
 - Check: as Jo with 2 mugs, log out. The cart in that browser shows "Your cart is empty."
+- Check: as a visitor with 1 candle in the cart, log in as staff, then log out. The cart shows "Your cart is empty."
 
 ### SYS-22 Start checkout
 
@@ -249,7 +250,7 @@ Pressing Pay checks every line again and, if all can be bought, cancels the cust
 
 - Check: with 1 mug available, Jo starts paying for 1. Another customer sees the mug as "Out of stock" and can't add it.
 - Check: with Jo on the review step for 1 mug, another customer starts paying for the last mug, then Jo presses Pay. No order is created for Jo, and Jo is taken to the cart, whose line says "Out of stock."
-- Check: with Stripe unreachable, Jo presses Pay. Jo sees "Payment isn't possible right now. Your cart is kept, so please try again later.", no order exists and the available count hasn't changed.
+- Check: with Stripe not answering, Jo presses Pay. Jo sees "Payment isn't possible right now. Your cart is kept, so please try again later.", no order exists and the available count hasn't changed.
 - Check: Jo starts paying, goes back, changes the cart and starts paying again. The first order is cancelled, its payment page no longer takes payment, and only the second order's units are held.
 - Check: with 1 mug available, Jo starts paying for it, goes back and presses Pay again. The second Pay succeeds, because the mug held by Jo's first order counts as available to Jo.
 - Check: with Jo's first order pending, make Stripe unreachable and press Pay again. Jo sees the message above, and the first order is still pending with its mug held and its payment page still taking payment.
@@ -295,11 +296,12 @@ After paying, the customer sees their order's confirmation with its order number
 
 ### SYS-30 Hold ends after 30 minutes
 
-Serves: REQ-22.2.
+Serves: REQ-22.2, REQ-22.4.
 
 An order still pending 30 minutes after its customer started paying is cancelled within the following minute, its units are available again and the cart keeps its lines; an order is cancelled, here or by SYS-25, only once Stripe confirms its payment page can no longer take payment, so a payment can never succeed for a cancelled order, and if Stripe reports the payment succeeded first, the order becomes paid instead.
 
 - Check: Jo starts paying for the last mug and doesn't pay. At 29 minutes the mug is still "Out of stock" for others. By 31 minutes the order is cancelled, the mug shows 1 available, the payment page refuses payment, and Jo's cart still has the mug.
+- Check: Jo completes the payment at 29 minutes with Stripe's notice held back. At 31 minutes the order is still pending and the mug still held. When the notice is let through, the order becomes paid.
 - Check: with Stripe unreachable at 30 minutes, the order stays pending and the mug stays held. Once Stripe can be reached again, the order is cancelled or paid, whichever Stripe reports.
 
 ### SYS-31 Order history
@@ -384,11 +386,14 @@ The overview shows the total and number of all paid, shipped and delivered order
 
 ### SYS-39 Demo resets every day
 
-Serves: REQ-32.4.
+Serves: REQ-32.4, REQ-32.5, REQ-32.6, REQ-32.7.
 
-Every day at 04:00 Japan time, the demo goes back to its starting data (SYS-46): every product, category, order, profile and cart is restored, accounts registered since are removed, everyone is logged out, and a visitor cart kept in a browser from before the reset shows as empty.
+Every day at 04:00 Japan time, the demo goes back to its starting data (SYS-46): every product, category, order, profile and customer's cart is restored, accounts registered since are removed, everyone is logged out, and every open payment page stops taking payment, while carts of visitors who aren't logged in are kept as they are.
 
-- Check: change a product, a category, an order status and the demo customer's profile, register a new account, and fill a visitor cart. After the 04:00 reset, all match the starting data, the new account can't log in, and the visitor cart is empty.
+- Check: change a product, a category, an order status, the demo customer's profile and cart, and register a new account. After the 04:00 reset, all match the starting data, the new account can't log in, and a browser that was logged in shows the login page when it opens the profile.
+- Check: as a visitor who isn't logged in, put 1 candle in the cart before the reset. After it, the cart still shows 1 candle.
+- Check: as a visitor, put a product added by staff since the last reset in the cart. After the reset, its line says "No longer available." (SYS-17) and checkout won't start until it is removed.
+- Check: Jo starts paying just before the reset. After it, the order doesn't exist and Jo's payment page refuses payment.
 
 ## EXTERNAL INTERFACES
 
@@ -470,7 +475,7 @@ Every rule in this document holds for every request the store receives, whether 
 
 ### SYS-45 Stripe
 
-Serves: REQ-20.1, REQ-20.2, REQ-20.3, REQ-20.4, REQ-21.1, REQ-22.2, REQ-23.2.
+Serves: REQ-20.1, REQ-20.2, REQ-20.3, REQ-20.4, REQ-21.1, REQ-22.2, REQ-22.4, REQ-23.2, REQ-32.7.
 
 The store uses Stripe in test mode in three ways: it asks Stripe to open a payment page for an order's total, it receives Stripe's notices that a payment succeeded, and it asks Stripe to end a payment page that must no longer take payment.
 
@@ -478,6 +483,7 @@ The store uses Stripe in test mode in three ways: it asks Stripe to open a payme
 - When Stripe's notice is late, the order stays pending and the confirmation says the payment is being confirmed, as in SYS-29, until the notice arrives.
 - When Stripe can't be reached to end a payment page, the order stays pending and its units stay held until Stripe can be reached, as in SYS-30.
 - When a notice can't be verified as Stripe's, it is refused and changes nothing, as in SYS-28.
+- When Stripe can't be reached to end the open payment pages at a demo reset, the reset still happens, and a payment later made on one of those pages is for an order the store no longer has, so it changes nothing, as in SYS-28.
 - Check: each case above, with Stripe made unreachable or its notice held back or forged in the test setup.
 
 ### SYS-46 Settings and starting data
