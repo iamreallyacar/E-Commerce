@@ -1,6 +1,6 @@
 # System design
 
-What the store does, seen only from the outside: through its web pages, the payment provider and the settings it is started with. How this layer is written and checked is in WORKFLOW in [CLAUDE.md](CLAUDE.md), and the requirements it serves are in [REQUIREMENTS/](REQUIREMENTS/README.md), whose WORDS are used here with the same meaning.
+What the store does, seen only from the outside: through its web pages, the payment provider and the settings it is started with. How this layer is written and checked is in WORKFLOW in [CLAUDE.md](CLAUDE.md), and the requirements it serves are in [REQUIREMENTS/](REQUIREMENTS/README.md), whose WORDS are used here with the same meaning. In particular, available means the stock minus the units held for other customers, so units held by a customer's own pending order count as available to that customer everywhere in this document.
 
 Each item has a SYS ID, the requirement criteria it serves, a one-sentence statement, and one or more checks. A constraint gives its reason instead of, or as well as, the criteria it serves. Messages in quotes are the exact text the store shows. Rules for what each entry accepts, and the message for each wrong entry, live in one place: SYS-40.
 
@@ -47,13 +47,14 @@ Logging out ends the login for good, so the browser, or anyone replaying a reque
 
 Serves: REQ-5.2, REQ-5.3, REQ-5.4.
 
-After 10 failed logins for one email from one internet connection, as seen by its network address, within 15 minutes, every login for that email from that address is refused with "Too many attempts. Try again in N minutes.", where N is the whole minutes left, rounded up, until 15 minutes after the 10th failure, while logins from other addresses are not affected and emails with no account are treated the same way.
+Reason for clearing the count on success: a person who mistypes a few times and then gets in starts fresh. After 10 failed logins for one email, compared ignoring capitals, from one internet connection, as seen by its network address, within 15 minutes, every login for that email from that address is refused with "Too many attempts. Try again in N minutes.", where N is the whole minutes left, rounded up, until 15 minutes after the 10th failure, while logins from other addresses are not affected and emails with no account are treated the same way.
 
 - Check: from address A, fail 10 logins for jo@example.com within 15 minutes. The 10th already shows "Too many attempts. Try again in 15 minutes."
 - Check: 4 minutes after the 10th failure, log in from A with the right password. It is refused with "Too many attempts. Try again in 11 minutes."
 - Check: right after the previous check, log in as Jo from address B with the right password. Jo is logged in.
 - Check: 15 minutes and 1 second after the 10th failure, log in from A with the right password. Jo is logged in.
 - Check: from A, fail 9 logins for jo@example.com, log in with the right password, log out, then fail 1 more. That attempt gets "The email or password is wrong.", because a successful login clears the count.
+- Check: from A, fail 5 logins for "Jo@Example.com" and 5 for "jo@example.com". The 10th shows the lockout message, because they count as one email.
 - Check: fail 10 logins from A for nobody@example.com, which has no account. The 10th and later attempts get the same lockout messages as for Jo, so the lockout doesn't show which emails have accounts.
 
 ### SYS-6 Passwords are never shown
@@ -173,6 +174,7 @@ The cart shows each line with the product's current price, quantity and line tot
 - Check: with 2 mugs at ¥2,400 and 1 candle at ¥1,900, open the cart. It shows ¥4,800, ¥1,900 and a subtotal of ¥6,700.
 - Check: with 1 mug in the cart, staff change its price from ¥2,400 to ¥2,800. Opening the cart shows ¥2,800.
 - Check: with 2 mugs in Jo's cart, the number available drops to 1. The cart line says "Only 1 available." and checkout won't start. After lowering the quantity to 1, it starts.
+- Check: with 1 mug in stock, Jo starts paying for it, leaves the payment page and opens the cart. The line shows no problem, because Jo's own held mug is available to Jo, and Jo can raise or lower the quantity within the stock and start checkout again.
 - Check: with 0 available, the line says "Out of stock." With the candle taken off sale, or a product that no longer exists after a demo reset, its line says "No longer available." Checkout won't start in any of these cases until the line is removed.
 
 ### SYS-18 Prices sent in requests are ignored
@@ -191,6 +193,7 @@ Serves: REQ-16.2.
 A visitor's cart is still there when they come back in the same browser, even after closing it, for at least 30 days after it last changed, a span chosen so a visitor can leave and think a purchase over.
 
 - Check: as a visitor, add 1 candle, close the browser, and open the store in the same browser the next day. The cart shows 1 candle.
+- Check: with the browser's clock moved 30 days on from the last change, open the store. The cart still shows 1 candle.
 
 ### SYS-20 Customer cart is kept by the store
 
@@ -246,13 +249,14 @@ The review step shows every line with name, quantity, price each and line total,
 
 Serves: REQ-14.4, REQ-20.4, REQ-22.1, REQ-22.3.
 
-Pressing Pay checks every line again and, if all can be bought, cancels the customer's earlier pending order, creates a pending order with an order number (SYS-43), holds its units and opens Stripe's payment page for its total; units held by the customer's own earlier pending order count as available to them; if any line can't be bought or Stripe can't start the payment, nothing changes: no order is created, the earlier pending order and its payment page stay as they were, and the cart is kept.
+Pressing Pay checks every line again and, if all can be bought, cancels the customer's earlier pending order, creates a pending order with an order number (SYS-43), holds its units and opens Stripe's payment page for its total; units held by the customer's own earlier pending order count as available to them; if any line can't be bought, Stripe can't start the new payment, or Stripe can't end the earlier order's payment page, nothing changes: no order is created, the earlier pending order and its payment page stay as they were, and the cart is kept.
 
 - Check: with 1 mug available, Jo starts paying for 1. Another customer sees the mug as "Out of stock" and can't add it.
 - Check: with Jo on the review step for 1 mug, another customer starts paying for the last mug, then Jo presses Pay. No order is created for Jo, and Jo is taken to the cart, whose line says "Out of stock."
 - Check: with Stripe not answering, Jo presses Pay. Jo sees "Payment isn't possible right now. Your cart is kept, so please try again later.", no order exists and the available count hasn't changed.
 - Check: Jo starts paying, goes back, changes the cart and starts paying again. The first order is cancelled, its payment page no longer takes payment, and only the second order's units are held.
 - Check: with 1 mug available, Jo starts paying for it, goes back and presses Pay again. The second Pay succeeds, because the mug held by Jo's first order counts as available to Jo.
+- Check: with Jo's first order pending, make Stripe refuse only the request to end its payment page, and press Pay again. Jo sees the message above, no second order exists, and the first order is still pending.
 - Check: with Jo's first order pending, make Stripe unreachable and press Pay again. Jo sees the message above, and the first order is still pending with its mug held and its payment page still taking payment.
 
 ### SYS-26 Pay on Stripe's payment page
@@ -289,10 +293,11 @@ An order is marked paid only by a notice the store can verify came from Stripe, 
 
 Serves: REQ-23.1, REQ-23.2, REQ-1.1.
 
-After paying, the customer sees their order's confirmation with its order number, lines, total, shipping address and status, which says "Paid" once the payment is accepted, "Your payment is being confirmed." until then, and "This order was cancelled because it wasn't paid in time." if it was cancelled.
+After paying, the customer sees their order's confirmation with its order number, lines, total, shipping address and status, which says "Paid" once the payment is accepted, "Your payment is being confirmed." when the customer completed the payment on Stripe's page but Stripe's notice hasn't arrived, "This order hasn't been paid yet." when the payment wasn't completed, and "This order was cancelled because it wasn't paid in time." if it was cancelled.
 
 - Check: pay with the test card with Stripe's notice arriving at once. The confirmation shows the order number, the lines, the total, the address and "Paid".
 - Check: pay with Stripe's notice held back. The confirmation shows "Your payment is being confirmed." and not "Paid". After the notice is let through, reloading shows "Paid".
+- Check: start paying, leave the payment page without paying, and open the confirmation. It shows "This order hasn't been paid yet."
 
 ### SYS-30 Hold ends after 30 minutes
 
@@ -326,7 +331,7 @@ An order keeps each line's product name, quantity and price, the customer's name
 
 Serves: REQ-24.4.
 
-A customer who opens an order that isn't theirs, by any means, sees "Order not found.", the same as for an order number that doesn't exist, and nothing of the order.
+A customer who opens an order that isn't theirs, by any means, sees "Order not found.", the same as for an order number that doesn't exist, and nothing of the order, while their own pending and cancelled orders open with the status messages of SYS-29 even though the order history doesn't list them.
 
 - Check: as Jo, open the address of one of Sam's orders, and send a request for it written by hand. Both show "Order not found." and no part of Sam's order.
 
@@ -415,7 +420,7 @@ Every entry on every page accepts only what this table allows, and a wrong entry
 | Building and room (profile, checkout) | Empty, or up to 100 characters | "Building and room can be at most 100 characters." |
 | Cart quantity | A whole number from 1 up to the number available | "Enter a whole number of 1 or more." or "Only N available." |
 | Search | Up to 100 characters | "Search can be at most 100 characters." |
-| Page number (every list) | A whole number from 1 up to the last page | "Nothing on this page." with a link to page 1 |
+| Page number (every list) | A whole number from 1 up to the last page; page 1 is always valid, even for an empty list | "Nothing on this page." with a link to page 1 |
 | Sort (catalogue) | Newest, price low to high, or price high to low | "Choose a sort from the list." with no products listed |
 | Category (catalogue) | An existing category | "Category not found." with no products listed |
 | Status filter (staff orders) | Pending, paid, shipped, delivered or cancelled | "Choose a status from the list." with no orders listed |
@@ -426,7 +431,7 @@ Every entry on every page accepts only what this table allows, and a wrong entry
 | Product stock | A whole number from 0 to 9,999, and no fewer than the units held | "Stock must be a whole number of 0 or more." or "Stock can be at most 9,999." or the held message in SYS-35 |
 | Product category | One existing category | "Choose a category." |
 | Product pictures | Up to 5 web addresses, each starting with https:// and at most 2,000 characters | "Picture addresses must start with https://." or "A product can have at most 5 pictures." |
-| Category name | 1 to 50 characters, not the same as another category's name when capitals and spaces at both ends are ignored | "Enter a category name." or "A category called <name> already exists." |
+| Category name | 1 to 50 characters, not the same as any other category's name when capitals and spaces at both ends are ignored, so renaming "Cooking" to "cooking" is allowed | "Enter a category name." or "A category called <name> already exists." |
 
 - Check: for each row, submit one value just inside and one just outside each limit. The first is accepted and the second shows the message.
 
@@ -494,6 +499,7 @@ The person who runs the store gives it its settings when starting it, and the st
 
 - The starting data has at least 30 products on sale in at least 5 categories, each with a picture that loads, at least 2 with 1 to 5 in stock and at least 1 with 0 in stock, the demo customer account and the staff accounts, including the demo staff account listed in [GUIDE.md](GUIDE.md#live-demo).
 - A Stripe key that isn't a test-mode key, or a missing setting, stops the store from starting, with a message naming the setting.
+- These accounts are listed in GUIDE.md once the demo is first set up, in the walking skeleton.
 - Check: set up the store and count the products, categories, pictures and stock levels. They meet the list above. Log in with each account in GUIDE.md.
 - Check: start the store with a live-mode Stripe key, then with no Stripe key. Each time it doesn't start and names the setting.
 
