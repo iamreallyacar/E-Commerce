@@ -28,8 +28,9 @@ A customer or staff member can log in with their email and password, and log out
 Nobody can learn a customer's password, and nobody can get into an account by guessing many passwords.
 
 - REQ-5.1: Given Jo registered with password "kettle-tea-42", when a staff member looks at every page of the staff tools, then Jo's password is not shown anywhere.
-- REQ-5.2: Given 10 wrong passwords were tried for jo@example.com from one internet connection in the last 15 minutes, when anyone on that connection tries to log in to the account again, even with the right password, then the attempt is refused and the person is told to try again in 15 minutes.
+- REQ-5.2: Given 10 wrong passwords were tried for jo@example.com from one internet connection within 15 minutes, the 10th of them 4 minutes ago, when anyone on that connection tries to log in to the account again, even with the right password, then the attempt is refused and the person is told to try again in 11 minutes, because the wait lasts 15 minutes from the 10th wrong password.
 - REQ-5.3: Given 10 wrong passwords were tried for jo@example.com from one internet connection in the last 15 minutes, when Jo logs in with the right password from a different internet connection, such as a phone on mobile data, then Jo is logged in.
+- REQ-5.4: Given 10 wrong passwords were tried for nobody@example.com, which has no account, from one internet connection within 15 minutes, when anyone on that connection tries to log in with that email again, then they are refused in the same way as in REQ-5.2, so the lockout doesn't show which emails have accounts.
 
 ## REQ-6 Staff accounts
 
@@ -40,6 +41,7 @@ Staff have their own accounts, and only staff can use the staff tools.
 - REQ-6.3: Given a staff account that was created when the store was set up, when that staff member logs in, then they can use the staff tools.
 - REQ-6.4: Given a logged-in staff member, when they open a product page or look for a cart, checkout or profile, then there is no way to add to a cart and no cart, checkout or profile, because staff accounts are for the staff tools only.
 - REQ-6.5: Given a logged-in staff member, when they go through the staff tools, then there is no way to create a staff account or to turn a customer account into one.
+- REQ-6.6: Given a visitor has 1 candle in the cart, when they log in as a staff member, then the cart is emptied, because staff accounts can't shop.
 
 ## REQ-7 Profile
 

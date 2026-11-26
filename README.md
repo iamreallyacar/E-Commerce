@@ -26,6 +26,7 @@ The app does:
 - Checkout with test payments
 - Order history and order status tracking
 - Staff tools for products, categories and orders
+- A staff overview of sales and low stock
 - A live demo anyone can try
 
 The app does not:

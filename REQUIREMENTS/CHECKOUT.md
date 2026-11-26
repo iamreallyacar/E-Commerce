@@ -33,7 +33,7 @@ Customers pay with test cards, and no real money is ever taken.
 - REQ-20.1: Given Jo is on the review step, when Jo pays with the test card listed in [GUIDE.md](../GUIDE.md#live-demo), then the payment succeeds (see REQ-21.1).
 - REQ-20.2: Given Jo is on the review step, when Jo pays with the declined test card listed in [GUIDE.md](../GUIDE.md#live-demo), then Jo is told the payment failed, the order is not paid, the cart is kept and Jo can try again.
 - REQ-20.3: Given the live demo, when someone pays with the card number 4000 1234 5678 9017, which is not a test card, then the payment is refused and no money is taken.
-- REQ-20.4: Given payment can't be started for a reason outside Jo's control, when Jo starts paying, then Jo is told payment isn't possible right now, no units are held, the cart is kept and Jo can try again later.
+- REQ-20.4: Given the payment service isn't answering, when Jo starts paying, then Jo is told payment isn't possible right now, no units are held, the cart is kept and Jo can try again later.
 
 ## REQ-21 Paid only when the payment is accepted
 
@@ -47,13 +47,14 @@ An order counts as paid only once its payment has been accepted.
 Units a customer is paying for are held for them for 30 minutes, so two customers can never buy the same last unit.
 
 - REQ-22.1: Given 1 mug available, when Jo starts paying for 1 mug, then other customers see the mug as out of stock and can't add it to their cart or buy it.
-- REQ-22.2: Given Jo started paying and hasn't paid, when 30 minutes have passed, then the order is cancelled, the mug is available again, Jo can no longer pay for that order, and the mug is still in Jo's cart.
+- REQ-22.2: Given Jo started paying for a mug and hasn't completed the payment, when 30 minutes have passed, then the order is cancelled, its units are no longer held, Jo can no longer pay for that order, and the mug is still in Jo's cart.
 - REQ-22.3: Given Jo has a pending order, when Jo starts paying again, for example after changing the cart, then the earlier order is cancelled and its units are no longer held for it.
+- REQ-22.4: Given Jo completed the payment at minute 29 and it hasn't been accepted yet, when 30 minutes have passed, then the order is not cancelled, and it shows as paid once the payment is accepted.
 
 ## REQ-23 Confirmation
 
 After paying, the customer sees that the order went through.
 
 - REQ-23.1: Given Jo has just completed payment, when the payment is accepted, then Jo sees a confirmation with the order number, the items, the total, the shipping address and that the order is paid.
-- REQ-23.2: Given Jo has just completed payment, when the payment hasn't been accepted yet, then the confirmation says the payment is being confirmed and doesn't say paid.
+- REQ-23.2: Given Jo has just completed payment and the store hasn't yet heard that it was accepted, when Jo sees the confirmation, then the confirmation says the payment is being confirmed and doesn't say paid.
 - REQ-23.3: Given Jo's confirmation says the payment is being confirmed, when the payment is then accepted, then the order shows as paid in Jo's order history.
