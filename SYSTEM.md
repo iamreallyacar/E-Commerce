@@ -393,12 +393,13 @@ The overview shows the total and number of all paid, shipped and delivered order
 
 Serves: REQ-32.4, REQ-32.5, REQ-32.6, REQ-32.7.
 
-Every day at 04:00 Japan time, the demo goes back to its starting data (SYS-46): every product, category, order, profile and customer's cart is restored, accounts registered since are removed, everyone is logged out, and every open payment page stops taking payment, while carts of visitors who aren't logged in are kept as they are.
+Once a day, the first time the store is used after 04:00 Japan time, whether by a visitor or by a notice from Stripe, and before the store answers, the demo goes back to its starting data (SYS-46): every product, category, order, profile and customer's cart is restored, accounts registered since are removed, everyone is logged out, and every open payment page stops taking payment, while carts of visitors who aren't logged in are kept as they are. Until that first use, a payment page opened before 04:00 can still take payment, though never more than 31 minutes after its customer started paying (SYS-30), and that payment is for an order the reset then removes, so it changes nothing (SYS-28).
 
-- Check: change a product, a category, an order status, the demo customer's profile and cart, and register a new account. After the 04:00 reset, all match the starting data, the new account can't log in, and a browser that was logged in shows the login page when it opens the profile.
+- Check: change a product, a category, an order status, the demo customer's profile and cart, and register a new account. After 04:00, open any store page. All match the starting data, the new account can't log in, and a browser that was logged in shows the login page when it opens the profile.
 - Check: as a visitor who isn't logged in, put 1 candle in the cart before the reset. After it, the cart still shows 1 candle.
 - Check: as a visitor, put a product added by staff since the last reset in the cart. After the reset, its line says "No longer available." (SYS-17) and checkout won't start until it is removed.
-- Check: Jo starts paying just before the reset. After it, the order doesn't exist and Jo's payment page refuses payment.
+- Check: Jo starts paying just before 04:00. After 04:00, open any store page. The order doesn't exist and Jo's payment page refuses payment.
+- Check: Jo starts paying at 03:50, and with nobody using the store after 04:00, Jo pays on the payment page at 04:05. Then open any store page. The order doesn't exist, and no order in the store is paid.
 
 ## EXTERNAL INTERFACES
 
