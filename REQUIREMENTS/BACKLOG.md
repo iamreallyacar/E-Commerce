@@ -10,6 +10,7 @@ Left out of the current version on purpose so the project can be finished. Any o
 - Confirmation emails
 - Email verification, changing the account email or password, and password reset by email
 - OAuth or social login
+- Remembering devices that have logged in before, so someone guessing passwords can't lock the owner out on a device they usually use
 - More than one saved shipping address
 - Cancelling paid orders, refunds, and customers cancelling their own orders
 - Uploading product pictures, instead of linking to them by web address
