@@ -31,7 +31,7 @@ Check before moving down. Every point must pass:
 1. Every requirement serves PURPOSE in `README.md`. Anything that doesn't is moved to `REQUIREMENTS/BACKLOG.md` or removed.
 2. Every requirement passes the litmus test.
 3. Every requirement has at least one acceptance criterion with a concrete, observable result. Vague words such as fast, easy, simple, or user-friendly are replaced with something observable or removed.
-4. No two requirements contradict each other, and none depends on an open question.
+4. No two requirements contradict each other, and none depends on an open question. To check, group the requirements by what they act on (such as the cart, stock, orders or accounts), and for each pair in a group, look for one situation where both apply and see whether they ask for different outcomes. Requirements that change things over time, such as resets, expiries and holds, are checked against every group they touch.
 5. The "does not do" list in SCOPE of `README.md` covers anything a reader might assume is included.
 
 ### 2. SYSTEM DESIGN
