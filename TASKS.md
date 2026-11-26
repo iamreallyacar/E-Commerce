@@ -7,7 +7,7 @@ Current layer: architecture. The draft is written and both spikes have run; the 
 | Layer | Gate passed |
 | --- | --- |
 | Requirements | 2026-11-26, passed again 2026-11-26 after the ¥50 lowest price, and again 2026-11-26 after the clash fixes |
-| System design | 2026-11-26, passed again 2026-11-26 after SYS-39 moved the reset to the first use after 04:00 |
+| System design | 2026-11-26, passed again 2026-11-26 after SYS-39 moved the reset to the first use after 04:00, and again 2026-11-26 after SYS-45 covered the confirmation while Stripe is down |
 | Architecture | not yet |
 
 ## MILESTONES
@@ -51,6 +51,7 @@ When the walking skeleton is planned, it sets up VERIFICATION TOOLS in [CLAUDE.m
 | Go back up: SYS-39 reset at the first use after 04:00, system design gate passed again | passed 2026-11-26 |
 | Run the Stripe Checkout spike and record the result | done |
 | Run the Vercel and Neon spike and record the result | done |
-| Run the architecture check and fix what fails | to do |
-| Subagent review of the architecture, findings fixed | to do |
+| Go back up: SYS-45 confirmation while Stripe is down and SYS-5 lockout across the reset, system design gate passed again | passed 2026-11-26 |
+| Run the architecture check and fix what fails | done |
+| Subagent review of the architecture, findings fixed | done, two rounds |
 | Architecture approval gate | to do |
