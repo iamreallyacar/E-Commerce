@@ -2,7 +2,7 @@
 
 ## STATUS
 
-Current layer: architecture. The draft is written; the spikes, check, review and gate are still to do.
+Current layer: architecture. The draft is written and both spikes have run; the check, review and gate are still to do.
 
 | Layer | Gate passed |
 | --- | --- |
@@ -20,11 +20,11 @@ Written once the architecture passes its gate.
 
 The move to request-time work changed SYS-39 so the reset happens at the first use of the store after 04:00, and the system design gate passed again on 2026-11-26.
 
-The Vercel and Neon spike ran on 2026-11-26 and its result is in Spikes in DESIGN in [ARCHITECTURE.md](ARCHITECTURE.md#spikes). Its throwaway code is deleted from this computer. Its Vercel project, hoshizora-spike, and its Neon project, hoshizora-spike, are still to be deleted, which waits on the owner; the walking skeleton creates the real ones. Installing Prisma 7 with npm 11 needs `npm install-scripts approve @prisma/engines prisma`, which DEVELOPER SETUP in GUIDE.md will need to say.
+Both spikes ran on 2026-11-26 and their results are in Spikes in DESIGN in [ARCHITECTURE.md](ARCHITECTURE.md#spikes). Their throwaway code is deleted, and so are the spike's Vercel and Neon projects; the walking skeleton creates the real ones. Installing Prisma 7 with npm 11 needs `npm install-scripts approve @prisma/engines prisma`, which DEVELOPER SETUP in GUIDE.md will need to say.
 
-The next session runs the Stripe spike, whose questions are listed in Spikes. It is ready, with nothing left for the owner to set up. The account is a Stripe sandbox (test mode only) named Hoshizora Camp Supply, and its test secret key is saved as STRIPE_SECRET_KEY in ~/spikes/stripe/.env, outside the repo. The Stripe CLI v1.55.15 is installed from Stripe's GitHub release in /usr/local/bin and logged in to that sandbox; it forwards notices to this computer and prints the webhook signing secret. The publishable key isn't needed, and live payments and the Stripe profile were skipped on purpose. The spike script goes in ~/spikes/stripe/, and one step needs the owner to type a test card on Stripe's payment page in a browser.
+The Stripe account is a sandbox (test mode only) named Hoshizora Camp Supply, set to Japan during the spike. Its test secret key is kept as STRIPE_SECRET_KEY in ~/spikes/stripe/.env, outside the repo, for the walking skeleton. The Stripe CLI v1.55.15 is in /usr/local/bin and logged in to that sandbox.
 
-Once the Stripe spike is recorded and its throwaway code deleted, run the architecture check, have a subagent review it against SYSTEM.md, fix what it finds, and present the gate.
+The next session runs the architecture check, has a subagent review it against SYSTEM.md, fixes what it finds, and presents the gate.
 
 When the walking skeleton is planned, it sets up VERIFICATION TOOLS in [CLAUDE.md](CLAUDE.md) and TESTING.md, with lint, type-check and every test level run in GitHub Actions on every push and pull request.
 
@@ -49,7 +49,7 @@ When the walking skeleton is planned, it sets up VERIFICATION TOOLS in [CLAUDE.m
 | Write the architecture layer in ARCHITECTURE.md, starting from TO SORT | done |
 | Move hosting to Vercel and Neon, two subagent reviews against SYSTEM.md and REQUIREMENTS, findings fixed | done |
 | Go back up: SYS-39 reset at the first use after 04:00, system design gate passed again | passed 2026-11-26 |
-| Run the Stripe Checkout spike and record the result | to do, ready |
+| Run the Stripe Checkout spike and record the result | done |
 | Run the Vercel and Neon spike and record the result | done |
 | Run the architecture check and fix what fails | to do |
 | Subagent review of the architecture, findings fixed | to do |
