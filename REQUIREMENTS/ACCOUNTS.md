@@ -28,8 +28,8 @@ A customer or staff member can log in with their email and password, and log out
 Nobody can learn a customer's password, and nobody can get into an account by guessing many passwords.
 
 - REQ-5.1: Given Jo registered with password "kettle-tea-42", when a staff member looks at every page of the staff tools, then Jo's password is not shown anywhere.
-- REQ-5.2: Given 10 wrong passwords were tried for jo@example.com from one device in the last 15 minutes, when that device tries to log in to the account again, even with the right password, then the attempt is refused and the person is told to try again in 15 minutes.
-- REQ-5.3: Given 10 wrong passwords were tried for jo@example.com from one device in the last 15 minutes, when Jo logs in from a different device with the right password, then Jo is logged in.
+- REQ-5.2: Given 10 wrong passwords were tried for jo@example.com from one internet connection in the last 15 minutes, when anyone on that connection tries to log in to the account again, even with the right password, then the attempt is refused and the person is told to try again in 15 minutes.
+- REQ-5.3: Given 10 wrong passwords were tried for jo@example.com from one internet connection in the last 15 minutes, when Jo logs in with the right password from a different internet connection, such as a phone on mobile data, then Jo is logged in.
 
 ## REQ-6 Staff accounts
 
