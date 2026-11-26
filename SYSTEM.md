@@ -20,10 +20,10 @@ A visitor who enters a name, an email address and a password that follow SYS-40,
 
 Serves: REQ-4.1, REQ-4.2, REQ-6.3.
 
-A person who enters the email (ignoring capitals and spaces at both ends) and password of an account is logged in to it; any other pair is refused with one message that doesn't say which part was wrong.
+A person who enters the email (ignoring capitals and spaces at both ends) and password of an account is logged in to it; anything else, including a badly formed or empty email, is refused with one message that doesn't say which part was wrong.
 
 - Check: with an account for jo@example.com and password "kettle-tea-42", log in with "Jo@Example.com" and that password. The page shows "Jo Lee" as logged in.
-- Check: log in with jo@example.com and "wrong-pass-1", then with nobody@example.com and "kettle-tea-42". Both times the person stays logged out and sees "The email or password is wrong."
+- Check: log in with jo@example.com and "wrong-pass-1", then with nobody@example.com and "kettle-tea-42". Both times the person stays logged out and sees "The email or password is wrong." Logging in with "jo@" shows the same message.
 - Check: log in with the staff account from the starting data (SYS-46). The staff overview opens.
 
 ### SYS-3 Stay logged in for 7 days
@@ -39,9 +39,9 @@ A login lasts 7 days from the moment of logging in, whether or not the person us
 
 Serves: REQ-4.3.
 
-Logging out ends the login for good, so the browser, or anyone holding a copy of what the browser kept for that login, is treated as a visitor afterwards.
+Logging out ends the login for good, so the browser, or anyone replaying a request from before the logout, is treated as a visitor afterwards.
 
-- Check: log in as Jo, copy what the browser keeps for the login, log out, then open the profile, and send a request for the order history that reuses the copied login. Both show the login page or are refused as from a visitor.
+- Check: log in as Jo and save the login cookie the browser was given, log out, then open the profile, and send a request for the order history carrying the saved cookie. Both show the login page or are refused as from a visitor.
 
 ### SYS-5 Lock out password guessing
 
@@ -52,6 +52,8 @@ After 10 failed logins for one email from one network address within 15 minutes,
 - Check: from address A, fail 10 logins for jo@example.com within 15 minutes, then log in from A with the right password. It is refused with that message.
 - Check: right after the previous check, log in as Jo from address B with the right password. Jo is logged in.
 - Check: 15 minutes and 1 second after the 10th failure, log in from A with the right password. Jo is logged in.
+- Check: from A, fail 9 logins for jo@example.com, log in with the right password, log out, then fail 1 more. That last attempt gets "The email or password is wrong.", because a successful login clears the count.
+- Check: from A, fail 10 logins for jo@example.com. The 10th already shows the lockout message.
 - Check: fail 10 logins from A for nobody@example.com, which has no account. The 11th attempt gets the same lockout message, so the lockout doesn't show which emails have accounts.
 
 ### SYS-6 Passwords are never shown
@@ -88,7 +90,7 @@ Serves: REQ-8.1, REQ-8.2, REQ-8.3.
 
 The product list shows only products on sale, 20 to a page, each with its name, first picture, price, and "Out of stock" when none are available.
 
-- Check: with 45 products on sale, open pages 1, 2 and 3. They show 20, 20 and 5 products, 45 different products in all. Page 4 shows "No products on this page." and a link to page 1.
+- Check: with 45 products on sale, open pages 1, 2 and 3. They show 20, 20 and 5 products, 45 different products in all. Page 4 shows "Nothing on this page." and a link to page 1.
 - Check: take "Candle Lantern" off sale, then browse, search for "candle" and open its category. It appears in none of them.
 - Check: with "Titanium Mug" at 0 available, browse. It is listed and marked "Out of stock".
 
@@ -137,7 +139,7 @@ A product page shows the product's name, every picture in order, its description
 
 Serves: REQ-11.3, REQ-26.1.
 
-A picture whose web address can't be loaded is replaced by "No picture available", the same as a product with no pictures.
+Reason: staff type picture addresses by hand and a picture's host can go away later, so a broken address must not leave a broken page. A picture whose web address can't be loaded is replaced by "No picture available", the same as a product with no pictures.
 
 - Check: give a product the picture address https://example.invalid/towel.jpg, then open its product page and the product list. Both show "No picture available" in its place.
 
@@ -160,6 +162,7 @@ A cart line's quantity can be changed to a whole number from 1 up to the number 
 - Check: with 2 mugs in the cart, change the quantity to 1. The cart shows 1.
 - Check: with 1 mug, remove it. The cart shows "Your cart is empty."
 - Check: with 2 mugs, change the quantity to 0, then -1, then 1.5. Each is refused with the message from SYS-40 and the cart shows 2.
+- Check: with 3 available and 2 in the cart, change the quantity to 4. It is refused with "Only 3 available." and the cart shows 2.
 
 ### SYS-17 Cart shows current prices and problems
 
@@ -172,7 +175,7 @@ The cart shows each line with the product's current price, quantity and line tot
 - Check: with 2 mugs in Jo's cart, the number available drops to 1. The cart line says "Only 1 available." and checkout won't start. After lowering the quantity to 1, it starts.
 - Check: with 0 available, the line says "Out of stock." With the candle taken off sale, its line says "No longer available." Checkout won't start in either case until the line is removed.
 
-### SYS-18 The store works out every price
+### SYS-18 Prices sent in requests are ignored
 
 Serves: REQ-15.3, REQ-15.4.
 
@@ -185,7 +188,7 @@ Every price, line total and order total comes from the store's own prices at the
 
 Serves: REQ-16.2.
 
-A visitor's cart is kept in their browser for at least 30 days after it last changed, including after the browser is closed.
+A visitor's cart is still there when they come back in the same browser, even after closing it, for at least 30 days after it last changed, a span chosen so a visitor can leave and think a purchase over.
 
 - Check: as a visitor, add 1 candle, close the browser, and open the store in the same browser the next day. The cart shows 1 candle.
 
@@ -193,7 +196,7 @@ A visitor's cart is kept in their browser for at least 30 days after it last cha
 
 Serves: REQ-16.1, REQ-16.6.
 
-A logged-in customer's cart is kept by the store, is the same in every browser they are logged in on, and is still there after they log out and in again.
+A logged-in customer's cart is the same in every browser they are logged in on, and is still there after they log out and log in again, on any browser.
 
 - Check: as Jo on browser A, add 2 mugs, then log in as Jo on browser B. The cart shows 2 mugs.
 - Check: log Jo out with 2 mugs in the cart, then log in again. The cart shows 2 mugs.
@@ -242,12 +245,14 @@ The review step shows every line with name, quantity, price each and line total,
 
 Serves: REQ-14.4, REQ-20.4, REQ-22.1, REQ-22.3.
 
-Pressing Pay checks every line again and, if all can be bought, cancels the customer's earlier pending order, creates a pending order with an order number (SYS-43), holds its units and opens Stripe's payment page for its total; if any line can't be bought or Stripe can't start the payment, nothing is created or held and the cart is kept.
+Pressing Pay checks every line again and, if all can be bought, cancels the customer's earlier pending order, creates a pending order with an order number (SYS-43), holds its units and opens Stripe's payment page for its total; units held by the customer's own earlier pending order count as available to them; if any line can't be bought or Stripe can't start the payment, nothing changes: no order is created, the earlier pending order and its payment page stay as they were, and the cart is kept.
 
 - Check: with 1 mug available, Jo starts paying for 1. Another customer sees the mug as "Out of stock" and can't add it.
 - Check: with Jo on the review step for 1 mug, another customer starts paying for the last mug, then Jo presses Pay. No order is created for Jo, and Jo is taken to the cart, whose line says "Out of stock."
 - Check: with Stripe unreachable, Jo presses Pay. Jo sees "Payment isn't possible right now. Your cart is kept, so please try again later.", no order exists and the available count hasn't changed.
 - Check: Jo starts paying, goes back, changes the cart and starts paying again. The first order is cancelled, its payment page no longer takes payment, and only the second order's units are held.
+- Check: with 1 mug available, Jo starts paying for it, goes back and presses Pay again. The second Pay succeeds, because the mug held by Jo's first order counts as available to Jo.
+- Check: with Jo's first order pending, make Stripe unreachable and press Pay again. Jo sees the message above, and the first order is still pending with its mug held and its payment page still taking payment.
 
 ### SYS-26 Pay on Stripe's payment page
 
@@ -259,6 +264,7 @@ The customer enters card details on Stripe's own payment page, in Stripe's test 
 - Check: pay with 4000 0000 0000 0002. The payment page says the card was declined and lets Jo try again, the order stays pending and the cart is kept.
 - Check: pay with 4000 1234 5678 9017. The payment page refuses it, and no payment appears in Stripe.
 - Check: press the payment page's back link. The cart opens with its lines kept, and the order is still pending.
+- Check: close the payment page's tab instead, then open the store again. The cart has its lines and the order is still pending.
 
 ### SYS-27 Payment accepted
 
@@ -291,14 +297,14 @@ After paying, the customer sees their order's confirmation with its order number
 
 Serves: REQ-22.2.
 
-An order still pending between 30 and 32 minutes after its customer started paying is cancelled, its payment page stops taking payment, and its units are available again, while the cart keeps its lines; if Stripe reports the payment succeeded first, the order becomes paid instead, and it is never both.
+An order still pending 30 minutes after its customer started paying is cancelled within the following minute, its units are available again and the cart keeps its lines; an order is cancelled, here or by SYS-25, only once Stripe confirms its payment page can no longer take payment, so a payment can never succeed for a cancelled order, and if Stripe reports the payment succeeded first, the order becomes paid instead.
 
-- Check: Jo starts paying for the last mug and doesn't pay. At 29 minutes the mug is still "Out of stock" for others. By 32 minutes the order is cancelled, the mug shows 1 available, the payment page refuses payment, and Jo's cart still has the mug.
+- Check: Jo starts paying for the last mug and doesn't pay. At 29 minutes the mug is still "Out of stock" for others. By 31 minutes the order is cancelled, the mug shows 1 available, the payment page refuses payment, and Jo's cart still has the mug.
 - Check: with Stripe unreachable at 30 minutes, the order stays pending and the mug stays held. Once Stripe can be reached again, the order is cancelled or paid, whichever Stripe reports.
 
 ### SYS-31 Order history
 
-Serves: REQ-24.1, REQ-24.5, REQ-1.1.
+Serves: REQ-24.1, REQ-24.5, REQ-1.1. The 20 to a page matches the catalogue (REQ-8), so no list grows without limit.
 
 A customer's order history lists their paid, shipped and delivered orders, newest first, 20 to a page, each with its order number, date, status and total, and lists no pending or cancelled orders.
 
@@ -333,7 +339,7 @@ Staff can mark a paid order as shipped and a shipped order as delivered, and eve
 
 ### SYS-35 Staff product tools
 
-Serves: REQ-26.1, REQ-26.2, REQ-26.3, REQ-26.4, REQ-26.5, REQ-26.6, REQ-26.7, REQ-26.8, REQ-2.1.
+Serves: REQ-26.1, REQ-26.2, REQ-26.3, REQ-26.4, REQ-26.5, REQ-26.6, REQ-26.7, REQ-26.8, REQ-2.1. Held units are shown so staff know the least stock they can set (REQ-26.7), and 20 to a page matches the catalogue.
 
 Staff see every product, newest first, 20 to a page, with its price, stock, held units and whether it is on sale; they can add a product, which goes on sale at once, change one, and take it off sale or put it back, with every entry following SYS-40.
 
@@ -359,7 +365,7 @@ Staff can add, rename and delete categories, where a name follows SYS-40 and a c
 
 ### SYS-37 Staff order tools
 
-Serves: REQ-28.1, REQ-28.2, REQ-28.3, REQ-2.2.
+Serves: REQ-28.1, REQ-28.2, REQ-28.3, REQ-2.2. The 20 to a page matches the catalogue.
 
 Staff see every order with every status, newest first, 20 to a page, each with its order number, customer name, date, status and total, can show only one status, and can open an order to see its lines, total, shipping address, customer name and email, and the status changes SYS-34 allows.
 
@@ -395,7 +401,7 @@ Every entry on every page accepts only what this table allows, and a wrong entry
 | Entry | Accepted | Message when not accepted |
 | --- | --- | --- |
 | Name (register, profile) | 1 to 100 characters, after spaces at both ends are removed | "Enter your name." or "Name can be at most 100 characters." |
-| Email (register, log in) | At most 254 characters, no spaces, one @ with text before it and a domain containing a dot after it; capitals and spaces at both ends are ignored | "Enter a valid email address." or, on register, "This email is already in use." |
+| Email (register) | At most 254 characters, no spaces, one @ with text before it and a domain containing a dot after it; capitals and spaces at both ends are ignored | "Enter a valid email address." or, on register, "This email is already in use." |
 | Password (register) | 8 to 128 characters of any kind | "Password needs at least 8 characters." or "Password can be at most 128 characters." |
 | Postcode (profile, checkout) | 7 digits, with or without a hyphen after the third; always shown as 401-0301 | "Enter a postcode." or "A postcode has 7 digits, like 401-0301." |
 | Prefecture (profile, checkout) | One of Japan's 47 prefectures, chosen from a list | "Choose a prefecture." |
@@ -404,6 +410,10 @@ Every entry on every page accepts only what this table allows, and a wrong entry
 | Building and room (profile, checkout) | Empty, or up to 100 characters | "Building and room can be at most 100 characters." |
 | Cart quantity | A whole number from 1 up to the number available | "Enter a whole number of 1 or more." or "Only N available." |
 | Search | Up to 100 characters | "Search can be at most 100 characters." |
+| Page number (every list) | A whole number from 1 up to the last page | "Nothing on this page." with a link to page 1 |
+| Sort (catalogue) | Newest, price low to high, or price high to low | "Choose a sort from the list." with no products listed |
+| Category (catalogue) | An existing category | "Category not found." with no products listed |
+| Status filter (staff orders) | Pending, paid, shipped, delivered or cancelled | "Choose a status from the list." with no orders listed |
 | Price range (catalogue) | Each end empty or a whole number of yen from 0 to 99,999,999, the lower end no more than the upper | "Enter a whole number of yen." or "The lowest price can't be more than the highest." |
 | Product name | 1 to 100 characters | "Enter a product name." |
 | Product description | Empty, or up to 5,000 characters, shown with its line breaks | "Description can be at most 5,000 characters." |
@@ -456,7 +466,7 @@ Serves: REQ-6.2, REQ-15.4, REQ-24.4, REQ-25.3, REQ-26.3.
 
 Every rule in this document holds for every request the store receives, whether a page sent it or someone wrote it by hand, and a refused request changes nothing.
 
-- Check: as Jo, send by hand a request to change a product, to mark an order shipped, to open Sam's order, and to start paying with a lower price. Each is refused or ignored as the matching SYS item says, and nothing changes.
+- Check: logged in as Jo, send by hand, outside the pages: a request to change "Titanium Mug" to ¥100, which is refused as in SYS-42 and the price stays ¥2,400; a request to mark one of Sam's paid orders shipped, which is refused and the status stays paid; a request for one of Sam's orders, which gets "Order not found." as in SYS-33; and a request to start paying for 1 mug saying ¥100, which creates an order of ¥2,400 as in SYS-18.
 
 ### SYS-45 Stripe
 
