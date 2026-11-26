@@ -7,7 +7,7 @@ These requirements serve all of PURPOSE in [README.md](../README.md), since they
 When someone enters something the store can't accept, they are told what is wrong and don't lose what they typed.
 
 - REQ-30.1: Given Jo has a saved address and is editing the profile, when Jo leaves the city empty, changes the name to "Jo Park" and saves, then nothing is saved, the city entry says it is needed, and "Jo Park" is still filled in.
-- REQ-30.2: Given staff are adding a product named "Cotton Camp Towel", when they enter the price -1 and save, then nothing is saved, the price entry says it must be more than 0, and the name is still filled in.
+- REQ-30.2: Given staff are adding a product named "Cotton Camp Towel", when they enter the price -1 and save, then nothing is saved, the price entry says it must be at least ¥50, and the name is still filled in.
 
 ## REQ-31 Phones and computers
 

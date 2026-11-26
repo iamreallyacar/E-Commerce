@@ -8,7 +8,7 @@ Staff can add products, change them, and take them off sale or put them back.
 
 - REQ-26.1: Given a logged-in staff member, when they add "Cotton Camp Towel" with a description, price ¥1,600, stock 10, category Cooking and the web address of one picture, then visitors can find it in the catalogue with that picture.
 - REQ-26.2: Given "Cotton Camp Towel" priced ¥1,600, when staff change the price to ¥1,800 and the stock to 12, then visitors see ¥1,800 and 12 available.
-- REQ-26.3: Given staff are adding or changing a product, when they leave the name empty, enter a price of 0, -1 or ¥1,600.5, enter a stock of -1 or 2.5, or choose no category, then nothing is saved and they are told which entry is wrong (see REQ-30).
+- REQ-26.3: Given staff are adding or changing a product, when they leave the name empty, enter a price of 0, -1, ¥49 or ¥1,600.5, enter a stock of -1 or 2.5, or choose no category, then nothing is saved and they are told which entry is wrong (see REQ-30).
 - REQ-26.4: Given "Candle Lantern" is in past orders, when staff take it off sale, then it is off sale for customers as described in REQ-8.2 and REQ-14.3, past orders still show it, and staff still see it in their product list marked as off sale.
 - REQ-26.5: Given "Candle Lantern" is off sale, when staff put it back on sale, then visitors can find and buy it again.
 - REQ-26.6: Given Jo has started paying for a candle, when staff take the candle off sale, then Jo can still finish paying for it.
