@@ -2,13 +2,13 @@
 
 ## STATUS
 
-Current layer: architecture. It hasn't started yet.
+Current layer: planning the milestones. The top three layers have passed their gates.
 
 | Layer | Gate passed |
 | --- | --- |
 | Requirements | 2026-11-26, passed again 2026-11-26 after the ¥50 lowest price, and again 2026-11-26 after the clash fixes |
-| System design | 2026-11-26 |
-| Architecture | not yet |
+| System design | 2026-11-26, passed again 2026-11-26 after SYS-39 moved the reset to the first use after 04:00, and again 2026-11-26 after SYS-45 covered the confirmation while Stripe is down |
+| Architecture | 2026-11-26 |
 
 ## MILESTONES
 
@@ -16,11 +16,13 @@ Written once the architecture passes its gate.
 
 ## HANDOVER
 
-The system design passed its gate on 2026-11-26. The next session starts the architecture layer on its own branch, once system-design is merged into main: write ARCHITECTURE.md from SYSTEM.md, and sort or drop every note in its TO SORT section, including the Stripe spike. The requirements passed their gate on 2026-11-26. The system design draft is on the system-design branch. Its open decisions were settled on 2026-11-26. One of them went back up: the lowest product price is now ¥50, the least Stripe takes in yen, changing REQ-26.3 and REQ-30.2, and added REQ-26.8. The requirements gate passed again on 2026-11-26. The system design review then found clashes between requirements (lockout per device, visitor carts against the demo reset, a payment completed just before the hold ends, and others). They were fixed, check point 4 in CLAUDE.md gained a method for finding clashes, and the requirements gate passed a third time on 2026-11-26. The notes from TO SORT that belong to the architecture now wait in TO SORT in [ARCHITECTURE.md](ARCHITECTURE.md).
+2026-11-26: the requirements, system design and architecture layers have all passed their gates, and the architecture branch is merged into main. The next session writes MILESTONES in this file, as MILESTONES in WORKFLOW in [CLAUDE.md](CLAUDE.md) describes, with the walking skeleton first.
 
-2026-11-26: README, REQUIREMENTS/ and SYSTEM.md were rewritten for layer 1 of WORKFLOW. Notes that don't belong in the requirements wait in TO SORT in [SYSTEM.md](SYSTEM.md). The data model table in [ARCHITECTURE.md](ARCHITECTURE.md) is left as it is until the architecture layer.
+Hosting is Vercel's free Hobby plan with the database on Neon's free plan, both in Singapore (see Hosting in DESIGN in [ARCHITECTURE.md](ARCHITECTURE.md#hosting)). The owner has accounts on both and no projects yet; the walking skeleton creates the real ones, and the owner deletes or creates projects on the websites when the Vercel CLI asks for a person's approval. Installing Prisma 7 with npm 11 needs `npm install-scripts approve @prisma/engines prisma`, which DEVELOPER SETUP in GUIDE.md will need to say.
 
-Later the same day the shop changed from Juniper Goods, a UK-style home shop, to Hoshizora Camp Supply, a camping shop in Japan. All proposed decisions were then accepted. Their answers live in the requirements themselves. The gate review then added a few more choices (page size, screen sizes, postcode format, orders sent to the account name, and others); they are listed in the gate summary and are part of what the gate approves.
+The Stripe account is a sandbox (test mode only) named Hoshizora Camp Supply and set to Japan. Its test secret key is kept as STRIPE_SECRET_KEY in ~/spikes/stripe/.env, outside the repo, for the walking skeleton. The Stripe CLI v1.55.15 is in /usr/local/bin and logged in to that sandbox; it forwards notices to this computer and prints the webhook signing secret.
+
+When the walking skeleton is planned, it sets up VERIFICATION TOOLS in [CLAUDE.md](CLAUDE.md) and TESTING.md, with lint, type-check and every test level run in GitHub Actions on every push and pull request.
 
 ## TASK LIST
 
@@ -39,4 +41,14 @@ Later the same day the shop changed from Juniper Goods, a UK-style home shop, to
 | Run the system design check and fix what fails | done |
 | Subagent review of the system design, findings fixed | done, two rounds |
 | System design approval gate | passed 2026-11-26 |
-| Write the architecture layer in ARCHITECTURE.md, starting from TO SORT | to do |
+| Choose the stack and hosting | done |
+| Write the architecture layer in ARCHITECTURE.md, starting from TO SORT | done |
+| Move hosting to Vercel and Neon, two subagent reviews against SYSTEM.md and REQUIREMENTS, findings fixed | done |
+| Go back up: SYS-39 reset at the first use after 04:00, system design gate passed again | passed 2026-11-26 |
+| Run the Stripe Checkout spike and record the result | done |
+| Run the Vercel and Neon spike and record the result | done |
+| Go back up: SYS-45 confirmation while Stripe is down and SYS-5 lockout across the reset, system design gate passed again | passed 2026-11-26 |
+| Run the architecture check and fix what fails | done |
+| Subagent review of the architecture, findings fixed | done, two rounds |
+| Architecture approval gate | passed 2026-11-26 |
+| Write MILESTONES, starting with the walking skeleton | to do |
