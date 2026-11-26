@@ -339,7 +339,7 @@ Staff see every product, newest first, 20 to a page, with its price, stock, held
 
 - Check: add "Cotton Camp Towel" with a description, ¥1,600, stock 10, category Cooking and one picture address. A visitor searching for "towel" finds it with that picture.
 - Check: change its price to ¥1,800 and stock to 12. Its product page shows ¥1,800 and "12 available".
-- Check: save with an empty name, a price of 0, -1 or 1600.5, a stock of -1 or 2.5, or no category. Nothing is saved and the wrong entry shows its message, with the other entries still filled in.
+- Check: save with an empty name, a price of 0, -1, 49 or 1600.5, a stock of -1 or 2.5, or no category. Nothing is saved and the wrong entry shows its message, with the other entries still filled in.
 - Check: take "Candle Lantern", which is in past orders, off sale. Visitors see it as SYS-9, SYS-13 and SYS-17 describe, past orders still show it, and the staff list shows it marked "Off sale". Putting it back makes it findable and buyable again.
 - Check: with Jo paying for a candle, take the candle off sale, then let Jo pay. The order becomes paid.
 - Check: with 10 candles in stock and 2 held, set the stock to 1. It is refused with "2 are held for customers who are paying, so stock can't be less than 2."
@@ -406,7 +406,7 @@ Every entry on every page accepts only what this table allows, and a wrong entry
 | Price range (catalogue) | Each end empty or a whole number of yen from 0 to 99,999,999, the lower end no more than the upper | "Enter a whole number of yen." or "The lowest price can't be more than the highest." |
 | Product name | 1 to 100 characters | "Enter a product name." |
 | Product description | Empty, or up to 5,000 characters, shown with its line breaks | "Description can be at most 5,000 characters." |
-| Product price | A whole number of yen from 1 to 1,000,000 | "Price must be a whole number of yen more than 0." or "Price can be at most ¥1,000,000." |
+| Product price | A whole number of yen from 50 to 1,000,000 | "Price must be a whole number of yen, at least ¥50." or "Price can be at most ¥1,000,000." |
 | Product stock | A whole number from 0 to 9,999, and no fewer than the units held | "Stock must be a whole number of 0 or more." or "Stock can be at most 9,999." or the held message in SYS-35 |
 | Product category | One existing category | "Choose a category." |
 | Product pictures | Up to 5 web addresses, each starting with https:// and at most 2,000 characters | "Picture addresses must start with https://." or "A product can have at most 5 pictures." |
@@ -421,7 +421,7 @@ Serves: REQ-30.1, REQ-30.2, REQ-7.4, REQ-18.3, REQ-26.3.
 When a form has a wrong entry, nothing on it is saved, every wrong entry shows its message beside it at the same time, and everything typed stays filled in.
 
 - Check: as Jo with a saved address, clear the city, change the name to "Jo Park" and save. Nothing is saved, the city shows "Enter a city." and the name entry still holds "Jo Park".
-- Check: as staff adding "Cotton Camp Towel", enter price -1 and save. Nothing is saved, the price shows "Price must be a whole number of yen more than 0." and the name still holds "Cotton Camp Towel".
+- Check: as staff adding "Cotton Camp Towel", enter price -1 and save. Nothing is saved, the price shows "Price must be a whole number of yen, at least ¥50." and the name still holds "Cotton Camp Towel".
 
 ### SYS-42 Pages and who can open them
 
@@ -504,11 +504,11 @@ The requirements set no target for speed or uptime, so this version has none. Ad
 
 ### SYS-49 Stripe's yen limits
 
-Serves: REQ-20.1, REQ-17.2.
+Serves: REQ-20.1, REQ-26.3.
 
-Reason: Stripe takes a yen payment only from ¥50 up to ¥99,999,999, so checkout doesn't start for a cart outside that range.
+Reason: Stripe takes a yen payment only from ¥50 up to ¥99,999,999. The lowest product price in SYS-40 keeps every order at ¥50 or more, and checkout doesn't start for a cart over ¥99,999,999.
 
-- Check: with a subtotal of ¥49, start checkout. It doesn't start and the cart shows "Orders must total at least ¥50." With a subtotal of ¥100,000,000, the cart shows "Orders can total at most ¥99,999,999."
+- Check: with a subtotal of ¥100,000,000, start checkout. It doesn't start and the cart shows "Orders can total at most ¥99,999,999."
 
 ### SYS-50 Test payments only
 
