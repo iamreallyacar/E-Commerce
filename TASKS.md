@@ -6,7 +6,7 @@ Current layer: system design, drafted and being checked.
 
 | Layer | Gate passed |
 | --- | --- |
-| Requirements | 2026-11-26, passed again 2026-11-26 after the ¥50 lowest price |
+| Requirements | 2026-11-26, passed again 2026-11-26 after the ¥50 lowest price, and again 2026-11-26 after the clash fixes |
 | System design | not yet |
 | Architecture | not yet |
 
@@ -16,7 +16,7 @@ Written once the architecture passes its gate.
 
 ## HANDOVER
 
-The requirements passed their gate on 2026-11-26. The system design draft is on the system-design branch. Its open decisions were settled on 2026-11-26. One of them went back up: the lowest product price is now ¥50, the least Stripe takes in yen, changing REQ-26.3 and REQ-30.2, and added REQ-26.8. The requirements gate passed again on 2026-11-26. The notes from TO SORT that belong to the architecture now wait in TO SORT in [ARCHITECTURE.md](ARCHITECTURE.md).
+The requirements passed their gate on 2026-11-26. The system design draft is on the system-design branch. Its open decisions were settled on 2026-11-26. One of them went back up: the lowest product price is now ¥50, the least Stripe takes in yen, changing REQ-26.3 and REQ-30.2, and added REQ-26.8. The requirements gate passed again on 2026-11-26. The system design review then found clashes between requirements (lockout per device, visitor carts against the demo reset, a payment completed just before the hold ends, and others). They were fixed, check point 4 in CLAUDE.md gained a method for finding clashes, and the requirements gate passed a third time on 2026-11-26. The notes from TO SORT that belong to the architecture now wait in TO SORT in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 2026-11-26: README, REQUIREMENTS/ and SYSTEM.md were rewritten for layer 1 of WORKFLOW. Notes that don't belong in the requirements wait in TO SORT in [SYSTEM.md](SYSTEM.md). The data model table in [ARCHITECTURE.md](ARCHITECTURE.md) is left as it is until the architecture layer.
 
@@ -35,6 +35,7 @@ Later the same day the shop changed from Juniper Goods, a UK-style home shop, to
 | Draft the system design layer in SYSTEM.md, sorting TO SORT | done |
 | Settle the open decisions | done |
 | Go back up: lowest price ¥50 in REQ-26.3 and REQ-30.2, requirements gate passed again | passed 2026-11-26 |
+| Go back up: clashes found by the system design review, requirements gate passed again | passed 2026-11-26 |
 | Run the system design check and fix what fails | to do |
 | Subagent review of the system design, findings fixed | to do |
 | System design approval gate | to do |
