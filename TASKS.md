@@ -42,6 +42,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
     - Done 2026-11-27, approved as one back-up proposal: SYS-46 refuses a store address that isn't https://, other than exactly localhost, and its system test has that case, failing as expected; "a copy run locally, for development, tests or CI" replaces "the owner's own machine" in SYS-53, CON-1 and the connections intro; Environment, CON-22 and the "Starting the store" walkthrough trace to SYS-53.
     - Done 2026-11-27 with the owner's approval: SYS-53 now asks that on the live demo the browser is told to send the login back only over https://, which the Logins rule's Secure cookie serves. Its live test checks that every cookie the store set at login is Secure, and waits for the first deploy.
     - Low findings from the gate review: SYS-46 has no check that http://localhost still starts, though every local system test starts on it; SYS-53's check could point to SYS-46 for the refusal at start; SYS-46's check tries only http://store.example, while Environment's unit test covers 127.0.0.1 and look-alike hosts; the connections intro restates the localhost exception instead of pointing to SYS-46; SYS-53's cookie check says every cookie while the Logins rule speaks of the login cookie, which holds because logging in clears the visitor's cart cookie.
+    - Low finding from the slice review: slice 1 ends in the settings checks, the setup command and a green CI run rather than a page, which is still something that runs and can be checked.
     - Left as is: SYS-53 serves REQ-5.1 only loosely, but passes as a constraint with its reason.
     - Changed today with the owner's approval: SYS-53 limits https-only to the live demo; the login cookie is Secure only on https; Environment refuses a store address that isn't https except on localhost; PUBLIC_ADDRESS is a new setting in the test settings, .env.example and GUIDE.md. Their system design and architecture gates passed again on 2026-11-27.
     - Tests: the system tests for SYS-29, SYS-46, SYS-50 and SYS-53 fail as expected, and SYS-53's waits for the first deploy. The integration cases in tests/integration are todo cases with no code; CON-6, CON-12 and CON-14 call the real Stripe sandbox (see TESTING.md). Milestone 1 completes no acceptance criterion, so it has no acceptance tests.
@@ -89,10 +90,10 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 1 build: Environment settings and their checks at build and start | to do |
 | M1 slice 1 build: Environment database client, transactions and clock | to do |
 | M1 slice 1 build: the Prisma schema folder, with Demo's table and the first migration | to do |
-| M1 slice 1 build: Demo reset, the setup command with tsx, and GUIDE.md's setup step | to do |
+| M1 slice 1 build: Demo reset of its own table, the setup command with tsx, and GUIDE.md's setup step; each later slice's starting-data task adds its component's part of the reset over its connection (CON-17 to CON-21) | to do |
 | M1 slice 1 build: trace check script | to do |
 | M1 slice 1 build: GitHub Actions CI running every check | to do |
-| M1 slice 2, product list and product page: check and review the draft module design for Catalogue, Stock's available count, Demo's starting catalogue and stock, and Pages' showing, product list and product page (step 2) | to do |
+| M1 slice 2, product list and product page: check and review the draft module design for Catalogue, Stock's available count, Demo's starting catalogue and stock, and Pages' showing, product list and product page, with every viewer treated as a visitor until slice 3 (step 2) | to do |
 | M1 slice 2: integration test code for CON-4, CON-7, CON-18 and CON-19, failing as expected and marked | to do |
 | M1 slice 2: tasks, and the owner's approval of the module design and tasks (step 3) | to do |
 | M1 slice 2 build: Stock countAvailable and starting stock, with its tables | to do |
@@ -100,15 +101,15 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 2 build: Demo starting data with the mug picture in public/pictures | to do |
 | M1 slice 2 build: Pages showing | to do |
 | M1 slice 2 build: Pages product list and product page | to do |
-| M1 slice 2 build: first deploy to Vercel and Neon, the direct database address, and GUIDE.md's demo address | to do |
+| M1 slice 2 build: first deploy to Vercel and Neon with every setting, the direct database address, a Stripe notice endpoint registered for the deployed address with its signing secret as STRIPE_WEBHOOK_SECRET, setup run on the live database, GUIDE.md's demo address, and the SYS-53 redirect test's mark removed after its live run | to do |
 | M1 slice 3, login: check and review the draft module design for Accounts' login, Demo's starting accounts, and Pages' who is asking, login cookie and login (step 2) | to do |
 | M1 slice 3: integration test code for CON-3 and CON-17, failing as expected and marked | to do |
 | M1 slice 3: tasks, and the owner's approval of the module design and tasks (step 3) | to do |
 | M1 slice 3 build: Accounts email shape, passwords and loginEnd, with its tables | to do |
 | M1 slice 3 build: Accounts logIn, accountForToken and starting accounts | to do |
 | M1 slice 3 build: Pages who is asking and login cookie | to do |
-| M1 slice 3 build: Pages login | to do |
-| M1 slice 3 build: GUIDE.md's demo accounts, once deployed | to do |
+| M1 slice 3 build: Pages login, without handing over the visitor's cart, which slice 4 adds | to do |
+| M1 slice 3 build: redeploy, run setup on the live database, add GUIDE.md's demo accounts, and remove the SYS-53 cookie test's mark after its live run | to do |
 | M1 slice 4, cart: check and review the draft module design for Cart, Catalogue's cart products, Stock's availability with locking, Demo's starting carts, and Pages' cart (step 2) | to do |
 | M1 slice 4: integration test code for CON-5, CON-8, CON-9 and CON-20, failing as expected and marked | to do |
 | M1 slice 4: tasks, and the owner's approval of the module design and tasks (step 3) | to do |
@@ -116,7 +117,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 4 build: Catalogue cart products | to do |
 | M1 slice 4 build: Cart checkCart, with its tables | to do |
 | M1 slice 4 build: Cart add, show and starting carts | to do |
-| M1 slice 4 build: Pages cart | to do |
+| M1 slice 4 build: Pages cart, and handing the visitor's cart over at login | to do |
 | M1 slice 5, paying, the notice and the confirmation: check and review the draft module design for Payments, Orders, Stock's holds, Accounts' customerContact, Cart's read for paying and empty, Demo's starting orders, and Pages' address, review, confirmation and notice endpoint (step 2) | to do |
 | M1 slice 5: integration test code for CON-6, CON-10 to CON-14 and CON-21, failing as expected and marked | to do |
 | M1 slice 5: tasks, and the owner's approval of the module design and tasks (step 3) | to do |
@@ -132,4 +133,5 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 5 build: Pages address and review steps | to do |
 | M1 slice 5 build: Pages confirmation | to do |
 | M1 slice 5 build: Pages notice endpoint | to do |
+| M1 slice 5 build: redeploy, run setup on the live database, and pay with the test card on the live demo | to do |
 | Milestone 1 steps 5 to 7: climb, review and sign-off | to do |
