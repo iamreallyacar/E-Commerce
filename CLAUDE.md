@@ -165,7 +165,7 @@ Steps:
 - System tests: `npm run test:system`.
 - Acceptance tests: `npm run test:acceptance`.
 - Trace check: `npm run trace`, which prints the coverage table and ends with exit code 1 when it finds a problem.
-- CI: added in milestone 1, running every command above on every push and pull request.
+- CI: `.github/workflows/ci.yml` runs every command above on every push and pull request, with the Stripe sandbox's test key in the repository secret STRIPE_SECRET_KEY.
 - How each test level is written, and which browsers run where, is in [TESTING.md](TESTING.md).
 
 ## DIRECTORY

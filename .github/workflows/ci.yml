@@ -1,0 +1,103 @@
+# Every check in VERIFICATION TOOLS in CLAUDE.md, on every push and pull request.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  STRIPE_CLI_VERSION: 1.55.15
+  # Settings for the setup command and the build, which check all four (SYS-46). Neither uses the
+  # webhook secret, so a placeholder of the right shape is enough.
+  DATABASE_URL: postgresql://hcs:hcs-local-only@127.0.0.1:54329/hcs_dev
+  STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+  STRIPE_WEBHOOK_SECRET: whsec_ci_placeholder
+  PUBLIC_ADDRESS: http://localhost:3000
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    services:
+      postgres:
+        # The same database as compose.yaml.
+        image: postgres:18
+        env:
+          POSTGRES_USER: hcs
+          POSTGRES_PASSWORD: hcs-local-only
+          POSTGRES_DB: hcs_dev
+        ports:
+          - 54329:5432
+        options: >-
+          --health-cmd "pg_isready -U hcs -d hcs_dev"
+          --health-interval 2s
+          --health-timeout 2s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Create the test databases
+        run: docker exec -i ${{ job.services.postgres.id }} psql -U hcs -d hcs_dev < docker/create-test-database.sql
+
+      - name: Install the Stripe CLI
+        run: |
+          cd "$RUNNER_TEMP"
+          base="https://github.com/stripe/stripe-cli/releases/download/v${STRIPE_CLI_VERSION}"
+          archive="stripe_${STRIPE_CLI_VERSION}_linux_x86_64.tar.gz"
+          curl -fsSLO "$base/$archive"
+          curl -fsSLO "$base/stripe-linux-checksums.txt"
+          grep " $archive\$" stripe-linux-checksums.txt | sha256sum --check
+          sudo tar -xzf "$archive" -C /usr/local/bin stripe
+
+      - name: Install the test browsers
+        run: npx playwright install --with-deps chromium firefox webkit msedge
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Set up the store
+        run: npm run setup
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Integration tests
+        run: npm run test:integration
+
+      - name: System tests
+        run: npm run test:system
+        env:
+          E2E_BROWSERS: chromium,firefox,webkit,msedge
+
+      - name: Acceptance tests
+        run: npm run test:acceptance
+        env:
+          E2E_BROWSERS: chromium,firefox,webkit,msedge
+
+      - name: Trace check
+        run: npm run trace
+
+      - name: Keep the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

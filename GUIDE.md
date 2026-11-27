@@ -24,4 +24,4 @@ Needs Node.js 24, npm 11, Docker with Compose, and the Stripe CLI for system tes
 5. Install the test browsers: `npx playwright install chromium firefox`. WebKit and Edge run only in CI (see [TESTING.md](TESTING.md)).
 6. Start the store: `npm run dev`, then open http://localhost:3000.
 
-The commands that check the project are in VERIFICATION TOOLS in [CLAUDE.md](CLAUDE.md).
+The commands that check the project, and what CI runs, are in VERIFICATION TOOLS in [CLAUDE.md](CLAUDE.md). CI on GitHub needs the Stripe sandbox's test secret key as the repository secret STRIPE_SECRET_KEY, under Settings, Secrets and variables, Actions.
