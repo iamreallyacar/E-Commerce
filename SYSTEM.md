@@ -503,7 +503,7 @@ Serves: REQ-6.3, REQ-20.3, REQ-32.1, REQ-32.2, REQ-32.3.
 The person who runs the store gives it its settings when starting it, and the store loads a fixed set of starting data when it is set up and at every demo reset.
 
 - The starting data has at least 30 products on sale in at least 5 categories, each with a picture that loads, at least 2 with 1 to 5 in stock and at least 1 with 0 in stock, the demo customer account and the staff accounts, including the demo staff account listed in [GUIDE.md](GUIDE.md#live-demo).
-- A Stripe key that isn't a test-mode key, a store address that isn't https://, other than an http:// address whose host is localhost, with or without a port (SYS-53), or a missing setting, stops the store from starting, with a message naming the setting.
+- A Stripe key that isn't a test-mode key, a store address that isn't https://, other than an http:// address whose host is exactly localhost, with or without a port (SYS-53), or a missing setting, stops the store from starting, with a message naming the setting.
 - These accounts are listed in GUIDE.md once the demo is first set up, in the walking skeleton.
 - Check: set up the store and count the products, categories, pictures and stock levels. They meet the list above. Log in with each account in GUIDE.md.
 - Check: start the store with a live-mode Stripe key, then with no Stripe key, then with the store's address set to http://store.example. Each time it doesn't start and names the setting.
