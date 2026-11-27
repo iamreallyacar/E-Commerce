@@ -1,0 +1,20 @@
+// Stock's tables (MODULES/stock.md). Product, order and customer ids belong to other components, so
+// they are kept without references. The migration adds the CHECK rules Prisma can't state.
+
+model Stock {
+  productId String @id @map("product_id")
+  units     Int
+
+  @@map("stock")
+}
+
+model Hold {
+  orderId    String @map("order_id")
+  productId  String @map("product_id")
+  customerId String @map("customer_id")
+  units      Int
+
+  @@id([orderId, productId])
+  @@index([productId])
+  @@map("hold")
+}
