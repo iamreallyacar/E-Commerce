@@ -110,7 +110,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 3: the owner's approval of the module design and tasks (step 3) | approved 2026-11-27 |
 | M1 slice 3 build: Accounts email, passwords and loginEnd with their unit tests, @node-rs/argon2 added, and prisma/schema/accounts.prisma with its migration, wrapped in BEGIN and COMMIT with its CHECK constraints | done |
 | M1 slice 3 build: Accounts replaceWithStartingAccounts, Demo's starting account and the reset's Accounts part, and the demo customer's id in tests/support/starting-data.ts; checked by npm run setup and a look at the account table, since the CON-17 case also needs logIn | done |
-| M1 slice 3 build: Accounts logIn and accountForToken; writes the code of every CON-3 and CON-17 case, including the three slice 3 added, since each needs logIn | to do |
+| M1 slice 3 build: Accounts logIn and accountForToken; writes the code of every CON-3 and CON-17 case, including the three slice 3 added, since each needs logIn | done |
 | M1 slice 3 build: Pages login cookie with its unit test, who is asking, the site header, and the product list and product page passing the customer's id to Catalogue | to do |
 | M1 slice 3 build: Pages login page, form and logInFromForm, without handing over the visitor's cart, which slice 4 adds; checked by hand with npm run dev as UNIT TESTS in MODULES/pages.md lists, since SYS-2's system tests come in milestone 2 | to do |
 | M1 slice 3 build: redeploy, run setup on the live database, then run SYS-53's live tests with the cookie test's mark removed, and once it passes commit the removal with the demo customer added to GUIDE.md's demo accounts | to do |
