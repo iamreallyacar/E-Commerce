@@ -72,7 +72,7 @@ Check before moving down. Every point must pass:
 ### APPROVAL GATES
 
 - Each top layer ends at a gate. Run the layer's check and fix what fails. Then have a subagent review the layer against its check and the layer above it, following Reviews.
-- Present the gate to me: the check results, the review findings and how they were handled, and a coverage table (each item above, and the items below that serve it), from the trace check script once it exists or built by hand before then. Stop and wait for my approval. Don't start the next layer before I approve, and record the approval with its date in STATUS in `TASKS.md`.
+- Present the gate to me: the check results, the review findings and how they were handled, and a coverage table (each item above, and the items below that serve it), from the trace check script once it exists or built by hand before then. Stop and wait for my approval. Don't start the next layer before I approve, except when going back up, where step 5 of Going back up says how, and record the approval with its date in STATUS in `TASKS.md`.
 - Passing a gate only shows the documents are complete and consistent. The walking skeleton is what shows they work.
 
 ### MILESTONES
@@ -100,10 +100,10 @@ Steps:
 
 1. Stop the current task. Leave the code in a working state, or note in HANDOVER what is broken.
 2. Find the highest layer that is wrong by asking, in order: does the user need something different (requirements), does the outside behavior have to change (system design), do the components or their connections have to change (architecture), or does only one component's inside change (module design)?
-3. Explain the problem and propose a fix. If the layer is one of the top three, stop and wait for my answer.
-4. Update that layer and run its check again. For a top layer, pass its gate again.
-5. Walk down: in each lower layer, find the items that trace to a changed item, update them, and run that layer's check.
-6. List the tests that name a changed item and how each would change or be removed. Show me the list and wait for my approval, whatever the layer, then make the changes and go back to the milestone step where the problem appeared.
+3. Follow the fix all the way down before proposing it: in that layer and each layer below, list every item the fix changes and every item that would then contradict it or fail its layer's check, then the tests that name any of these items and how each would change or be removed. Repeat with the newly listed items until a pass finds nothing new.
+4. Explain the problem and present the whole list as one proposal. Stop and wait for my answer, whatever the layer.
+5. Make the changes from the top down, running each changed layer's check. Each changed top layer passes its gate again, but the gates are presented together in one message once every change is made, and each approval is recorded in STATUS then; my answer in step 4 approves the plan, not the gates. Fix review findings following Reviews when the fix stays within the approved list; if a check or review needs a change outside it, show me the addition and wait for my answer before making it.
+6. Go back to the milestone step where the problem appeared.
 
 ### SMALL CHANGES
 
