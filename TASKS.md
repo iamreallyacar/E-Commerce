@@ -33,18 +33,11 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 ## HANDOVER
 
-2026-11-27. The next session first settles the workflow fixes in item 1, then decides how to finish the open work in item 2.
+2026-11-27. The workflow fixes in item 1 are in CLAUDE.md; the next session decides how to finish the open work in item 2 under the new workflow.
 
-1. Workflow findings. Three subagent reviews of milestone 1's module design found 15, then about 20, then 9 problems. The worst finding in each round dropped from high to medium, so the design is settling, but the rounds show four causes:
-    - Too much at once: milestone 1 touches all nine components, and all nine module designs were written in one pass, so each review had a large surface and each fix touched several files.
-    - A rushed first draft: the files weren't checked against their callers' signatures or against tests/support before the first review.
-    - Fixes that ripple upward: adding PUBLIC_ADDRESS led to changes in SYS-53, the Logins rule, Environment, then SYS-46 and SYS-40, each needing its own check that found the next gap. Partly expected, since the walking skeleton is meant to send work back up.
-    - No stopping rule: a review asked to find problems always finds some, so another full round mostly finds more low findings.
-   Proposed fixes, not yet agreed or written into CLAUDE.md:
-    - Do milestone steps 2 to 4 in slices that each run through only the components they need, with a small review per slice. For milestone 1: settings, database, setup and CI; product list and product page; login; cart; paying, the notice and the confirmation.
-    - Stopping rule: fix every high and medium finding, record the low ones in HANDOVER, and re-review only what changed.
-    - Before any review, check every call between components against the callee's signature and every outside name against tests/support.
-    - When going back up, gather every change the fix causes before presenting, so the owner approves once.
+1. Workflow fixes, done 2026-11-27: Reviews with a stopping rule, Slices for milestone steps 2 to 4, the checks before a module design review, and one proposal when going back up, in CLAUDE.md, with TESTING.md's integration test timing matched to slices.
+    - Open question: step 1 writes all of a milestone's tests up front and they must fail, so once CI exists it stays red on the milestone branch until the last slice is built. Either mark those tests as expected failures until their slice builds them, or accept a red CI on milestone branches and require green only at the climb.
+    - Low findings from the review: Going back up and Test changes in GUIDELINES both ask for the owner's agreement before a test changes, so one test change is agreed twice; step 1's "confirm they fail" can't apply to integration cases that have no code yet, which TESTING.md fills in after the slice's module design.
 2. Current phase and pending fixes. Milestone 1 is on the milestone-1 branch, at step 3: module design for all nine components is in MODULES/ and the task list is in TASK LIST, neither approved yet.
     - Open, system design: SYS-46 should list a store address that isn't https://, except on localhost, as a reason the store won't start, with a check: starting with PUBLIC_ADDRESS http://store.example stops the store and names PUBLIC_ADDRESS. The SYS-46 system test then gets that case. Until then ARCHITECTURE.md adds behavior SYSTEM.md doesn't have.
     - Open, wording: SYS-53, CON-1 and the connections intro in ARCHITECTURE.md say "the owner's own machine", but system tests also run on CI. Proposed: "a copy run locally, for development, tests or CI".
