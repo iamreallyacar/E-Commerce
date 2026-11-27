@@ -35,9 +35,6 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 2026-11-27. Slice 2 is done: the live demo at https://e-commerce-nine-rho-67.vercel.app shows the product list and product page from Neon. Next is slice 3's step 2: check and review the draft module design for login. Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
 
-- Waiting on the owner:
-  - Approval to push the slice's last commits on milestone-1; each push redeploys the live demo.
-  - Whether to delete the local branches backup-main-before-email-fix and backup-milestone-1-before-email-fix, which hold the commits from before their emails were rewritten to the owner's no-reply address; the files are identical.
 - Vercel's production branch is milestone-1 until milestone 1 is signed off, because Vercel deploys its production branch and merging into main waits for the sign-off; at the merge, set it back to main (Deploying in Hosting in ARCHITECTURE.md). The project was imported while main had no app, so its Framework Preset had to be changed to Next.js by hand.
 - The live settings are in Vercel and in the git-ignored .env.live; live setup is step 7 of DEVELOPER SETUP in GUIDE.md.
 - The repository is private, so CI results can be read only on GitHub's website, unless the GitHub CLI is installed and logged in (`gh auth login`).
