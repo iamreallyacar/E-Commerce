@@ -79,14 +79,15 @@ Check before moving down. Every point must pass:
 
 - Planning: After architecture is approved, write MILESTONES in `TASKS.md`. Each milestone lists the SYS IDs it delivers and the components it touches, and ends with all four test levels runnable.
 - Walking skeleton: Milestone 1 is always the thinnest version of the system that runs end to end through every component and every external interface while doing almost nothing. Its job is to test the top three layers against reality, so expect it to send you back up. It also adds the trace check script and a CI run of every test level and the trace check, so every later milestone is checked from its first commit.
+- Slices: steps 2 to 4 are done one slice at a time, never for the whole milestone at once. A slice is one path through the milestone that ends in something that runs and can be checked, such as one page, one command, or the setup and CI, and it covers only the parts of the components that path needs. List the milestone's slices in order in TASK LIST after step 1; a slice may rely only on what earlier slices built. Finish steps 2 to 4 for one slice before starting step 2 for the next. A later slice extends the module designs an earlier one wrote.
 
 For each milestone, in order:
 
 1. Tests from the top down: write the acceptance tests for the acceptance criteria this milestone completes, the system tests for its SYS items, and the integration tests for the connections it uses. Name each test with the ID it checks, and confirm they fail.
-2. Module design: for each component the milestone touches, write or update `MODULES/<component>.md` with its modules, public functions and types with signatures, the schemas of the data the component owns, behavior including edge cases and errors, and a list of the unit tests that will check that behavior, each named by its module and behavior. Check that every public function serves a connection or SYS item assigned to the component, that the document describes only the inside of this one component, and that nothing changes another component's contract. A change to a contract means going back up.
-3. Tasks: break the module design into tasks in TASK LIST, following Small, safe tasks. Show me the module design and the task list, and wait for my approval.
+2. Module design: for each component the slice touches, write or update, for only the parts the slice needs, `MODULES/<component>.md` with its modules, public functions and types with signatures, the schemas of the data the component owns, behavior including edge cases and errors, and a list of the unit tests that will check that behavior, each named by its module and behavior. Check that every public function serves a connection or SYS item assigned to the component, that the document describes only the inside of this one component, and that nothing changes another component's contract. A change to a contract means going back up.
+3. Tasks: break the slice's module design into tasks in TASK LIST, following Small, safe tasks. Show me the module design and the task list, and wait for my approval.
 4. Build: do each task following Tests first. A task is done when its unit tests pass and no test that passed before now fails.
-5. Climb: after the last task, run unit tests, then integration tests, then system tests, then acceptance tests, each across the whole project and not only this milestone, then the trace check. Stop at the first failure and find the faulty layer as described in Going back up. If the code is wrong and the documents are right, fix the code at the lowest layer that explains the failure and run the climb again.
+5. Climb: after the last task of the last slice, run unit tests, then integration tests, then system tests, then acceptance tests, each across the whole project and not only this milestone, then the trace check. Stop at the first failure and find the faulty layer as described in Going back up. If the code is wrong and the documents are right, fix the code at the lowest layer that explains the failure and run the climb again.
 6. Review: have the milestone reviewed, following Reviews: every test names an item that exists, every test would fail if its behavior broke, and the documents match the code.
 7. Sign-off: list the acceptance criteria that can't be automated, with steps for me to try them. Present the climb results, the review findings and how they were handled, and the coverage table, then stop and wait for my approval. The milestone is done only once I approve. Record the approval with its date in STATUS and update HANDOVER in `TASKS.md`.
 
@@ -106,7 +107,7 @@ Steps:
 
 ### SMALL CHANGES
 
-- After the top layers are approved, start every bug fix or change by naming the highest layer it touches. If that is module design or implementation, follow milestone steps 2 to 6 for the affected component only. If it is higher, follow Going back up.
+- After the top layers are approved, start every bug fix or change by naming the highest layer it touches. If that is module design or implementation, follow milestone steps 2 to 6 for the affected component only, as a single slice. If it is higher, follow Going back up.
 - For a bug, first write a failing test at the lowest level that reproduces it, then fix it.
 
 ## GUIDELINES
