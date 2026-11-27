@@ -33,7 +33,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 ## HANDOVER
 
-2026-11-27. Slice 2 is done: the live demo at https://e-commerce-nine-rho-67.vercel.app shows the product list and product page from Neon. Next is slice 3's step 2: check and review the draft module design for login. Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
+2026-11-27. Slice 2 is done: the live demo at https://e-commerce-nine-rho-67.vercel.app shows the product list and product page from Neon. Next is slice 3's step 2: check the draft module design for login, write its tasks, and review both together, as step 2 in CLAUDE.md now asks. Live setup steps in slices 3 and 5 are run by the owner with step 7 of DEVELOPER SETUP in GUIDE.md, and count as done only when the output names the neon.tech host. Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
 
 - Vercel's production branch is milestone-1 until milestone 1 is signed off, because Vercel deploys its production branch and merging into main waits for the sign-off; at the merge, set it back to main (Deploying in Hosting in ARCHITECTURE.md). The project was imported while main had no app, so its Framework Preset had to be changed to Next.js by hand.
 - The live settings are in Vercel and in the git-ignored .env.live; live setup is step 7 of DEVELOPER SETUP in GUIDE.md.
@@ -105,22 +105,22 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 2 build: Pages showing's yen, with its unit test | done |
 | M1 slice 2 build: Pages product list and product page, with @next/next/no-img-element turned off in eslint.config.mjs; checked by hand with npm run dev, since their system tests come in milestone 3 | done, checked on the built store at 1366 and 360 pixels |
 | M1 slice 2 build: first deploy to Vercel and Neon: create the Neon database and the Vercel project first so its vercel.app address is known, register a Stripe notice endpoint for that address, set every setting including PUBLIC_ADDRESS, STRIPE_WEBHOOK_SECRET from that endpoint and DIRECT_DATABASE_URL, Neon's direct address, before the first build, then deploy, run setup on the live database, and add GUIDE.md's demo address, and remove the SYS-53 redirect test's mark after its live run | done 2026-11-27 |
-| M1 slice 3, login: check and review the draft module design for Accounts' login, Demo's starting accounts, and Pages' who is asking, login cookie and login (step 2) | to do |
-| M1 slice 3: tasks, and the owner's approval of the module design and tasks, each build task naming the integration cases whose code it writes (step 3) | to do |
+| M1 slice 3, login: check the draft module design, write its tasks, and review both, for Accounts' login, Demo's starting accounts, and Pages' who is asking, login cookie and login (step 2) | to do |
+| M1 slice 3: the owner's approval of the module design and tasks (step 3) | to do |
 | M1 slice 3 build: Accounts email shape, passwords and loginEnd, with its tables | to do |
 | M1 slice 3 build: Accounts logIn, accountForToken and starting accounts | to do |
 | M1 slice 3 build: Pages who is asking and login cookie | to do |
 | M1 slice 3 build: Pages login, without handing over the visitor's cart, which slice 4 adds | to do |
 | M1 slice 3 build: redeploy, run setup on the live database, add GUIDE.md's demo accounts, and remove the SYS-53 cookie test's mark after its live run | to do |
-| M1 slice 4, cart: check and review the draft module design for Cart, Catalogue's cart products, Stock's availability with locking, Demo's starting carts, and Pages' cart (step 2) | to do |
-| M1 slice 4: tasks, and the owner's approval of the module design and tasks, each build task naming the integration cases whose code it writes (step 3) | to do |
+| M1 slice 4, cart: check the draft module design, write its tasks, and review both, for Cart, Catalogue's cart products, Stock's availability with locking, Demo's starting carts, and Pages' cart (step 2) | to do |
+| M1 slice 4: the owner's approval of the module design and tasks (step 3) | to do |
 | M1 slice 4 build: Stock availability with locking | to do |
 | M1 slice 4 build: Catalogue cart products | to do |
 | M1 slice 4 build: Cart checkCart, with its tables | to do |
 | M1 slice 4 build: Cart add, show and starting carts | to do |
 | M1 slice 4 build: Pages cart, and handing the visitor's cart over at login | to do |
-| M1 slice 5, paying, the notice and the confirmation: check and review the draft module design for Payments, Orders, Stock's holds, Accounts' customerContact, Cart's read for paying and empty, Demo's starting orders, and Pages' address, review, confirmation and notice endpoint (step 2) | to do |
-| M1 slice 5: tasks, and the owner's approval of the module design and tasks, each build task naming the integration cases whose code it writes (step 3) | to do |
+| M1 slice 5, paying, the notice and the confirmation: check the draft module design, write its tasks, and review both, for Payments, Orders, Stock's holds, Accounts' customerContact, Cart's read for paying and empty, Demo's starting orders, and Pages' address, review, confirmation and notice endpoint (step 2) | to do |
+| M1 slice 5: the owner's approval of the module design and tasks (step 3) | to do |
 | M1 slice 5 build: Stock holds | to do |
 | M1 slice 5 build: Accounts customerContact | to do |
 | M1 slice 5 build: Cart read for paying and empty | to do |
