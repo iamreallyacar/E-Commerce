@@ -2,7 +2,7 @@
 
 ## STATUS
 
-Current layer: planning the milestones. The top three layers have passed their gates.
+Current layer: milestone 1, the walking skeleton, once the owner has reviewed MILESTONES. The top three layers have passed their gates.
 
 | Layer | Gate passed |
 | --- | --- |
@@ -12,17 +12,32 @@ Current layer: planning the milestones. The top three layers have passed their g
 
 ## MILESTONES
 
-Written once the architecture passes its gate.
+Each milestone delivers the SYS items in its row: by its end, every check of those items passes as a system test. An item is delivered in the milestone where its last check can pass, so many items are built in an earlier milestone and finished in a later one, which the Builds column shows. Items that cover the whole store, such as the entry rules (SYS-40, SYS-41), who can open each page (SYS-42) and screens and browsers (SYS-48, SYS-51), are built and tested for each page as it is added and delivered in milestone 9, once every page exists. An acceptance criterion's test is written in the milestone that puts the last thing it needs in place.
+
+| Milestone | Delivers | Builds, finished later | Components |
+| --- | --- | --- | --- |
+| 1. Walking skeleton | SYS-50, SYS-53 | SYS-2, SYS-9, SYS-15, SYS-22, SYS-23, SYS-25 to SYS-27, SYS-29, SYS-46, SYS-47 | All nine |
+| 2. Accounts | SYS-1 to SYS-3, SYS-8 | SYS-4 (its order history check, milestone 6), SYS-5 (across the reset, milestone 8), SYS-6 and SYS-7 (on every staff page, milestone 7) | Pages, Accounts, Demo, Environment |
+| 3. Catalogue and staff catalogue tools | SYS-9 to SYS-14, SYS-36, SYS-46 | SYS-35 (held units and past orders, milestone 6) | Pages, Catalogue, Stock, Demo, Environment |
+| 4. Cart | SYS-15, SYS-16, SYS-19 to SYS-21 | SYS-17 (own held units, milestone 5; products gone after a reset, milestone 8) | Pages, Cart, Catalogue, Stock, Accounts, Environment |
+| 5. Checkout and paying | SYS-18, SYS-22 to SYS-26, SYS-28, SYS-43, SYS-49 | SYS-27 (shown in the order history, milestone 6), SYS-45 (Stripe unreachable when opening a page, a forged notice) | Pages, Cart, Catalogue, Stock, Orders, Payments, Accounts, Environment |
+| 6. Confirmation, holds ending and order history | SYS-4, SYS-27, SYS-29 to SYS-31, SYS-33, SYS-35 | SYS-45 (a late notice, Stripe unreachable when checking or ending a page) | Pages, Orders, Stock, Cart, Catalogue, Payments, Environment |
+| 7. Staff orders and overview | SYS-6, SYS-7, SYS-32, SYS-34, SYS-37, SYS-38 | None | Pages, Orders, Accounts, Catalogue, Stock |
+| 8. Demo reset | SYS-5, SYS-17, SYS-39, SYS-45 | None | Pages, Demo, Accounts, Catalogue, Stock, Cart, Orders, Payments, Environment |
+| 9. The whole store on the live demo | SYS-40 to SYS-42, SYS-44, SYS-47, SYS-48, SYS-51, SYS-52, SYS-54 | None | Pages, and any component a gap is found in |
+
+- Walking skeleton path: the owner runs the setup command, which loads one category, one product whose picture is on a picture host, and the demo customer. On the live vercel.app address, a visitor opens the product list, logs in as the demo customer, adds the product to the cart, enters an address, pays with Stripe's test card on Stripe's page, and sees the confirmation say "Paid" once Stripe's notice arrives. A live-mode Stripe key fails the build. Registration, search, cart changes, the end of holds, the reset and the staff pages are left out.
+- Walking skeleton project setup: the Next.js app with strict TypeScript, the first file in MODULES/ for each component, the trace check script, VERIFICATION TOOLS in [CLAUDE.md](CLAUDE.md) and TESTING.md, DEVELOPER SETUP and the demo address and accounts in GUIDE.md, and a GitHub Actions run of lint, type-check, every test level and the trace check on every push and pull request.
+- Order: staff catalogue tools come in milestone 3, before the cart, because the cart and checkout checks change prices and take products off sale (SYS-17, SYS-18, SYS-32). Milestone 2 adds the staff overview as an empty page, so the access checks of SYS-1 and SYS-2 can pass, and milestone 7 fills it.
+- Moved time: checks that need a time, such as 30 minutes after paying or 04:00 Japan time, move the clock through Environment's test build, as COMPONENTS in [ARCHITECTURE.md](ARCHITECTURE.md#environment) allows.
 
 ## HANDOVER
 
-2026-11-26: the requirements, system design and architecture layers have all passed their gates, and the architecture branch is merged into main. The next session writes MILESTONES in this file, as MILESTONES in WORKFLOW in [CLAUDE.md](CLAUDE.md) describes, with the walking skeleton first.
+2026-11-27: MILESTONES is drafted on the milestone-1 branch and waits for the owner's review. Once it is agreed, milestone 1 starts at step 1 of the milestone loop in WORKFLOW in [CLAUDE.md](CLAUDE.md): its acceptance, system and integration tests, written first and confirmed to fail.
 
 Hosting is Vercel's free Hobby plan with the database on Neon's free plan, both in Singapore (see Hosting in DESIGN in [ARCHITECTURE.md](ARCHITECTURE.md#hosting)). The owner has accounts on both and no projects yet; the walking skeleton creates the real ones, and the owner deletes or creates projects on the websites when the Vercel CLI asks for a person's approval. Installing Prisma 7 with npm 11 needs `npm install-scripts approve @prisma/engines prisma`, which DEVELOPER SETUP in GUIDE.md will need to say.
 
 The Stripe account is a sandbox (test mode only) named Hoshizora Camp Supply and set to Japan. Its test secret key is kept as STRIPE_SECRET_KEY in ~/spikes/stripe/.env, outside the repo, for the walking skeleton. The Stripe CLI v1.55.15 is in /usr/local/bin and logged in to that sandbox; it forwards notices to this computer and prints the webhook signing secret.
-
-When the walking skeleton is planned, it sets up VERIFICATION TOOLS in [CLAUDE.md](CLAUDE.md) and TESTING.md, with lint, type-check and every test level run in GitHub Actions on every push and pull request.
 
 ## TASK LIST
 
@@ -51,4 +66,4 @@ When the walking skeleton is planned, it sets up VERIFICATION TOOLS in [CLAUDE.m
 | Run the architecture check and fix what fails | done |
 | Subagent review of the architecture, findings fixed | done, two rounds |
 | Architecture approval gate | passed 2026-11-26 |
-| Write MILESTONES, starting with the walking skeleton | to do |
+| Write MILESTONES, starting with the walking skeleton | drafted, waiting for the owner's review |
