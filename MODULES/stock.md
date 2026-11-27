@@ -1,14 +1,15 @@
 # Stock
 
-Module design for the Stock component in [ARCHITECTURE.md](../ARCHITECTURE.md#stock): how many of each product there are and who holds them. Written in milestone 1; the low-stock list and staff stock changes come in milestone 3, and ending holds in milestone 6.
+Module design for the Stock component in [ARCHITECTURE.md](../ARCHITECTURE.md#stock): how many of each product there are and who holds them. Written in milestone 1; the low-stock list and staff stock changes come in milestone 3, and ending holds in milestone 6. The From column says which slice of milestone 1 builds each part.
 
 ## MODULES
 
-| Module | File | Job |
-| --- | --- | --- |
-| availability | src/stock/availability.ts | Available counts, with or without locking, worked out by the pure function countAvailable(stock, holds, customerId) |
-| holds | src/stock/holds.ts | Holding units for an order, and selling them |
-| starting stock | src/stock/starting-stock.ts | Replacing all stock with Demo's |
+| Module | File | Job | From |
+| --- | --- | --- | --- |
+| availability | src/stock/availability.ts | countAvailable, the pure counting rule, and productNumbers; availableToCustomer, with or without locking, from slice 4 | Slice 2 |
+| holds | src/stock/holds.ts | Holding units for an order, and selling them | Slice 5 |
+| starting stock | src/stock/starting-stock.ts | Replacing all stock with Demo's | Slice 2 |
+| schema | prisma/schema/stock.prisma | Stock's tables, both made in slice 2, since replacing the stock removes every hold | Slice 2 |
 
 The public functions are exported from src/stock/index.ts.
 
@@ -26,7 +27,8 @@ function countAvailable(stock: number, holds: { customerId: string; units: numbe
 function holdUnits(transaction: DatabaseClient, orderId: string, customerId: string, units: UnitsToHold[]): Promise<HoldOutcome>; // CON-11
 function sellHeldUnits(transaction: DatabaseClient, orderId: string): Promise<void>; // CON-11
 
-function replaceWithStartingStock(transaction: DatabaseClient, stock: { productId: string; units: number }[]): Promise<void>; // CON-19
+interface StartingStock { productId: string; units: number }
+function replaceWithStartingStock(transaction: DatabaseClient, stock: StartingStock[]): Promise<void>; // CON-19
 ```
 
 ## DATA
@@ -34,12 +36,15 @@ function replaceWithStartingStock(transaction: DatabaseClient, stock: { productI
 | Table | Columns | Notes |
 | --- | --- | --- |
 | stock | product_id text primary key; units integer, 0 or more | One row per product; a product with no row has no stock |
-| hold | order_id text; product_id text; customer_id text; units integer, 1 or more; primary key order_id and product_id | product_id and order_id are other components' ids, kept without references |
+| hold | order_id text; product_id text; customer_id text; units integer, 1 or more; primary key order_id and product_id | product_id, order_id and customer_id are other components' ids, kept without references |
+
+The Prisma models are Stock and Hold, mapped with @@map and @map. Prisma's schema can't state the 0 or more and 1 or more rules, so the migration that makes the tables adds them as CHECK constraints by hand.
 
 ## BEHAVIOR
 
 - The count available to a customer is the stock minus the units held by other customers' orders, never below 0, so a customer's own held units count as available to them (SYS-25). For no customer, every hold counts.
 - A product with no stock row has stock 0.
+- productNumbers answers for every id asked for, so an id with no stock row and no holds gets stock 0, held 0 and available 0. held is the sum of every hold's units on the product, whoever holds them; available is countAvailable for the viewer. It reads in the caller's database client and takes no locks. Asked for no ids, it returns an empty map without a query.
 - With lock true, availableToCustomer first locks the stock rows of the products asked for, in order of product id, with SELECT ... FOR UPDATE, so locks are always taken in one fixed order (Lock order in Design rules). Locking only means something inside a transaction; the caller provides it.
 - holdUnits checks each product's available count for that customer under the same lock and refuses with "not-enough-available" naming the first product short, adding no holds. Orders treats that refusal as a failure, because CON-10's lock means it can't happen.
 - sellHeldUnits lowers each held product's stock by its held units and deletes the order's holds.
@@ -47,11 +52,11 @@ function replaceWithStartingStock(transaction: DatabaseClient, stock: { productI
 
 ## UNIT TESTS
 
-| Module | Behavior |
-| --- | --- |
-| availability | Available is stock minus other customers' holds |
-| availability | A customer's own held units count as available to them |
-| availability | Available never goes below 0 |
-| availability | With no customer, every hold counts |
+| Module | Behavior | From |
+| --- | --- | --- |
+| availability | Available is stock minus other customers' holds | Slice 2 |
+| availability | A customer's own held units count as available to them | Slice 2 |
+| availability | Available never goes below 0 | Slice 2 |
+| availability | With no customer, every hold counts | Slice 2 |
 
-The counting rule is a pure function in availability, tested on its own; reading and locking rows is covered by the CON-7, CON-9 and CON-11 integration tests.
+The counting rule is a pure function in availability, tested on its own; reading and locking rows is covered by the CON-7, CON-9 and CON-11 integration tests. The CON-7 cases start with Demo's resetToStartingData. Until holdUnits comes in slice 5, the second CON-7 case puts in place a hold of 1 unit by another customer through Environment's database client, and checks that productNumbers gives 1 held and 9 available to a visitor, and 10 to the holder (WRITING INTEGRATION TESTS in [TESTING.md](../TESTING.md)). The CON-19 case first adds through the database client, outside any transaction so they are committed before the reset starts, a hold and a stock row for a product that isn't in the starting data, then runs resetToStartingData, which makes Demo's real call over CON-19, and checks that the extra product's numbers are back to 0 stock and 0 held and the starting product's are 10 and 0, so code that only added would fail it.

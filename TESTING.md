@@ -21,7 +21,7 @@ How each test level from WORKFLOW in [CLAUDE.md](CLAUDE.md) is written and run. 
 
 ## TRACE CHECK
 
-- `npm run trace` runs `scripts/trace-check.ts`, which follows the links WORKFLOW in [CLAUDE.md](CLAUDE.md) describes. It counts a test as naming its item when a system or acceptance test's title holds the SYS or criterion ID, an integration test file's describe title holds the CON ID, and a unit test's describe title is a module listed in the MODULES table of `MODULES/<component>.md`, where the component is the folder under `src/`. Items with no tests yet are shown in the coverage table, not reported as problems, since later milestones write them.
+- `npm run trace` runs `scripts/trace-check.ts`, which follows the links WORKFLOW in [CLAUDE.md](CLAUDE.md) describes. It counts a test as naming its item when a system or acceptance test's title holds the SYS or criterion ID, an integration test file's describe title holds the CON ID, and a unit test's describe title is a module listed in the MODULES table of `MODULES/<component>.md`, where the component is the folder under `src/`, except that `src/app/` and `src/pages-support/` both belong to Pages, since Next.js reserves `src/app/` and would read a `src/pages/` folder as routes. Items with no tests yet are shown in the coverage table, not reported as problems, since later milestones write them.
 - The trace check's own tests are in `scripts/` and run with the unit tests; they check the tooling, so they name no store module.
 
 ## SHARED TEST VALUES
