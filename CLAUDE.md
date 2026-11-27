@@ -150,6 +150,17 @@ Steps:
 
 ## VERIFICATION TOOLS
 
+- Lint: `npm run lint` (ESLint with Next.js's rules and typescript-eslint's strict type-checked rules).
+- Type-check: `npm run typecheck`.
+- Build: `npm run build`.
+- Unit tests: `npm run test:unit`.
+- Integration tests: `npm run test:integration`, with the local database running.
+- System tests: `npm run test:system`.
+- Acceptance tests: `npm run test:acceptance`.
+- Trace check: added in milestone 1.
+- CI: added in milestone 1, running every command above on every push and pull request.
+- How each test level is written, and which browsers run where, is in [TESTING.md](TESTING.md).
+
 ## DIRECTORY
 
 - `CLAUDE.md`: rules for agents working in the project

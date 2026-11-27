@@ -15,4 +15,12 @@ The link and demo accounts will go here once the app is deployed. To pay in the 
 
 ## DEVELOPER SETUP
 
-Extra development steps will go here once the project is scaffolded.
+Needs Node.js 24, npm 11 and Docker with Compose.
+
+1. Install the packages: `npm install`, then `npm install-scripts approve @prisma/engines prisma`, since npm 11 runs no package's install scripts until they are approved, and Prisma's set up its engines.
+2. Copy `.env.example` to `.env`. Each setting is explained in that file.
+3. Start the local database: `docker compose up -d --wait`. It holds a development database and a separate one for integration tests.
+4. Install the test browsers: `npx playwright install chromium firefox`. WebKit and Edge run only in CI (see [TESTING.md](TESTING.md)).
+5. Start the store: `npm run dev`, then open http://localhost:3000.
+
+The commands that check the project are in VERIFICATION TOOLS in [CLAUDE.md](CLAUDE.md).
