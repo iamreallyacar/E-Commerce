@@ -61,7 +61,7 @@ CON-15 belonged to a timer component that the move to Vercel removed, and its nu
 | CON-19 | Demo → Stock | SYS-39, SYS-46 | The starting stock of each product, inside Demo's transaction | Done, with all stock replaced and every hold removed | None |
 | CON-20 | Demo → Cart | SYS-39, SYS-46 | The starting customer carts, inside Demo's transaction | Done, with every customer cart replaced | None |
 | CON-21 | Demo → Orders | SYS-39, SYS-45, SYS-46 | Inside Demo's transaction: first, take the paying lock in exclusive mode and lock every order, which waits for any customer still starting to pay; then end every open payment page; then replace all orders with the starting orders | How many payment pages couldn't be ended; then done | None; pages that couldn't be ended are logged and the reset goes on (SYS-45) |
-| CON-22 | Any component → Environment | SYS-3, SYS-5, SYS-25, SYS-27, SYS-30, SYS-35, SYS-36, SYS-39, SYS-46, SYS-50 | A setting's name; a request for the database or a new transaction; a request for the time | The checked setting's value; the database client or transaction; the current time | None at run time; a missing or wrong setting stops the store at start (SYS-46) |
+| CON-22 | Any component → Environment | SYS-3, SYS-5, SYS-25, SYS-27, SYS-30, SYS-35, SYS-36, SYS-39, SYS-46, SYS-50, SYS-53 | A setting's name; a request for the database or a new transaction; a request for the time | The checked setting's value; the database client or transaction; the current time | None at run time; a missing or wrong setting stops the store at start (SYS-46) |
 
 ## DESIGN
 
@@ -260,9 +260,9 @@ Each walkthrough below covers the SYS items named in its heading. Every request,
 4. Visitor carts aren't touched, because they live in browsers.
 5. Setting the store up runs the same reset once from the setup command, which is part of Demo, so the starting data is the same at setup and at every reset.
 
-### Starting the store (SYS-46, SYS-50)
+### Starting the store (SYS-46, SYS-50, SYS-53)
 
-1. When the store is built for a deploy, and again when each copy of it starts, Environment reads every setting and checks it. A missing setting, or a Stripe key that isn't a test-mode key, fails the build, so that version never goes live, and stops a copy that starts with it anyway, each time with a message naming the setting.
+1. When the store is built for a deploy, and again when each copy of it starts, Environment reads every setting and checks it. A missing setting, a Stripe key that isn't a test-mode key, or a store address that isn't https://, other than an http:// address on localhost, fails the build, so that version never goes live, and stops a copy that starts with it anyway, each time with a message naming the setting.
 
 ## COMPONENTS
 
@@ -335,7 +335,7 @@ Each component's file in MODULES/ is written in the first milestone that touches
 ### Environment
 
 - Responsibility: what the store runs on: its settings, its database connection and its clock.
-- Implements: SYS-46, SYS-50, the clock behind SYS-3, SYS-5, SYS-30 and SYS-39, and the transactions behind SYS-25, SYS-27, SYS-30, SYS-35, SYS-36 and SYS-39.
+- Implements: SYS-46, SYS-50, SYS-53, the clock behind SYS-3, SYS-5, SYS-30 and SYS-39, and the transactions behind SYS-25, SYS-27, SYS-30, SYS-35, SYS-36 and SYS-39.
 - Owns: the settings and their checks, including refusing a key that isn't a Stripe test-mode key and a store address that isn't https://, except on localhost; the database client and transactions; the current time, and in the test build only, a way to move it.
 - Connections: CON-22.
 - Module design: [MODULES/environment.md](MODULES/environment.md).
