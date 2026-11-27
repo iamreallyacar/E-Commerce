@@ -99,7 +99,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 2 build: trace check counts unit tests under src/app/ and src/pages-support/ against MODULES/pages.md, with its own test in scripts/trace-check.test.ts | done |
 | M1 slice 2 build: Environment migrates through DIRECT_DATABASE_URL when it is set and not empty, in prisma.config.ts, with .env.example and GUIDE.md saying so | done |
 | M1 slice 2 build: Stock countAvailable with its unit tests, productNumbers and replaceWithStartingStock, with prisma/schema/stock.prisma and the first migration, wrapped in BEGIN and COMMIT with its CHECK constraints | done |
-| M1 slice 2 build: Catalogue listProducts, productForPage and replaceWithStartingCatalogue, with prisma/schema/catalogue.prisma and its migration, wrapped in BEGIN and COMMIT | to do |
+| M1 slice 2 build: Catalogue listProducts, productForPage and replaceWithStartingCatalogue, with prisma/schema/catalogue.prisma and its migration, wrapped in BEGIN and COMMIT | done |
 | M1 slice 2 build: Demo starting data with its unit tests, and the mug picture in public/pictures | to do |
 | M1 slice 2 build: Demo reset's Stock and Catalogue parts, and the new values in tests/support/starting-data.ts; writes the code of every CON-4, CON-7, CON-18 and CON-19 case, since each needs the setup this task completes | to do |
 | M1 slice 2 build: Pages showing's yen, with its unit test | to do |

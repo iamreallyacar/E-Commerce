@@ -8,6 +8,7 @@ Module design for the Catalogue component in [ARCHITECTURE.md](../ARCHITECTURE.m
 | --- | --- | --- | --- |
 | product list | src/catalogue/product-list.ts | The products on sale, with their available counts | Slice 2 |
 | product page | src/catalogue/product-page.ts | One product, with its available count | Slice 2 |
+| product numbers | src/catalogue/product-numbers.ts | Picks one product's numbers from Stock's answer, and fails if Stock left the product out, which CON-7 says it never does | Slice 2 |
 | cart products | src/catalogue/cart-products.ts | Current name, price and on-sale state for Cart | Slice 4 |
 | starting catalogue | src/catalogue/starting-catalogue.ts | Replacing every category and product with Demo's | Slice 2 |
 | schema | prisma/schema/catalogue.prisma | Catalogue's tables | Slice 2 |

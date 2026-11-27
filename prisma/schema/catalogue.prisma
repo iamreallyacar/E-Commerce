@@ -1,0 +1,24 @@
+// Catalogue's tables (MODULES/catalogue.md). A product's stock is Stock's, so no column holds it.
+
+model Category {
+  id       String    @id
+  name     String
+  products Product[]
+
+  @@map("category")
+}
+
+model Product {
+  id          String   @id
+  categoryId  String   @map("category_id")
+  category    Category @relation(fields: [categoryId], references: [id])
+  name        String
+  description String
+  price       Int
+  // In the order they are shown.
+  pictures    String[]
+  onSale      Boolean  @map("on_sale")
+  addedAt     DateTime @map("added_at") @db.Timestamptz
+
+  @@map("product")
+}
