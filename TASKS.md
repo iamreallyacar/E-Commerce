@@ -2,7 +2,7 @@
 
 ## STATUS
 
-Current layer: milestone 1, the walking skeleton, slices 1 and 2 built and slice 2 deployed, slice 3 next; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27. The owner approved slice 1's module design and tasks on 2026-11-27, and slice 2's on 2026-11-27.
+Current layer: milestone 1, the walking skeleton, slices 1 and 2 built and slice 2 deployed, slice 3 being built; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27. The owner approved slice 1's module design and tasks on 2026-11-27, slice 2's on 2026-11-27, and slice 3's on 2026-11-27.
 
 | Layer | Gate passed |
 | --- | --- |
@@ -33,7 +33,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 ## HANDOVER
 
-2026-11-27. Slice 2 is done: the live demo at https://e-commerce-nine-rho-67.vercel.app shows the product list and product page from Neon. Slice 3's module design and tasks are checked and reviewed in two rounds, and wait on the owner's approval (step 3). Live setup steps in slices 3 and 5 are run by the owner with step 7 of DEVELOPER SETUP in GUIDE.md, and count as done only when the output names the neon.tech host. Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
+2026-11-27. Slice 2 is done: the live demo at https://e-commerce-nine-rho-67.vercel.app shows the product list and product page from Neon. Slice 3's module design and tasks are approved; its build tasks are next. Live setup steps in slices 3 and 5 are run by the owner with step 7 of DEVELOPER SETUP in GUIDE.md, and count as done only when the output names the neon.tech host. Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
 
 - Vercel's production branch is milestone-1 until milestone 1 is signed off, because Vercel deploys its production branch and merging into main waits for the sign-off; at the merge, set it back to main (Deploying in Hosting in ARCHITECTURE.md). The project was imported while main had no app, so its Framework Preset had to be changed to Next.js by hand.
 - The live settings are in Vercel and in the git-ignored .env.live; live setup is step 7 of DEVELOPER SETUP in GUIDE.md.
@@ -107,7 +107,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 2 build: Pages product list and product page, with @next/next/no-img-element turned off in eslint.config.mjs; checked by hand with npm run dev, since their system tests come in milestone 3 | done, checked on the built store at 1366 and 360 pixels |
 | M1 slice 2 build: first deploy to Vercel and Neon: create the Neon database and the Vercel project first so its vercel.app address is known, register a Stripe notice endpoint for that address, set every setting including PUBLIC_ADDRESS, STRIPE_WEBHOOK_SECRET from that endpoint and DIRECT_DATABASE_URL, Neon's direct address, before the first build, then deploy, run setup on the live database, and add GUIDE.md's demo address, and remove the SYS-53 redirect test's mark after its live run | done 2026-11-27 |
 | M1 slice 3, login: check the draft module design, write its tasks, and review both, for Accounts' login, Demo's starting accounts, and Pages' who is asking, login cookie and login (step 2) | done, two review rounds |
-| M1 slice 3: the owner's approval of the module design and tasks (step 3) | waiting on the owner |
+| M1 slice 3: the owner's approval of the module design and tasks (step 3) | approved 2026-11-27 |
 | M1 slice 3 build: Accounts email, passwords and loginEnd with their unit tests, @node-rs/argon2 added, and prisma/schema/accounts.prisma with its migration, wrapped in BEGIN and COMMIT with its CHECK constraints | to do |
 | M1 slice 3 build: Accounts replaceWithStartingAccounts, Demo's starting account and the reset's Accounts part, and the demo customer's id in tests/support/starting-data.ts; checked by npm run setup and a look at the account table, since the CON-17 case also needs logIn | to do |
 | M1 slice 3 build: Accounts logIn and accountForToken; writes the code of every CON-3 and CON-17 case, including the three slice 3 added, since each needs logIn | to do |
