@@ -33,7 +33,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 ## HANDOVER
 
-2026-11-27, end of session. Milestone 1 slice 1 is built, with CI's first run on GitHub green. Next is slice 2's step 2: check and review the draft module design for Catalogue, Stock's available count, Demo's starting catalogue and stock, and Pages' product list and product page. Integration test code is now written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
+2026-11-27. Slice 2's module design is checked and reviewed in three rounds, and its tasks are in TASK LIST; both wait on the owner's approval (step 3). Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
 
 - Waiting on the owner:
   - Approval to push the two newest commits on milestone-1: CI's actions moved to v7, which run on Node 24, since the first run warned that v4 runs on deprecated Node 20, and the green run recorded here.
@@ -45,8 +45,8 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 - Low findings still open:
   - Workflow: Going back up and Test changes both ask for the owner's agreement to the same test change.
   - SYS-46 and SYS-53: no check that http://localhost still starts; SYS-53 could point to SYS-46 for the refusal at start; SYS-46's check tries only http://store.example; the connections intro restates the localhost exception; SYS-53 says every cookie where the Logins rule says the login cookie; SYS-53 serves REQ-5.1 only loosely.
-  - Slices: slice 4 has no redeploy of its own; MODULES/environment.md doesn't yet say what reads Neon's direct address for migrations, which slice 2's first deploy settles.
-  - Slice 1 module design: startingData needn't be exported from Demo's index (slice 2); instrumentation.ts must keep its settings check inside its nodejs branch.
+  - Slices: slice 4 has no redeploy of its own.
+  - Slice 1 module design: instrumentation.ts must keep its settings check inside its nodejs branch.
 - For slice 2 on: if one component's tables reference another's, the reset's order (orders first, accounts last) can't reload them; settle it with the first such table.
 - For milestone 3: staff product edits must not refuse the starting pictures' http://localhost addresses on a local run (SYS-40's https:// rule); check only the pictures a staff member changed, or go back up to SYS-40.
 - Known: WebKit and Edge run only in CI. npm audit's ReDoS advisory in effect, used only by Prisma's config loader, is left, since its fix downgrades Prisma to 6.
@@ -94,14 +94,17 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 1 build: Demo reset with no component parts yet, the setup command with tsx, and GUIDE.md's setup step; each later slice's starting-data task adds its component's part of the reset over its connection (CON-17 to CON-21) | done |
 | M1 slice 1 build: trace check script | done |
 | M1 slice 1 build: GitHub Actions CI running every check, with a PostgreSQL service and its hcs_test and hcs_system databases, the Stripe CLI, a run of npm run setup, and the STRIPE_SECRET_KEY repository secret the owner adds | done, first run green on 2026-11-27 |
-| M1 slice 2, product list and product page: check and review the draft module design for Catalogue, Stock's available count, Demo's starting catalogue and stock, and Pages' showing, product list and product page, with every viewer treated as a visitor until slice 3 (step 2) | to do |
-| M1 slice 2: tasks, and the owner's approval of the module design and tasks, each build task naming the integration cases whose code it writes (step 3) | to do |
-| M1 slice 2 build: Stock countAvailable and starting stock, with its tables and the first migration | to do |
-| M1 slice 2 build: Catalogue product list, product page and starting catalogue, with its tables | to do |
-| M1 slice 2 build: Demo starting data with the mug picture in public/pictures | to do |
-| M1 slice 2 build: Pages showing | to do |
-| M1 slice 2 build: Pages product list and product page | to do |
-| M1 slice 2 build: first deploy to Vercel and Neon: create the Neon database and the Vercel project first so its vercel.app address is known, register a Stripe notice endpoint for that address, set every setting including PUBLIC_ADDRESS, STRIPE_WEBHOOK_SECRET from that endpoint and the direct database address, then deploy, run setup on the live database, and add GUIDE.md's demo address, and remove the SYS-53 redirect test's mark after its live run | to do |
+| M1 slice 2, product list and product page: check and review the draft module design for Catalogue, Stock's available count, Demo's starting catalogue and stock, and Pages' showing, product list and product page, with every viewer treated as a visitor until slice 3 (step 2) | done, three review rounds |
+| M1 slice 2: tasks, and the owner's approval of the module design and tasks, each build task naming the integration cases whose code it writes (step 3) | waiting on the owner |
+| M1 slice 2 build: trace check counts unit tests under src/app/ and src/pages-support/ against MODULES/pages.md, with its own test in scripts/trace-check.test.ts | to do |
+| M1 slice 2 build: Environment migrates through DIRECT_DATABASE_URL when it is set and not empty, in prisma.config.ts, with .env.example and GUIDE.md saying so | to do |
+| M1 slice 2 build: Stock countAvailable with its unit tests, productNumbers and replaceWithStartingStock, with prisma/schema/stock.prisma and the first migration, wrapped in BEGIN and COMMIT with its CHECK constraints | to do |
+| M1 slice 2 build: Catalogue listProducts, productForPage and replaceWithStartingCatalogue, with prisma/schema/catalogue.prisma and its migration, wrapped in BEGIN and COMMIT | to do |
+| M1 slice 2 build: Demo starting data with its unit tests, and the mug picture in public/pictures | to do |
+| M1 slice 2 build: Demo reset's Stock and Catalogue parts, and the new values in tests/support/starting-data.ts; writes the code of every CON-4, CON-7, CON-18 and CON-19 case, since each needs the setup this task completes | to do |
+| M1 slice 2 build: Pages showing's yen, with its unit test | to do |
+| M1 slice 2 build: Pages product list and product page, with @next/next/no-img-element turned off in eslint.config.mjs; checked by hand with npm run dev, since their system tests come in milestone 3 | to do |
+| M1 slice 2 build: first deploy to Vercel and Neon: create the Neon database and the Vercel project first so its vercel.app address is known, register a Stripe notice endpoint for that address, set every setting including PUBLIC_ADDRESS, STRIPE_WEBHOOK_SECRET from that endpoint and DIRECT_DATABASE_URL, Neon's direct address, before the first build, then deploy, run setup on the live database, and add GUIDE.md's demo address, and remove the SYS-53 redirect test's mark after its live run | to do |
 | M1 slice 3, login: check and review the draft module design for Accounts' login, Demo's starting accounts, and Pages' who is asking, login cookie and login (step 2) | to do |
 | M1 slice 3: tasks, and the owner's approval of the module design and tasks, each build task naming the integration cases whose code it writes (step 3) | to do |
 | M1 slice 3 build: Accounts email shape, passwords and loginEnd, with its tables | to do |
