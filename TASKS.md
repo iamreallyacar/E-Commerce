@@ -79,16 +79,30 @@ The Stripe account is a sandbox (test mode only) named Hoshizora Camp Supply and
 | Milestone 1 step 2: module design for all nine components, with a subagent review | to do |
 | Milestone 1 step 2: integration test code for the cases in tests/integration, failing as expected | to do |
 | Milestone 1 step 3: task list, and the owner's approval of the module design and tasks | waiting for approval |
-| M1 build: Environment settings, database, clock, and the settings checks at build and start | to do |
+| M1 build: Environment settings and their checks at build and start | to do |
+| M1 build: Environment database client, transactions and clock | to do |
 | M1 build: the Prisma schema folder and the first migration with every component's tables | to do |
+| M1 build: Accounts email shape, passwords and loginEnd | to do |
 | M1 build: Accounts logIn, accountForToken, customerContact and starting accounts | to do |
-| M1 build: Catalogue and Stock reads, holds and starting data | to do |
+| M1 build: Stock countAvailable, availability with locking, holds and starting stock | to do |
+| M1 build: Catalogue product list, product page, cart products and starting catalogue | to do |
+| M1 build: Cart checkCart | to do |
 | M1 build: Cart add, show, read for paying, empty and starting carts | to do |
-| M1 build: Payments open page, read state, verify notice | to do |
-| M1 build: Orders startPaying, acceptPaymentNotice, orderForCustomer and starting orders | to do |
-| M1 build: Demo starting data, reset and npm run setup | to do |
-| M1 build: Pages for the skeleton path and the notice endpoint | to do |
+| M1 build: Payments sessionExpiry and verifyNotice | to do |
+| M1 build: Payments openPaymentPage and readPaymentPageState | to do |
+| M1 build: Orders order numbers and statusMessage | to do |
+| M1 build: Orders startPaying | to do |
+| M1 build: Orders acceptPaymentNotice, orderForCustomer and starting orders | to do |
+| M1 build: Demo starting data with the mug picture in public/pictures | to do |
+| M1 build: Demo reset, the setup command with tsx, and GUIDE.md's setup step | to do |
+| M1 build: Pages helpers: who is asking, login cookie, address entry, prefectures, showing | to do |
+| M1 build: Pages product list and product page | to do |
+| M1 build: Pages login | to do |
+| M1 build: Pages cart | to do |
+| M1 build: Pages address and review steps | to do |
+| M1 build: Pages confirmation | to do |
+| M1 build: Pages notice endpoint | to do |
 | M1 build: trace check script | to do |
 | M1 build: GitHub Actions CI running every check | to do |
-| M1 build: first deploy to Vercel and Neon, and GUIDE.md's demo address and accounts | to do |
+| M1 build: first deploy to Vercel and Neon, the direct database address, and GUIDE.md's demo address and accounts | to do |
 | Milestone 1 steps 5 to 7: climb, review and sign-off | to do |
