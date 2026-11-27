@@ -2,7 +2,7 @@
 
 ## STATUS
 
-Current layer: milestone 1, the walking skeleton, slice 1 being built; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27. The owner approved slice 1's module design and tasks on 2026-11-27.
+Current layer: milestone 1, the walking skeleton, slice 1 built and waiting for CI's first run; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27. The owner approved slice 1's module design and tasks on 2026-11-27.
 
 | Layer | Gate passed |
 | --- | --- |
@@ -33,14 +33,14 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 ## HANDOVER
 
-2026-11-27. Milestone 1 slice 1 is at step 3: its module design, in MODULES/environment.md and MODULES/demo.md, passed three review rounds and waits for the owner's approval with its tasks. CON-22's integration test code waits on the owner's answer on how to write integration tests ahead of modules that don't exist yet, since importing them breaks type-check and lint.
+2026-11-27. Milestone 1 slice 1 is built: settings and their checks, the database client, transactions and clock, the setup command, the trace check and CI, with every check passing locally. CI's first run waits for the owner to add the STRIPE_SECRET_KEY repository secret and approve a push. Next is slice 2's step 2. Integration test code is now written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
 
 - Milestone 1 is on the milestone-1 branch. MODULES/ holds drafts for all nine components, written before the slices; each slice's step 2 checks and trims only what it uses. The step 1 system tests are marked expected to fail, each naming the slice that builds it; the integration cases stay todo cases until their slice's step 2.
 - Low findings still open:
-  - Workflow: Going back up and Test changes both ask for the owner's agreement to the same test change; step 1's "confirm they fail" can't apply to todo integration cases.
+  - Workflow: Going back up and Test changes both ask for the owner's agreement to the same test change.
   - SYS-46 and SYS-53: no check that http://localhost still starts; SYS-53 could point to SYS-46 for the refusal at start; SYS-46's check tries only http://store.example; the connections intro restates the localhost exception; SYS-53 says every cookie where the Logins rule says the login cookie; SYS-53 serves REQ-5.1 only loosely.
   - Slices: slice 4 has no redeploy of its own; MODULES/environment.md doesn't yet say what reads Neon's direct address for migrations, which slice 2's first deploy settles.
-  - Slice 1 module design: startingData needn't be exported from Demo's index (slice 2); next.config.ts importing settings.ts without an extension, and prisma.config.ts passing a possibly unset process.env.DATABASE_URL, are proven only by the build; instrumentation.ts must keep process.exit inside its nodejs branch.
+  - Slice 1 module design: startingData needn't be exported from Demo's index (slice 2); instrumentation.ts must keep its settings check inside its nodejs branch.
 - For slice 2 on: if one component's tables reference another's, the reset's order (orders first, accounts last) can't reload them; settle it with the first such table.
 - For milestone 3: staff product edits must not refuse the starting pictures' http://localhost addresses on a local run (SYS-40's https:// rule); check only the pictures a staff member changed, or go back up to SYS-40.
 - Known: WebKit and Edge run only in CI. npm audit's ReDoS advisory in effect, used only by Prisma's config loader, is left, since its fix downgrades Prisma to 6.
