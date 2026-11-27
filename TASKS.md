@@ -33,19 +33,21 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 ## HANDOVER
 
-2026-11-27: the owner agreed MILESTONES, and milestone 1 is under way on the milestone-1 branch.
+2026-11-27: milestone 1 is on the milestone-1 branch, at step 3. Module design is written but not yet approved, and three top-layer questions from the third review are open.
 
-- Next: the owner's approval of the module design in MODULES/ and the TASK LIST (step 3), then the integration test code, then building. CON-6, CON-12 and CON-14's cases talk to the real Stripe sandbox (see TESTING.md).
-- Done: module design for all nine components, with three subagent reviews and their findings fixed. Going back up on 2026-11-27, approved by the owner: SYS-53 limits https-only to the live demo, the login cookie is Secure only on https, and Environment refuses a store address that isn't https except on localhost; PUBLIC_ADDRESS was added to the test settings.
-- For milestone 3: staff product edits must not refuse the starting pictures' http://localhost addresses on a local run (SYS-40's https:// rule); check only the pictures a staff member changed, or go back up to SYS-40.
-- Done: the integration test cases of step 1, one file per connection for CON-3 to CON-14 and CON-17 to CON-22, written as todo cases. CON-16 is left out, since the skeleton has no daily reset, and so are the end-of-hold cases, which come in milestone 6. CON-1 and CON-2 are covered by the system tests.
-- Done: a setup task built the empty app with strict TypeScript, lint, the test tools and a local database, so the tests fail for the right reason. WebKit and Edge don't start on this machine, so they run only in CI (see TESTING.md). npm audit reports a ReDoS advisory in effect, used only by Prisma's command-line config loader, whose suggested fix downgrades Prisma to 6, so it is left for now.
-- Done: the system tests of step 1 are written and fail for the expected reasons; SYS-53's waits for the first deploy. They fix some outside names that module design must use: the setup command `npm run setup`, the settings DATABASE_URL, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and PUBLIC_ADDRESS, which module design added for Stripe's return addresses and the starting pictures, the notice endpoint /api/stripe/notices, the page labels in tests/support/store-pages.ts and the starting data in tests/support/starting-data.ts.
-- For module design: Stripe's payment page offered to show the price in another currency (Adaptive Pricing), which Payments should turn off so customers pay in yen. Milestone 1 completes no acceptance criterion, so it has no acceptance tests.
+- Next: the owner decides the open questions below. Then the system design and architecture gates are presented again for today's changes, and after that the module design in MODULES/ and the TASK LIST (step 3).
+- Open, system design: SYS-46 should list a store address that isn't https://, except on localhost, as a reason the store won't start, with a check: starting with PUBLIC_ADDRESS http://store.example stops the store and names PUBLIC_ADDRESS. The SYS-46 system test then gets that case. Without this, ARCHITECTURE.md adds behavior SYSTEM.md doesn't have.
+- Open, wording: SYS-53, CON-1 and the connections intro say "the owner's own machine", but system tests also run on CI. Proposed: "a copy run locally, for development, tests or CI".
+- Open, architecture: Environment's Implements in ARCHITECTURE.md should name SYS-53.
+- Left as is: SYS-53 serves REQ-5.1 only loosely, but passes the check as a constraint with its reason.
+- Changed today, approved by the owner: SYS-53 limits https-only to the live demo; the login cookie is Secure only on https; Environment refuses a store address that isn't https except on localhost; PUBLIC_ADDRESS is a new setting, added to the test settings, .env.example and GUIDE.md.
+- Tests so far: the system tests for SYS-29, SYS-46, SYS-50 and SYS-53 fail as expected, and SYS-53's waits for the first deploy. The integration cases in tests/integration are todo cases with no code yet; CON-6, CON-12 and CON-14 call the real Stripe sandbox (see TESTING.md). Milestone 1 has no acceptance tests, since it completes no acceptance criterion.
+- For milestone 3: staff product edits must not refuse the starting pictures' http://localhost addresses on a local run (SYS-40's https:// rule). Either check only the pictures a staff member changed, or go back up to SYS-40.
+- Known: WebKit and Edge don't start on this machine, so they run only in CI. npm audit reports a ReDoS advisory in effect, used only by Prisma's config loader; its suggested fix downgrades Prisma to 6, so it is left.
 
-Hosting is Vercel's free Hobby plan with the database on Neon's free plan, both in Singapore (see Hosting in DESIGN in [ARCHITECTURE.md](ARCHITECTURE.md#hosting)). The owner has accounts on both and no projects yet; the walking skeleton creates the real ones, and the owner deletes or creates projects on the websites when the Vercel CLI asks for a person's approval.
+Hosting is Vercel's free Hobby plan with the database on Neon's free plan, both in Singapore (see Hosting in [ARCHITECTURE.md](ARCHITECTURE.md#hosting)). The owner has accounts on both and no projects yet; the first deploy task creates them, and the owner approves on the websites when the Vercel CLI asks.
 
-The Stripe account is a sandbox (test mode only) named Hoshizora Camp Supply and set to Japan. Its test secret key is kept as STRIPE_SECRET_KEY in ~/spikes/stripe/.env, outside the repo, and copied into the project's .env, which git ignores. The Stripe CLI v1.55.15 is in /usr/local/bin and logged in to that sandbox; the system tests start it to forward notices and to get the webhook signing secret.
+The Stripe account is a sandbox (test mode only) named Hoshizora Camp Supply, set to Japan. Its test secret key is STRIPE_SECRET_KEY in ~/spikes/stripe/.env, outside the repo, copied into the project's .env, which git ignores. The Stripe CLI v1.55.15 is in /usr/local/bin and logged in to that sandbox; system tests start it to forward notices and to get the webhook signing secret.
 
 ## TASK LIST
 
