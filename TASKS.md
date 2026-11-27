@@ -35,7 +35,8 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 2026-11-27: the owner agreed MILESTONES, and milestone 1 is under way on the milestone-1 branch.
 
-- Next: the rest of step 1, the integration test cases. Write one case for each connection the skeleton path uses, each naming its CON ID, its setup and its expected result from the connection's contract in [ARCHITECTURE.md](ARCHITECTURE.md#connections), with no code yet, as WRITING INTEGRATION TESTS in [TESTING.md](TESTING.md) says. The path uses CON-3 to CON-14 and CON-17 to CON-22; it leaves out CON-16, since the skeleton has no daily reset. CON-1 and CON-2 are reached from outside, so the system tests already cover them; CON-14 talks to the real Stripe sandbox. Then step 2, module design for all nine components, fills in the code of those cases from the signatures it decides.
+- Next: step 2, module design for all nine components, then fill in the code of the integration test cases in tests/integration from the signatures it decides, and confirm they fail. CON-14's cases talk to the real Stripe sandbox.
+- Done: the integration test cases of step 1, one file per connection for CON-3 to CON-14 and CON-17 to CON-22, written as todo cases. CON-16 is left out, since the skeleton has no daily reset, and so are the end-of-hold cases, which come in milestone 6. CON-1 and CON-2 are covered by the system tests.
 - Done: a setup task built the empty app with strict TypeScript, lint, the test tools and a local database, so the tests fail for the right reason. WebKit and Edge don't start on this machine, so they run only in CI (see TESTING.md). npm audit reports a ReDoS advisory in effect, used only by Prisma's command-line config loader, whose suggested fix downgrades Prisma to 6, so it is left for now.
 - Done: the system tests of step 1 are written and fail for the expected reasons; SYS-53's waits for the first deploy. They fix some outside names that module design must use: the setup command `npm run setup`, the settings DATABASE_URL, STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET, the notice endpoint /api/stripe/notices, the page labels in tests/support/store-pages.ts and the starting data in tests/support/starting-data.ts.
 - For module design: Stripe's payment page offered to show the price in another currency (Adaptive Pricing), which Payments should turn off so customers pay in yen. Milestone 1 completes no acceptance criterion, so it has no acceptance tests.
@@ -74,6 +75,6 @@ The Stripe account is a sandbox (test mode only) named Hoshizora Camp Supply and
 | Write MILESTONES, starting with the walking skeleton | agreed 2026-11-27 |
 | Milestone 1: set up the empty app, lint, type-check, test tools and local database | done |
 | Milestone 1 step 1: system tests for the skeleton path, SYS-50 and SYS-53 | done, failing as expected; SYS-53 waits for the first deploy |
-| Milestone 1 step 1: integration test cases for the connections the skeleton uses | to do |
+| Milestone 1 step 1: integration test cases for the connections the skeleton uses | done, as todo cases in tests/integration |
 | Milestone 1 step 2: module design for all nine components, with a subagent review | to do |
 | Milestone 1 step 3: task list, and the owner's approval of the module design and tasks | to do |
