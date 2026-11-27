@@ -82,36 +82,54 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | Milestone 1 step 1: system tests for the skeleton path, SYS-50 and SYS-53 | done, failing as expected; SYS-53 waits for the first deploy |
 | Milestone 1 step 1: integration test cases for the connections the skeleton uses | done, as todo cases in tests/integration |
 | Milestone 1 step 2: module design for all nine components, with a subagent review | done, three reviews |
-| M1 tests: integration test code for Accounts, Catalogue, Stock and Cart (CON-3, CON-4, CON-5, CON-7 to CON-10, CON-13), failing as expected | to do |
-| M1 tests: integration test code for Orders and Payments (CON-6, CON-11, CON-12, CON-14), failing as expected | to do |
-| M1 tests: integration test code for Demo and Environment (CON-17 to CON-22), failing as expected | to do |
-| Milestone 1 step 3: task list, and the owner's approval of the module design and tasks | waiting for approval |
-| M1 build: Environment settings and their checks at build and start | to do |
-| M1 build: Environment database client, transactions and clock | to do |
-| M1 build: the Prisma schema folder and the first migration with every component's tables | to do |
-| M1 build: Accounts email shape, passwords and loginEnd | to do |
-| M1 build: Accounts logIn, accountForToken, customerContact and starting accounts | to do |
-| M1 build: Stock countAvailable, availability with locking, holds and starting stock | to do |
-| M1 build: Catalogue product list, product page, cart products and starting catalogue | to do |
-| M1 build: Cart checkCart | to do |
-| M1 build: Cart add, show, read for paying, empty and starting carts | to do |
-| M1 build: Payments sessionExpiry and verifyNotice | to do |
-| M1 build: Payments openPaymentPage and readPaymentPageState | to do |
-| M1 build: Orders order numbers and statusMessage | to do |
-| M1 build: Orders startPaying | to do |
-| M1 build: Orders acceptPaymentNotice, orderForCustomer and starting orders | to do |
-| M1 build: Demo starting data with the mug picture in public/pictures | to do |
-| M1 build: Demo reset, the setup command with tsx, and GUIDE.md's setup step | to do |
-| M1 build: Pages who is asking and login cookie | to do |
-| M1 build: Pages address entry and prefectures | to do |
-| M1 build: Pages showing | to do |
-| M1 build: Pages product list and product page | to do |
-| M1 build: Pages login | to do |
-| M1 build: Pages cart | to do |
-| M1 build: Pages address and review steps | to do |
-| M1 build: Pages confirmation | to do |
-| M1 build: Pages notice endpoint | to do |
-| M1 build: trace check script | to do |
-| M1 build: GitHub Actions CI running every check | to do |
-| M1 build: first deploy to Vercel and Neon, the direct database address, and GUIDE.md's demo address and accounts | to do |
+| Milestone 1: split into slices, and mark the step 1 tests as expected to fail | done |
+| M1 slice 1, settings, database, setup and CI: check and review the draft module design for Environment and Demo's reset and setup command (step 2) | to do |
+| M1 slice 1: integration test code for CON-22, failing as expected and marked | to do |
+| M1 slice 1: tasks, and the owner's approval of the module design and tasks (step 3) | to do |
+| M1 slice 1 build: Environment settings and their checks at build and start | to do |
+| M1 slice 1 build: Environment database client, transactions and clock | to do |
+| M1 slice 1 build: the Prisma schema folder, with Demo's table and the first migration | to do |
+| M1 slice 1 build: Demo reset, the setup command with tsx, and GUIDE.md's setup step | to do |
+| M1 slice 1 build: trace check script | to do |
+| M1 slice 1 build: GitHub Actions CI running every check | to do |
+| M1 slice 2, product list and product page: check and review the draft module design for Catalogue, Stock's available count, Demo's starting catalogue and stock, and Pages' showing, product list and product page (step 2) | to do |
+| M1 slice 2: integration test code for CON-4, CON-7, CON-18 and CON-19, failing as expected and marked | to do |
+| M1 slice 2: tasks, and the owner's approval of the module design and tasks (step 3) | to do |
+| M1 slice 2 build: Stock countAvailable and starting stock, with its tables | to do |
+| M1 slice 2 build: Catalogue product list, product page and starting catalogue, with its tables | to do |
+| M1 slice 2 build: Demo starting data with the mug picture in public/pictures | to do |
+| M1 slice 2 build: Pages showing | to do |
+| M1 slice 2 build: Pages product list and product page | to do |
+| M1 slice 2 build: first deploy to Vercel and Neon, the direct database address, and GUIDE.md's demo address | to do |
+| M1 slice 3, login: check and review the draft module design for Accounts' login, Demo's starting accounts, and Pages' who is asking, login cookie and login (step 2) | to do |
+| M1 slice 3: integration test code for CON-3 and CON-17, failing as expected and marked | to do |
+| M1 slice 3: tasks, and the owner's approval of the module design and tasks (step 3) | to do |
+| M1 slice 3 build: Accounts email shape, passwords and loginEnd, with its tables | to do |
+| M1 slice 3 build: Accounts logIn, accountForToken and starting accounts | to do |
+| M1 slice 3 build: Pages who is asking and login cookie | to do |
+| M1 slice 3 build: Pages login | to do |
+| M1 slice 3 build: GUIDE.md's demo accounts, once deployed | to do |
+| M1 slice 4, cart: check and review the draft module design for Cart, Catalogue's cart products, Stock's availability with locking, Demo's starting carts, and Pages' cart (step 2) | to do |
+| M1 slice 4: integration test code for CON-5, CON-8, CON-9 and CON-20, failing as expected and marked | to do |
+| M1 slice 4: tasks, and the owner's approval of the module design and tasks (step 3) | to do |
+| M1 slice 4 build: Stock availability with locking | to do |
+| M1 slice 4 build: Catalogue cart products | to do |
+| M1 slice 4 build: Cart checkCart, with its tables | to do |
+| M1 slice 4 build: Cart add, show and starting carts | to do |
+| M1 slice 4 build: Pages cart | to do |
+| M1 slice 5, paying, the notice and the confirmation: check and review the draft module design for Payments, Orders, Stock's holds, Accounts' customerContact, Cart's read for paying and empty, Demo's starting orders, and Pages' address, review, confirmation and notice endpoint (step 2) | to do |
+| M1 slice 5: integration test code for CON-6, CON-10 to CON-14 and CON-21, failing as expected and marked | to do |
+| M1 slice 5: tasks, and the owner's approval of the module design and tasks (step 3) | to do |
+| M1 slice 5 build: Stock holds | to do |
+| M1 slice 5 build: Accounts customerContact | to do |
+| M1 slice 5 build: Cart read for paying and empty | to do |
+| M1 slice 5 build: Payments sessionExpiry and verifyNotice | to do |
+| M1 slice 5 build: Payments openPaymentPage and readPaymentPageState | to do |
+| M1 slice 5 build: Orders order numbers and statusMessage, with its tables | to do |
+| M1 slice 5 build: Orders startPaying | to do |
+| M1 slice 5 build: Orders acceptPaymentNotice, orderForCustomer and starting orders | to do |
+| M1 slice 5 build: Pages address entry and prefectures | to do |
+| M1 slice 5 build: Pages address and review steps | to do |
+| M1 slice 5 build: Pages confirmation | to do |
+| M1 slice 5 build: Pages notice endpoint | to do |
 | Milestone 1 steps 5 to 7: climb, review and sign-off | to do |
