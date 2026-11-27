@@ -6,7 +6,8 @@ export default defineConfig({
     projects: [
       {
         extends: true,
-        test: { name: "unit", include: ["src/**/*.test.ts"] },
+        // scripts/ holds the trace check's own tests, which check the tooling rather than the store.
+        test: { name: "unit", include: ["src/**/*.test.ts", "scripts/**/*.test.ts"] },
       },
       {
         extends: true,

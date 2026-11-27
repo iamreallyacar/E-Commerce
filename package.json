@@ -13,7 +13,8 @@
     "test:system": "playwright test tests/system --pass-with-no-tests",
     "test:acceptance": "playwright test tests/acceptance --pass-with-no-tests",
     "postinstall": "prisma generate",
-    "setup": "prisma migrate deploy && tsx --env-file-if-exists=.env src/demo/setup-command.ts"
+    "setup": "prisma migrate deploy && tsx --env-file-if-exists=.env src/demo/setup-command.ts",
+    "trace": "tsx scripts/trace-check.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

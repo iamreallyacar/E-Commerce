@@ -19,6 +19,11 @@ How each test level from WORKFLOW in [CLAUDE.md](CLAUDE.md) is written and run. 
 - Tests in files ending `.live.spec.ts` need the deployed store, such as SYS-53's https redirect, which Vercel provides. They run only with E2E_BASE_URL set to the store's https:// address, and then only they run.
 - Payment tests pay on Stripe's real test-mode payment page, with the helpers in `tests/support/stripe-payment-page.ts`.
 
+## TRACE CHECK
+
+- `npm run trace` runs `scripts/trace-check.ts`, which follows the links WORKFLOW in [CLAUDE.md](CLAUDE.md) describes. It counts a test as naming its item when a system or acceptance test's title holds the SYS or criterion ID, an integration test file's describe title holds the CON ID, and a unit test's describe title is a module listed in the MODULES table of `MODULES/<component>.md`, where the component is the folder under `src/`. Items with no tests yet are shown in the coverage table, not reported as problems, since later milestones write them.
+- The trace check's own tests are in `scripts/` and run with the unit tests; they check the tooling, so they name no store module.
+
 ## SHARED TEST VALUES
 
 - The labels and buttons of the store's pages that tests use are in `tests/support/store-pages.ts`, and the parts of the starting data they rely on are in `tests/support/starting-data.ts`, so each is changed in one place.

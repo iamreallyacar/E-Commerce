@@ -164,7 +164,7 @@ Steps:
 - Integration tests: `npm run test:integration`, with the local database running.
 - System tests: `npm run test:system`.
 - Acceptance tests: `npm run test:acceptance`.
-- Trace check: added in milestone 1.
+- Trace check: `npm run trace`, which prints the coverage table and ends with exit code 1 when it finds a problem.
 - CI: added in milestone 1, running every command above on every push and pull request.
 - How each test level is written, and which browsers run where, is in [TESTING.md](TESTING.md).
 
