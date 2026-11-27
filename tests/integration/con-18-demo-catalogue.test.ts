@@ -1,6 +1,31 @@
-import { describe, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
+import { listProducts } from "@/catalogue";
+import { resetToStartingData } from "@/demo";
+import { database, disconnectDatabase } from "@/environment";
+import { TITANIUM_MUG } from "../support/starting-data";
 
-// Cases only: their code is filled in after module design decides the signatures (see TESTING.md).
 describe("CON-18 Demo → Catalogue", () => {
-  it.todo("loading the starting categories and products replaces them all, so the product list holds exactly the starting products with their fixed ids");
+  afterAll(async () => {
+    await disconnectDatabase();
+  });
+
+  it("loading the starting categories and products replaces them all, so the product list holds exactly the starting products with their fixed ids", async () => {
+    await resetToStartingData();
+    // Committed before the reset starts, so a reset that only added would leave them in the list.
+    await database().category.create({ data: { id: "cat-con18-extra", name: "Extra" } });
+    await database().product.create({
+      data: {
+        id: "prod-con18-extra",
+        categoryId: "cat-con18-extra",
+        name: "Extra Lantern",
+        description: "Not in the starting data.",
+        price: 900,
+        pictures: [],
+        onSale: true,
+        addedAt: new Date(),
+      },
+    });
+    await resetToStartingData();
+    expect((await listProducts(null)).map((product) => product.id)).toEqual([TITANIUM_MUG.id]);
+  });
 });
