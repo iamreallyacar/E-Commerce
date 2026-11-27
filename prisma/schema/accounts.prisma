@@ -1,0 +1,28 @@
+// Accounts' tables (MODULES/accounts.md). The migration adds the CHECK rules Prisma can't state.
+
+model Account {
+  id              String  @id
+  name            String
+  // In its comparable form, so a unique email ignores capitals and spaces at both ends.
+  email           String  @unique
+  passwordHash    String  @map("password_hash")
+  role            String
+  savedPostcode   String? @map("saved_postcode")
+  savedPrefecture String? @map("saved_prefecture")
+  savedCity       String? @map("saved_city")
+  savedStreet     String? @map("saved_street")
+  savedBuilding   String? @map("saved_building")
+  logins          Login[]
+
+  @@map("account")
+}
+
+model Login {
+  // The SHA-256 of the token as lowercase hex; the token itself is never stored.
+  tokenHash String   @id @map("token_hash")
+  accountId String   @map("account_id")
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  endsAt    DateTime @map("ends_at") @db.Timestamptz
+
+  @@map("login")
+}
