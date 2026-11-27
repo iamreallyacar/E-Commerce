@@ -33,7 +33,13 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 ## HANDOVER
 
-2026-11-27. Milestone 1 slice 1 is built: settings and their checks, the database client, transactions and clock, the setup command, the trace check and CI, with CI's first run on GitHub green on 2026-11-27. Next is slice 2's step 2. The repository is private, so CI results can be read only on GitHub's website unless the GitHub CLI is installed and logged in. Integration test code is now written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
+2026-11-27, end of session. Milestone 1 slice 1 is built, with CI's first run on GitHub green. Next is slice 2's step 2: check and review the draft module design for Catalogue, Stock's available count, Demo's starting catalogue and stock, and Pages' product list and product page. Integration test code is now written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
+
+- Waiting on the owner:
+  - Approval to push the two newest commits on milestone-1: CI's actions moved to v7, which run on Node 24, since the first run warned that v4 runs on deprecated Node 20, and the green run recorded here.
+  - Whether to delete the local branches backup-main-before-email-fix and backup-milestone-1-before-email-fix. They hold the commits from before the author and committer emails of the unpushed commits were rewritten to the owner's no-reply address, which GitHub requires; the files are identical. Local main was rewritten the same way and isn't pushed; it still fast-forwards from origin/main.
+- The repository is private, so CI results can be read only on GitHub's website, unless the GitHub CLI is installed and logged in (`gh auth login`).
+- The local .env now has STRIPE_WEBHOOK_SECRET and PUBLIC_ADDRESS, which the dev server's start check needs.
 
 - Milestone 1 is on the milestone-1 branch. MODULES/ holds drafts for all nine components, written before the slices; each slice's step 2 checks and trims only what it uses. The step 1 system tests are marked expected to fail, each naming the slice that builds it; the integration cases stay todo cases until their slice's step 2.
 - Low findings still open:
