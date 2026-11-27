@@ -2,13 +2,13 @@
 
 ## STATUS
 
-Current layer: milestone 1, the walking skeleton, at step 3, waiting for the owner's approval of the module design and tasks. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27.
+Current layer: milestone 1, the walking skeleton, being split into slices; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27.
 
 | Layer | Gate passed |
 | --- | --- |
 | Requirements | 2026-11-26, passed again 2026-11-26 after the ¥50 lowest price, and again 2026-11-26 after the clash fixes |
-| System design | 2026-11-26, passed again 2026-11-26 after SYS-39 moved the reset to the first use after 04:00, and again 2026-11-26 after SYS-45 covered the confirmation while Stripe is down |
-| Architecture | 2026-11-26 |
+| System design | 2026-11-26, passed again 2026-11-26 after SYS-39 moved the reset to the first use after 04:00, again 2026-11-26 after SYS-45 covered the confirmation while Stripe is down, and again 2026-11-27 after SYS-46 and SYS-53 limited https:// to the live demo |
+| Architecture | 2026-11-26, passed again 2026-11-27 after the https:// changes of SYS-46 and SYS-53, the Secure login cookie and PUBLIC_ADDRESS |
 
 ## MILESTONES
 
@@ -41,10 +41,9 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 2. Current phase and pending fixes. Milestone 1 is on the milestone-1 branch, at step 3: module design for all nine components is in MODULES/ and the task list is in TASK LIST, neither approved yet.
     - Done 2026-11-27, approved as one back-up proposal: SYS-46 refuses a store address that isn't https://, other than exactly localhost, and its system test has that case, failing as expected; "a copy run locally, for development, tests or CI" replaces "the owner's own machine" in SYS-53, CON-1 and the connections intro; Environment, CON-22 and the "Starting the store" walkthrough trace to SYS-53.
     - Done 2026-11-27 with the owner's approval: SYS-53 now asks that on the live demo the browser is told to send the login back only over https://, which the Logins rule's Secure cookie serves. Its live test checks that every cookie the store set at login is Secure, and waits for the first deploy.
-    - Waiting: the system design and architecture gates for SYS-46, SYS-53, the login cookie and PUBLIC_ADDRESS, presented together on 2026-11-27.
     - Low findings from the gate review: SYS-46 has no check that http://localhost still starts, though every local system test starts on it; SYS-53's check could point to SYS-46 for the refusal at start; SYS-46's check tries only http://store.example, while Environment's unit test covers 127.0.0.1 and look-alike hosts; the connections intro restates the localhost exception instead of pointing to SYS-46; SYS-53's cookie check says every cookie while the Logins rule speaks of the login cookie, which holds because logging in clears the visitor's cart cookie.
     - Left as is: SYS-53 serves REQ-5.1 only loosely, but passes as a constraint with its reason.
-    - Changed today with the owner's approval: SYS-53 limits https-only to the live demo; the login cookie is Secure only on https; Environment refuses a store address that isn't https except on localhost; PUBLIC_ADDRESS is a new setting in the test settings, .env.example and GUIDE.md. Their gates are the ones waiting above.
+    - Changed today with the owner's approval: SYS-53 limits https-only to the live demo; the login cookie is Secure only on https; Environment refuses a store address that isn't https except on localhost; PUBLIC_ADDRESS is a new setting in the test settings, .env.example and GUIDE.md. Their system design and architecture gates passed again on 2026-11-27.
     - Tests: the system tests for SYS-29, SYS-46, SYS-50 and SYS-53 fail as expected, and SYS-53's waits for the first deploy. The integration cases in tests/integration are todo cases with no code; CON-6, CON-12 and CON-14 call the real Stripe sandbox (see TESTING.md). Milestone 1 completes no acceptance criterion, so it has no acceptance tests.
     - For milestone 3: staff product edits must not refuse the starting pictures' http://localhost addresses on a local run (SYS-40's https:// rule). Either check only the pictures a staff member changed, or go back up to SYS-40.
     - Known: WebKit and Edge don't start on this machine, so they run only in CI. npm audit reports a ReDoS advisory in effect, used only by Prisma's config loader; its fix downgrades Prisma to 6, so it is left.
