@@ -35,13 +35,13 @@ An arrow points from the component that asks to the component that answers. Pict
 
 ### Connections
 
-Every connection is a call inside the store's code, in whichever copy of the store is answering the request (see Hosting), except CON-1, CON-2 and CON-14, which cross the internet over https. Errors come in two kinds. A refusal is an expected outcome with a reason the caller can show or act on, such as "only 3 available"; it is returned, not thrown, and the connection's row lists them. A failure is anything else, such as the database being unreachable; it propagates with its context to Pages, which logs it and shows the framework's error page.
+Every connection is a call inside the store's code, in whichever copy of the store is answering the request (see Hosting), except CON-1, CON-2 and CON-14, which cross the internet over https; on the owner's own machine CON-1 and CON-2 may use http://localhost (SYS-53). Errors come in two kinds. A refusal is an expected outcome with a reason the caller can show or act on, such as "only 3 available"; it is returned, not thrown, and the connection's row lists them. A failure is anything else, such as the database being unreachable; it propagates with its context to Pages, which logs it and shows the framework's error page.
 
 CON-15 belonged to a timer component that the move to Vercel removed, and its number isn't reused.
 
 | ID | From → to | Used by | Sent | Returned | Refusals |
 | --- | --- | --- | --- | --- | --- |
-| CON-1 | Browser → Pages | SYS-1 to SYS-26, SYS-29 to SYS-45, SYS-47 to SYS-49, SYS-51 to SYS-54 | Page requests and form submissions over https, with the login cookie when there is one, and the visitor's cart cookie when there is one | Pages, redirects, and the login cookie and visitor's cart cookie set or cleared | Each entry's message from SYS-40, the access messages from SYS-42, and the other messages SYS-1 to SYS-39 quote, shown on the page |
+| CON-1 | Browser → Pages | SYS-1 to SYS-26, SYS-29 to SYS-45, SYS-47 to SYS-49, SYS-51 to SYS-54 | Page requests and form submissions over https (http://localhost on the owner's machine), with the login cookie when there is one, and the visitor's cart cookie when there is one | Pages, redirects, and the login cookie and visitor's cart cookie set or cleared | Each entry's message from SYS-40, the access messages from SYS-42, and the other messages SYS-1 to SYS-39 quote, shown on the page |
 | CON-2 | Stripe → Pages | SYS-27, SYS-28, SYS-30, SYS-39, SYS-45 | A payment notice: Stripe's signed request body and its signature | 200 when the notice was handled, was already handled, or names an order the store doesn't have; 400 when the signature can't be verified | A failure returns 500, so Stripe sends the notice again later |
 | CON-3 | Pages → Accounts | SYS-1 to SYS-8, SYS-21, SYS-23, SYS-42 | Registration details; email, password and the network address for a login; a login token to look up or end; profile changes | The new or logged-in account with a login token and its end time; the account behind a token (name, email, role, saved address) or none; the saved profile. Never a password or its hash | Email already in use; email or password wrong; too many attempts, with the minutes left; token unknown or ended |
 | CON-4 | Pages → Catalogue | SYS-9 to SYS-13, SYS-35, SYS-36, SYS-38 | A product list request (search, category, price range, sort, page, and who is looking); a product to show; categories to list; staff product and category changes; a request for the low-stock list | Pages of products with what each list shows, including the available count for the viewer; one product; the categories; the staff product list with stock and held units; the low-stock list | Product not found; product off sale; category not found; nothing on this page; a category with this name exists; category still has N products; stock below held units, with the held count |
@@ -111,7 +111,7 @@ CON-15 belonged to a timer component that the move to Vercel removed, and its nu
 - Stripe account: the store's Stripe account is set to Japan, so it pays out in yen and its limits are the yen limits in SYS-49. An account set to another country refuses any payment worth less than that country's minimum after conversion, which the Stripe spike found when ¥50 was refused.
 - Time: every component reads the time from Environment. In the test build, system tests can move that clock forward, which is how the 7-day, 15-minute, 30-minute and 04:00 checks run without waiting. Outside the test build there is no way to move it.
 - Stripe address: Payments takes the Stripe API address from Environment, so system tests can point it at a stand-in that is unreachable, refuses, holds notices back, or reports a page as already ended (SYS-30, SYS-45). The checks that need Stripe's real payment page (SYS-26) run against Stripe's test mode.
-- Starting pictures: the starting products' pictures are the store's own image files, served by the store and stored as https addresses on its public address, so they always load (SYS-46) and borrow nothing from elsewhere (PURPOSE in [README.md](README.md)).
+- Starting pictures: the starting products' pictures are the store's own image files, served by the store and stored as addresses on the store's own address, which is https:// on the live demo, so they always load (SYS-46) and borrow nothing from elsewhere (PURPOSE in [README.md](README.md)).
 
 ### Spikes
 
@@ -336,7 +336,7 @@ Each component's file in MODULES/ is written in the first milestone that touches
 
 - Responsibility: what the store runs on: its settings, its database connection and its clock.
 - Implements: SYS-46, SYS-50, the clock behind SYS-3, SYS-5, SYS-30 and SYS-39, and the transactions behind SYS-25, SYS-27, SYS-30, SYS-35, SYS-36 and SYS-39.
-- Owns: the settings and their checks, including refusing a key that isn't a Stripe test-mode key; the database client and transactions; the current time, and in the test build only, a way to move it.
+- Owns: the settings and their checks, including refusing a key that isn't a Stripe test-mode key and a store address that isn't https://, except on localhost; the database client and transactions; the current time, and in the test build only, a way to move it.
 - Connections: CON-22.
 - Module design: [MODULES/environment.md](MODULES/environment.md).
 
