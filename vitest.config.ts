@@ -11,7 +11,13 @@ export default defineConfig({
       {
         extends: true,
         // Integration tests share one real database, so files run one at a time.
-        test: { name: "integration", include: ["tests/integration/**/*.test.ts"], fileParallelism: false },
+        test: {
+          name: "integration",
+          include: ["tests/integration/**/*.test.ts"],
+          fileParallelism: false,
+          globalSetup: ["tests/support/integration-database.ts"],
+          setupFiles: ["tests/support/integration-settings.ts"],
+        },
       },
     ],
   },
