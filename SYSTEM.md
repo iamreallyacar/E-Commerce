@@ -568,7 +568,9 @@ Serves: REQ-5.1.
 
 Reason: passwords and logins cross the internet, so the live demo is reached only over https://, and a request to its http:// address is sent to the https:// one. A copy of the store run locally, for development, tests or CI, which no one reaches over the internet, may use http://localhost.
 
+- On the live demo, the browser is told to send the login back to the store only over https://.
 - Check: open the demo at http://. The browser ends up at the https:// address.
+- Check: log in to the demo as the demo customer. Every cookie the store has set is marked to be sent only over https://.
 
 ### SYS-54 Text is shown as written
 
