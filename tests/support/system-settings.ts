@@ -38,6 +38,7 @@ export interface StoreSettings {
   DATABASE_URL: string;
   STRIPE_SECRET_KEY: string;
   STRIPE_WEBHOOK_SECRET: string;
+  PUBLIC_ADDRESS: string;
 }
 
 /** The settings the store under test is started with. */
@@ -47,5 +48,6 @@ export function systemTestStoreSettings(): StoreSettings {
     DATABASE_URL: process.env.SYSTEM_TEST_DATABASE_URL ?? DEFAULT_SYSTEM_TEST_DATABASE_URL,
     STRIPE_SECRET_KEY: stripeSecretKey,
     STRIPE_WEBHOOK_SECRET: stripeNoticeSigningSecret(stripeSecretKey),
+    PUBLIC_ADDRESS: `http://localhost:${String(SYSTEM_TEST_PORT)}`,
   };
 }

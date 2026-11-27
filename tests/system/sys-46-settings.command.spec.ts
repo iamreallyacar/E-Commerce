@@ -14,6 +14,7 @@ function settingsWithStripeKey(stripeKey: string | undefined): Partial<Record<st
   return {
     DATABASE_URL: rightSettings.DATABASE_URL,
     STRIPE_WEBHOOK_SECRET: rightSettings.STRIPE_WEBHOOK_SECRET,
+    PUBLIC_ADDRESS: rightSettings.PUBLIC_ADDRESS,
     ...(stripeKey === undefined ? {} : { STRIPE_SECRET_KEY: stripeKey }),
   };
 }
