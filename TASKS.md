@@ -33,7 +33,9 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 ## HANDOVER
 
-2026-11-27. Slice 2 is done: the live demo at https://e-commerce-nine-rho-67.vercel.app shows the product list and product page from Neon. Slice 3 is done: the live demo logs the demo customer in, with a Secure login cookie. Next is slice 4's step 2: check the draft module design for the cart, write its tasks, and review both together. Live setup steps in slices 3 and 5 are run by the owner with step 7 of DEVELOPER SETUP in GUIDE.md, and count as done only when the output names the neon.tech host. Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
+2026-11-27, end of session. Slices 1 to 3 are built and deployed; the owner logged in on the live demo at https://e-commerce-nine-rho-67.vercel.app and saw the header change to "Logged in as Kenji Mori". Next is slice 4's step 2: check the draft module design for the cart, write its tasks, and review both together.
+
+- Waiting on the owner: approval to push the newest commits on milestone-1, the SYS-53 cookie test's mark removal with GUIDE.md's demo customer, and the handover; none changes the store. CI's run on the pushed slice 3 code hasn't been read yet (see the GitHub line below). Live setup steps in slices 3 and 5 are run by the owner with step 7 of DEVELOPER SETUP in GUIDE.md, and count as done only when the output names the neon.tech host. Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
 
 - Vercel's production branch is milestone-1 until milestone 1 is signed off, because Vercel deploys its production branch and merging into main waits for the sign-off; at the merge, set it back to main (Deploying in Hosting in ARCHITECTURE.md). The project was imported while main had no app, so its Framework Preset had to be changed to Next.js by hand.
 - The live settings are in Vercel and in the git-ignored .env.live; live setup is step 7 of DEVELOPER SETUP in GUIDE.md.
