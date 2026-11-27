@@ -2,7 +2,7 @@
 
 ## STATUS
 
-Current layer: milestone 1, the walking skeleton, slice 1 built with CI green, slice 2 being built; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27. The owner approved slice 1's module design and tasks on 2026-11-27, and slice 2's on 2026-11-27.
+Current layer: milestone 1, the walking skeleton, slices 1 and 2 built and slice 2 deployed, slice 3 next; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27. The owner approved slice 1's module design and tasks on 2026-11-27, and slice 2's on 2026-11-27.
 
 | Layer | Gate passed |
 | --- | --- |
@@ -33,15 +33,17 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 ## HANDOVER
 
-2026-11-27. Slice 2 is built up to its first deploy, which waits on the owner: it needs their approval on Vercel's, Neon's and Stripe's websites, and a choice of how the first deploy reaches Vercel, since Vercel deploys main and merging milestone-1 into main waits for the milestone's sign-off. Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
+2026-11-27. Slice 2 is done: the live demo at https://e-commerce-nine-rho-67.vercel.app shows the product list and product page from Neon. Next is slice 3's step 2: check and review the draft module design for login. Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
 
 - Waiting on the owner:
-  - Approval to push the two newest commits on milestone-1: CI's actions moved to v7, which run on Node 24, since the first run warned that v4 runs on deprecated Node 20, and the green run recorded here.
-  - Whether to delete the local branches backup-main-before-email-fix and backup-milestone-1-before-email-fix. They hold the commits from before the author and committer emails of the unpushed commits were rewritten to the owner's no-reply address, which GitHub requires; the files are identical. Local main was rewritten the same way and isn't pushed; it still fast-forwards from origin/main.
+  - Approval to push the slice's last commits on milestone-1; each push redeploys the live demo.
+  - Whether to delete the local branches backup-main-before-email-fix and backup-milestone-1-before-email-fix, which hold the commits from before their emails were rewritten to the owner's no-reply address; the files are identical.
+- Vercel's production branch is milestone-1 until milestone 1 is signed off, because Vercel deploys its production branch and merging into main waits for the sign-off; at the merge, set it back to main (Deploying in Hosting in ARCHITECTURE.md). The project was imported while main had no app, so its Framework Preset had to be changed to Next.js by hand.
+- The live settings are in Vercel and in the git-ignored .env.live; live setup is step 7 of DEVELOPER SETUP in GUIDE.md.
 - The repository is private, so CI results can be read only on GitHub's website, unless the GitHub CLI is installed and logged in (`gh auth login`).
 - The local .env now has STRIPE_WEBHOOK_SECRET and PUBLIC_ADDRESS, which the dev server's start check needs.
 
-- Milestone 1 is on the milestone-1 branch. MODULES/ holds drafts for all nine components, written before the slices; each slice's step 2 checks and trims only what it uses. The step 1 system tests are marked expected to fail, each naming the slice that builds it; the integration cases stay todo cases until their slice's step 2.
+- Milestone 1 is on the milestone-1 branch. MODULES/ holds drafts for all nine components, written before the slices; each slice's step 2 checks and trims only what it uses. The step 1 system tests are marked expected to fail, each naming the slice that builds it; the integration cases stay todo cases until the build task that completes them.
 - Low findings still open:
   - Workflow: Going back up and Test changes both ask for the owner's agreement to the same test change.
   - SYS-46 and SYS-53: no check that http://localhost still starts; SYS-53 could point to SYS-46 for the refusal at start; SYS-46's check tries only http://store.example; the connections intro restates the localhost exception; SYS-53 says every cookie where the Logins rule says the login cookie; SYS-53 serves REQ-5.1 only loosely.
@@ -49,8 +51,9 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
   - Slice 1 module design: instrumentation.ts must keep its settings check inside its nodejs branch.
 - For slice 2 on: if one component's tables reference another's, the reset's order (orders first, accounts last) can't reload them; settle it with the first such table.
 - For milestone 3: staff product edits must not refuse the starting pictures' http://localhost addresses on a local run (SYS-40's https:// rule); check only the pictures a staff member changed, or go back up to SYS-40.
+- Low: pg warns that sslmode=require in Neon's addresses will mean less in pg 9; changing it to sslmode=verify-full in DATABASE_URL and DIRECT_DATABASE_URL, on Vercel and in .env.live, keeps today's checking and ends the warning.
 - Known: WebKit and Edge run only in CI. npm audit's ReDoS advisory in effect, used only by Prisma's config loader, is left, since its fix downgrades Prisma to 6.
-- Hosting: Vercel's Hobby plan and Neon's free plan, both in Singapore (Hosting in [ARCHITECTURE.md](ARCHITECTURE.md#hosting)). The owner has accounts and no projects yet; slice 2's first deploy creates them, with the owner approving on the websites.
+- Hosting: Vercel's Hobby plan and Neon's free plan, both in Singapore (Hosting in [ARCHITECTURE.md](ARCHITECTURE.md#hosting)). The Vercel project and the Neon project, neondb in Singapore, were made in slice 2's first deploy.
 - Stripe: a test-mode sandbox named Hoshizora Camp Supply, set to Japan. Its test secret key is STRIPE_SECRET_KEY in ~/spikes/stripe/.env, outside the repo, copied into the git-ignored .env; CI gets it as a repository secret the owner adds. The Stripe CLI v1.55.15 in /usr/local/bin is logged in to it.
 
 ## TASK LIST
@@ -104,7 +107,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 2 build: Demo reset's Stock and Catalogue parts, and the new values in tests/support/starting-data.ts; writes the code of every CON-4, CON-7, CON-18 and CON-19 case, since each needs the setup this task completes | done |
 | M1 slice 2 build: Pages showing's yen, with its unit test | done |
 | M1 slice 2 build: Pages product list and product page, with @next/next/no-img-element turned off in eslint.config.mjs; checked by hand with npm run dev, since their system tests come in milestone 3 | done, checked on the built store at 1366 and 360 pixels |
-| M1 slice 2 build: first deploy to Vercel and Neon: create the Neon database and the Vercel project first so its vercel.app address is known, register a Stripe notice endpoint for that address, set every setting including PUBLIC_ADDRESS, STRIPE_WEBHOOK_SECRET from that endpoint and DIRECT_DATABASE_URL, Neon's direct address, before the first build, then deploy, run setup on the live database, and add GUIDE.md's demo address, and remove the SYS-53 redirect test's mark after its live run | to do |
+| M1 slice 2 build: first deploy to Vercel and Neon: create the Neon database and the Vercel project first so its vercel.app address is known, register a Stripe notice endpoint for that address, set every setting including PUBLIC_ADDRESS, STRIPE_WEBHOOK_SECRET from that endpoint and DIRECT_DATABASE_URL, Neon's direct address, before the first build, then deploy, run setup on the live database, and add GUIDE.md's demo address, and remove the SYS-53 redirect test's mark after its live run | done 2026-11-27 |
 | M1 slice 3, login: check and review the draft module design for Accounts' login, Demo's starting accounts, and Pages' who is asking, login cookie and login (step 2) | to do |
 | M1 slice 3: tasks, and the owner's approval of the module design and tasks, each build task naming the integration cases whose code it writes (step 3) | to do |
 | M1 slice 3 build: Accounts email shape, passwords and loginEnd, with its tables | to do |
