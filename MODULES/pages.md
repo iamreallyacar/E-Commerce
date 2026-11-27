@@ -1,6 +1,6 @@
 # Pages
 
-Module design for the Pages component in [ARCHITECTURE.md](../ARCHITECTURE.md#pages): everything a browser sees and sends. Written in milestone 1 for the skeleton path; every later milestone adds its pages here. The From column says which slice of milestone 1 builds each part. Until slice 3 every viewer is a visitor, so the product pages pass no customer to Catalogue.
+Module design for the Pages component in [ARCHITECTURE.md](../ARCHITECTURE.md#pages): everything a browser sees and sends. Written in milestone 1 for the skeleton path; every later milestone adds its pages here. The From column says which slice of milestone 1 builds each part. In slice 2 every viewer was a visitor; from slice 3 the product pages pass the logged-in customer's id to Catalogue, and null for a visitor or staff. Nothing in Catalogue's answer depends on it until a customer's own holds count in milestone 5, so slice 3 only passes it along and no test can check it yet.
 
 ## MODULES
 
@@ -10,7 +10,8 @@ Pages is the Next.js App Router under src/app/, with its helpers in src/pages-su
 | --- | --- | --- | --- |
 | product list | src/app/page.tsx | The products on sale | Slice 2 |
 | product page | src/app/products/[id]/page.tsx | One product; Add to cart for a logged-in customer from slice 4 | Slice 2 |
-| log in | src/app/login/page.tsx and its server action | The login form; sets the login cookie | Slice 3 |
+| log in | src/app/login/page.tsx, src/app/login/login-form.tsx and src/app/login/actions.ts | The login page, its form and the server action that sets the login cookie | Slice 3 |
+| site header | src/app/site-header.tsx, used by src/app/layout.tsx | The store's name on every page, and who is logged in | Slice 3 |
 | cart | src/app/cart/page.tsx | The customer's cart and the Check out button | Slice 4 |
 | address step | src/app/checkout/page.tsx and its server action | The shipping address form | Slice 5 |
 | review step | src/app/checkout/review/page.tsx and its server action | The cart and address, and the Pay button | Slice 5 |
@@ -30,7 +31,7 @@ Pages' public interface is its pages and the notice endpoint at these addresses;
 | --- | --- | --- | --- |
 | / | GET | Everyone | Each product as exactly one link to its product page, named with its name, with its first picture, price and "N available" or "Out of stock" |
 | /products/[id] | GET | Everyone | Name as the main heading, every picture in order, description, price, "N available" or "Out of stock", and from slice 4, for a customer, an "Add to cart" button adding 1; "Product not found." or "This product is no longer available." for Catalogue's refusals |
-| /login | GET, POST | Everyone | Email and Password fields and a "Log in" button; on success the product list |
+| /login | GET, POST | Visitors; a logged-in customer is sent to the product list | Email and Password fields and a "Log in" button; on success the product list |
 | /cart | GET | Customers; until visitor carts come in milestone 4, a visitor is sent to /login | Each line, the subtotal, and a "Check out" button when the cart can check out |
 | /checkout | GET, POST | Customers; when the cart can't check out, the cart opens instead (SYS-22) | Postcode, Prefecture (a choice of 47), City, Street address and Building and room, filled from the saved address, and "Continue" |
 | /checkout/review | GET, POST | Customers | The cart and the address, and "Pay" |
@@ -38,7 +39,7 @@ Pages' public interface is its pages and the notice endpoint at these addresses;
 | /api/stripe/notices | POST | Stripe | 200, 400 or 500 as CON-2 says |
 
 ```ts
-function whoIsAsking(): Promise<AccountView | null>; // reads the login cookie, asks Accounts over CON-3
+function whoIsAsking(): Promise<AccountView | null>; // reads the login cookie, asks Accounts over CON-3; wrapped in React's cache(), so one request asks once
 function yen(amount: number): string;                   // 2400 -> "¥2,400", by Intl.NumberFormat("en-US", { style: "currency", currency: "JPY" }), whose ¥ is U+00A5, not ja-JP's fullwidth ￥
 function shownAddress(address: SavedAddress): string; // SYS-52's form
 function loginCookieOptions(publicAddress: string, endsAt: Date): { httpOnly: true; sameSite: "lax"; path: "/"; secure: boolean; expires: Date };
@@ -48,7 +49,7 @@ function loginCookieOptions(publicAddress: string, endsAt: Date): { httpOnly: tr
 
 | Data | Where | Notes |
 | --- | --- | --- |
-| Login cookie | Cookie hcs_login: the token, HttpOnly, SameSite=Lax, Path /, ending at the login's end, and Secure whenever PUBLIC_ADDRESS is https:// | Safari's engine drops Secure cookies on http://localhost, so local runs and system tests leave Secure off; the live store always sets it |
+| Login cookie | Cookie hcs_login: the token, HttpOnly, SameSite=Lax, Path /, ending at the login's end, and Secure whenever settings().publicAddress starts with https:// | Safari's engine drops Secure cookies on http://localhost, so local runs and system tests leave Secure off; the live store always sets it. A cookie whose token Accounts no longer knows is left in place, since a page can't change cookies; it ends at its own time or is replaced at the next login |
 | Checkout address until Pay | The address step sends it to the review step's address as search parameters, and the review form sends it back with Pay in hidden fields | Never saved to the profile (SYS-23) |
 | Return addresses | Success: PUBLIC_ADDRESS/orders/{ORDER_NUMBER}?session_id={CHECKOUT_SESSION_ID}, which Orders and Stripe fill in; leave: PUBLIC_ADDRESS/cart | |
 
@@ -58,7 +59,12 @@ function loginCookieOptions(publicAddress: string, endsAt: Date): { httpOnly: tr
 - next.config.ts turns on Cache Components, under which Next.js prerenders at build whatever doesn't wait for the request. Every page that reads the store's data therefore awaits connection() from next/server before reading, in a component inside a Suspense boundary, and uses no "use cache", so it is built at each request. Otherwise the build would read the database before its migrations run, since npm run build runs next build first, and would show counts frozen at build time. Each page.tsx is a thin shell that renders that component inside `<Suspense fallback={<p>Loading…</p>}>`; the product page passes its params promise down unawaited, and the component awaits params, then connection(), then calls Catalogue, since awaiting params outside the boundary would put request data in the prerendered shell. No page exports generateStaticParams.
 - The product list shows each product as one link to /products/{id}, holding the name, the first picture, the price and "N available" or "Out of stock" at 0. The picture's alt text is empty, because the name in the same link already says what it shows, and a second name would make the link's name "Titanium Mug Titanium Mug". A product with no pictures shows no picture until the placeholder in milestone 3.
 - The product page calls productForPage with the id from its address. It shows "Product not found." for "product-not-found" and "This product is no longer available." for "product-off-sale" as its main heading (SYS-13), answering 200, since SYS-13 asks only for the message, and otherwise the product. A single picture's alt text is the product's name, such as "Titanium Mug"; with several, each is the name, its place and the count, such as "Titanium Mug, picture 1 of 2".
-- Logging in calls Accounts' logIn. On success it sets the login cookie and opens the product list; on the refusal it shows "The email or password is wrong." and keeps the email typed.
+- whoIsAsking reads hcs_login with cookies() from next/headers, answers null without asking Accounts when there is none, and otherwise answers with accountForToken's answer. A visitor whose cookie Accounts no longer knows is shown as a visitor, and logging in again replaces the cookie. Because it reads the request, every component that calls it sits inside a Suspense boundary, like the reads above.
+- The site header, in the layout, shows the store's name, Hoshizora Camp Supply, as a link to the product list, and inside its own Suspense boundary, whose fallback is empty, "Logged in as Kenji Mori" with the account's name for a logged-in person, or a "Log in" link to /login for a visitor (SYS-2). Logging out comes in milestone 2.
+- The login page shows a "Log in" main heading and the form, in a component inside a Suspense boundary that first asks whoIsAsking, and sends a logged-in customer to the product list with redirect() (SYS-42). Sending staff to the staff overview comes in milestone 2, with the staff account and the overview. Since that redirect is decided after the page has started streaming, Next.js sends it in the stream, which the browser follows; SYS-42 asks only where the person ends up.
+- The login form is a client component using React's useActionState with the server action logInFromForm in actions.ts. Its Email field is type email with autocomplete email, its Password field type password with autocomplete current-password, both labelled with those words, and the form has noValidate, so a badly formed email such as "jo@" reaches the store's own check and gets its message (SYS-2) instead of the browser's.
+- logInFromForm reads email and password from the form data, taking anything that isn't text as empty, and calls Accounts' logIn. On success it sets the login cookie with (await cookies()).set and loginCookieOptions(settings().publicAddress, endsAt), then calls redirect("/"). On the refusal it returns the state { email, message: "The email or password is wrong." }, and the form shows the message and keeps the email typed, with the Password field empty: the password is never sent back to the browser (SYS-6). A failure such as the database being down propagates, and Next.js shows its error page.
+- From slice 5, a visitor sent to /login from a customer page comes back to that page after logging in, as SYS-42's "Login page, then the page" asks; slice 5 designs how, with a check that the address is one of the store's own pages.
 - Add to cart calls Cart's addToCart with quantity 1 and opens the cart; a refusal shows "Only N available." or "This product is no longer available." on the product page.
 - The cart page shows "Your cart is empty." for an empty cart and offers Check out only when the cart can check out.
 - The address step checks the entries with address entry and shows each wrong entry's message with what was typed kept (SYS-40, SYS-41), and otherwise opens the review step.
@@ -78,7 +84,7 @@ function loginCookieOptions(publicAddress: string, endsAt: Date): { httpOnly: tr
 | address entry | An empty postcode gives "Enter a postcode." and "12" gives "A postcode has 7 digits, like 401-0301." | Slice 5 |
 | address entry | A prefecture not among the 47 gives "Choose a prefecture." | Slice 5 |
 | address entry | Building and room is accepted at 100 characters and refused at 101 with "Building and room can be at most 100 characters." | Slice 5 |
-| login cookie | An https:// address gives a Secure cookie and http://localhost:3100 doesn't; both are HttpOnly, SameSite=Lax and end at the login's end | Slice 3 |
+| login cookie | An https:// address gives a Secure cookie and http://localhost:3100 doesn't; both are HttpOnly, SameSite=Lax, Path / and end at the login's end | Slice 3 |
 | prefectures | There are exactly 47 prefectures, with no duplicates | Slice 5 |
 
-The pages themselves are checked by the system tests.
+The pages themselves are checked by the system tests. SYS-2's come in milestone 2, since their checks need registration and the staff overview, so in slice 3 Accounts' side of login is checked by the CON-3 and CON-17 cases, the login cookie's Secure mark by SYS-53's live test after the redeploy, and the pages by hand with npm run dev: logging in as the demo customer opens the product list and the header shows "Logged in as Kenji Mori"; opening /login again goes to the product list; in a new private window, the demo email with a wrong password shows "The email or password is wrong." with the email kept and the Password field empty, and "jo@" shows the same message; and the login cookie is HttpOnly and SameSite=Lax in the browser's developer tools.
