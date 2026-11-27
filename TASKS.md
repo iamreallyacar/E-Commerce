@@ -89,18 +89,18 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | Milestone 1 step 2: module design for all nine components, with a subagent review | done, three reviews |
 | Milestone 1: split into slices, and mark the step 1 tests as expected to fail | done |
 | M1 slice 1, settings, database, setup and CI: check and review the draft module design for Environment and Demo's reset and setup command (step 2) | to do |
-| M1 slice 1: integration test code for CON-22, failing as expected and marked | to do |
+| M1 slice 1: integration test code for CON-22, with tests/support/integration-settings.ts, tests/support/integration-database.ts and their wiring in vitest.config.ts, failing as expected and marked | to do |
 | M1 slice 1: tasks, and the owner's approval of the module design and tasks (step 3) | to do |
 | M1 slice 1 build: Environment settings and their checks at build and start | to do |
+| M1 slice 1 build: the Prisma schema folder, prisma generate in the scripts, and prisma.config.ts reading DATABASE_URL without throwing | to do |
 | M1 slice 1 build: Environment database client, transactions and clock | to do |
-| M1 slice 1 build: the Prisma schema folder and the first migration | to do |
 | M1 slice 1 build: Demo reset with no component parts yet, the setup command with tsx, and GUIDE.md's setup step; each later slice's starting-data task adds its component's part of the reset over its connection (CON-17 to CON-21) | to do |
 | M1 slice 1 build: trace check script | to do |
-| M1 slice 1 build: GitHub Actions CI running every check | to do |
+| M1 slice 1 build: GitHub Actions CI running every check, with a PostgreSQL service and its hcs_test and hcs_system databases, the Stripe CLI, a run of npm run setup, and the STRIPE_SECRET_KEY repository secret the owner adds | to do |
 | M1 slice 2, product list and product page: check and review the draft module design for Catalogue, Stock's available count, Demo's starting catalogue and stock, and Pages' showing, product list and product page, with every viewer treated as a visitor until slice 3 (step 2) | to do |
 | M1 slice 2: integration test code for CON-4, CON-7, CON-18 and CON-19, failing as expected and marked | to do |
 | M1 slice 2: tasks, and the owner's approval of the module design and tasks (step 3) | to do |
-| M1 slice 2 build: Stock countAvailable and starting stock, with its tables | to do |
+| M1 slice 2 build: Stock countAvailable and starting stock, with its tables and the first migration | to do |
 | M1 slice 2 build: Catalogue product list, product page and starting catalogue, with its tables | to do |
 | M1 slice 2 build: Demo starting data with the mug picture in public/pictures | to do |
 | M1 slice 2 build: Pages showing | to do |
