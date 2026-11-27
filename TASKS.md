@@ -2,7 +2,7 @@
 
 ## STATUS
 
-Current layer: milestone 1, the walking skeleton, slice 1 built and waiting for CI's first run; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27. The owner approved slice 1's module design and tasks on 2026-11-27.
+Current layer: milestone 1, the walking skeleton, slice 1 built with CI green, slice 2 next; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27. The owner approved slice 1's module design and tasks on 2026-11-27.
 
 | Layer | Gate passed |
 | --- | --- |
@@ -33,7 +33,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 ## HANDOVER
 
-2026-11-27. Milestone 1 slice 1 is built: settings and their checks, the database client, transactions and clock, the setup command, the trace check and CI, with every check passing locally. CI's first run waits for the owner to add the STRIPE_SECRET_KEY repository secret and approve a push. Next is slice 2's step 2. Integration test code is now written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
+2026-11-27. Milestone 1 slice 1 is built: settings and their checks, the database client, transactions and clock, the setup command, the trace check and CI, with CI's first run on GitHub green on 2026-11-27. Next is slice 2's step 2. The repository is private, so CI results can be read only on GitHub's website unless the GitHub CLI is installed and logged in. Integration test code is now written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
 
 - Milestone 1 is on the milestone-1 branch. MODULES/ holds drafts for all nine components, written before the slices; each slice's step 2 checks and trims only what it uses. The step 1 system tests are marked expected to fail, each naming the slice that builds it; the integration cases stay todo cases until their slice's step 2.
 - Low findings still open:
@@ -87,7 +87,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 1 build: Environment database client, transactions and clock, with the CON-22 integration test code, tests/support/integration-settings.ts, tests/support/integration-database.ts and their wiring in vitest.config.ts | done |
 | M1 slice 1 build: Demo reset with no component parts yet, the setup command with tsx, and GUIDE.md's setup step; each later slice's starting-data task adds its component's part of the reset over its connection (CON-17 to CON-21) | done |
 | M1 slice 1 build: trace check script | done |
-| M1 slice 1 build: GitHub Actions CI running every check, with a PostgreSQL service and its hcs_test and hcs_system databases, the Stripe CLI, a run of npm run setup, and the STRIPE_SECRET_KEY repository secret the owner adds | written, every step passes locally; waits for the owner's repository secret and a push for its first run |
+| M1 slice 1 build: GitHub Actions CI running every check, with a PostgreSQL service and its hcs_test and hcs_system databases, the Stripe CLI, a run of npm run setup, and the STRIPE_SECRET_KEY repository secret the owner adds | done, first run green on 2026-11-27 |
 | M1 slice 2, product list and product page: check and review the draft module design for Catalogue, Stock's available count, Demo's starting catalogue and stock, and Pages' showing, product list and product page, with every viewer treated as a visitor until slice 3 (step 2) | to do |
 | M1 slice 2: tasks, and the owner's approval of the module design and tasks, each build task naming the integration cases whose code it writes (step 3) | to do |
 | M1 slice 2 build: Stock countAvailable and starting stock, with its tables and the first migration | to do |
