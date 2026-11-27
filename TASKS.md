@@ -33,7 +33,11 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 ## HANDOVER
 
-2026-11-27. The workflow fixes in item 1 are in CLAUDE.md, and milestone 1 is split into five slices in TASK LIST. The next session starts slice 1 at step 2.
+2026-11-27. The workflow fixes in item 1 are in CLAUDE.md, and milestone 1 is split into five slices in TASK LIST. The next session starts slice 1 at step 2:
+
+1. Check the draft module design of Environment and of Demo's reset and setup command against milestone step 2, including every call against its callee's signature and every outside name against tests/support, and trim MODULES/demo.md so its reset has no component parts yet (see the low findings in item 2).
+2. Have it reviewed following Reviews in CLAUDE.md, then fill in CON-22's integration test code, confirm it fails, and declare it expected to fail.
+3. Break slice 1 into tasks and bring the module design, the review findings and the tasks to the owner for approval (step 3).
 
 1. Workflow fixes, done 2026-11-27: Reviews with a stopping rule, Slices for milestone steps 2 to 4, the checks before a module design review, and one proposal when going back up, in CLAUDE.md, with TESTING.md's integration test timing matched to slices.
     - Settled with the owner: tests written ahead of their code are declared expected to fail until their slice builds them (EXPECTED FAILURES in TESTING.md), so CI stays green on milestone branches.
