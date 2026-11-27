@@ -33,21 +33,30 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 ## HANDOVER
 
-2026-11-27: milestone 1 is on the milestone-1 branch, at step 3. Module design is written but not yet approved, and three top-layer questions from the third review are open.
+2026-11-27. The next session first settles the workflow fixes in item 1, then decides how to finish the open work in item 2.
 
-- Next: the owner decides the open questions below. Then the system design and architecture gates are presented again for today's changes, and after that the module design in MODULES/ and the TASK LIST (step 3).
-- Open, system design: SYS-46 should list a store address that isn't https://, except on localhost, as a reason the store won't start, with a check: starting with PUBLIC_ADDRESS http://store.example stops the store and names PUBLIC_ADDRESS. The SYS-46 system test then gets that case. Without this, ARCHITECTURE.md adds behavior SYSTEM.md doesn't have.
-- Open, wording: SYS-53, CON-1 and the connections intro say "the owner's own machine", but system tests also run on CI. Proposed: "a copy run locally, for development, tests or CI".
-- Open, architecture: Environment's Implements in ARCHITECTURE.md should name SYS-53.
-- Left as is: SYS-53 serves REQ-5.1 only loosely, but passes the check as a constraint with its reason.
-- Changed today, approved by the owner: SYS-53 limits https-only to the live demo; the login cookie is Secure only on https; Environment refuses a store address that isn't https except on localhost; PUBLIC_ADDRESS is a new setting, added to the test settings, .env.example and GUIDE.md.
-- Tests so far: the system tests for SYS-29, SYS-46, SYS-50 and SYS-53 fail as expected, and SYS-53's waits for the first deploy. The integration cases in tests/integration are todo cases with no code yet; CON-6, CON-12 and CON-14 call the real Stripe sandbox (see TESTING.md). Milestone 1 has no acceptance tests, since it completes no acceptance criterion.
-- For milestone 3: staff product edits must not refuse the starting pictures' http://localhost addresses on a local run (SYS-40's https:// rule). Either check only the pictures a staff member changed, or go back up to SYS-40.
-- Known: WebKit and Edge don't start on this machine, so they run only in CI. npm audit reports a ReDoS advisory in effect, used only by Prisma's config loader; its suggested fix downgrades Prisma to 6, so it is left.
-
-Hosting is Vercel's free Hobby plan with the database on Neon's free plan, both in Singapore (see Hosting in [ARCHITECTURE.md](ARCHITECTURE.md#hosting)). The owner has accounts on both and no projects yet; the first deploy task creates them, and the owner approves on the websites when the Vercel CLI asks.
-
-The Stripe account is a sandbox (test mode only) named Hoshizora Camp Supply, set to Japan. Its test secret key is STRIPE_SECRET_KEY in ~/spikes/stripe/.env, outside the repo, copied into the project's .env, which git ignores. The Stripe CLI v1.55.15 is in /usr/local/bin and logged in to that sandbox; system tests start it to forward notices and to get the webhook signing secret.
+1. Workflow findings. Three subagent reviews of milestone 1's module design found 15, then about 20, then 9 problems. The worst finding in each round dropped from high to medium, so the design is settling, but the rounds show four causes:
+    - Too much at once: milestone 1 touches all nine components, and all nine module designs were written in one pass, so each review had a large surface and each fix touched several files.
+    - A rushed first draft: the files weren't checked against their callers' signatures or against tests/support before the first review.
+    - Fixes that ripple upward: adding PUBLIC_ADDRESS led to changes in SYS-53, the Logins rule, Environment, then SYS-46 and SYS-40, each needing its own check that found the next gap. Partly expected, since the walking skeleton is meant to send work back up.
+    - No stopping rule: a review asked to find problems always finds some, so another full round mostly finds more low findings.
+   Proposed fixes, not yet agreed or written into CLAUDE.md:
+    - Do milestone steps 2 to 4 in slices that each run through only the components they need, with a small review per slice. For milestone 1: settings, database, setup and CI; product list and product page; login; cart; paying, the notice and the confirmation.
+    - Stopping rule: fix every high and medium finding, record the low ones in HANDOVER, and re-review only what changed.
+    - Before any review, check every call between components against the callee's signature and every outside name against tests/support.
+    - When going back up, gather every change the fix causes before presenting, so the owner approves once.
+2. Current phase and pending fixes. Milestone 1 is on the milestone-1 branch, at step 3: module design for all nine components is in MODULES/ and the task list is in TASK LIST, neither approved yet.
+    - Open, system design: SYS-46 should list a store address that isn't https://, except on localhost, as a reason the store won't start, with a check: starting with PUBLIC_ADDRESS http://store.example stops the store and names PUBLIC_ADDRESS. The SYS-46 system test then gets that case. Until then ARCHITECTURE.md adds behavior SYSTEM.md doesn't have.
+    - Open, wording: SYS-53, CON-1 and the connections intro in ARCHITECTURE.md say "the owner's own machine", but system tests also run on CI. Proposed: "a copy run locally, for development, tests or CI".
+    - Open, architecture: Environment's Implements in ARCHITECTURE.md should name SYS-53.
+    - Left as is: SYS-53 serves REQ-5.1 only loosely, but passes as a constraint with its reason.
+    - After those: present the system design and architecture gates again for today's changes, then the module design and task list for step 3.
+    - Changed today with the owner's approval: SYS-53 limits https-only to the live demo; the login cookie is Secure only on https; Environment refuses a store address that isn't https except on localhost; PUBLIC_ADDRESS is a new setting in the test settings, .env.example and GUIDE.md. The system design and architecture gates for these haven't been presented yet.
+    - Tests: the system tests for SYS-29, SYS-46, SYS-50 and SYS-53 fail as expected, and SYS-53's waits for the first deploy. The integration cases in tests/integration are todo cases with no code; CON-6, CON-12 and CON-14 call the real Stripe sandbox (see TESTING.md). Milestone 1 completes no acceptance criterion, so it has no acceptance tests.
+    - For milestone 3: staff product edits must not refuse the starting pictures' http://localhost addresses on a local run (SYS-40's https:// rule). Either check only the pictures a staff member changed, or go back up to SYS-40.
+    - Known: WebKit and Edge don't start on this machine, so they run only in CI. npm audit reports a ReDoS advisory in effect, used only by Prisma's config loader; its fix downgrades Prisma to 6, so it is left.
+    - Hosting: Vercel's free Hobby plan with the database on Neon's free plan, both in Singapore (see Hosting in [ARCHITECTURE.md](ARCHITECTURE.md#hosting)). The owner has accounts on both and no projects yet; the first deploy task creates them, and the owner approves on the websites when the Vercel CLI asks.
+    - Stripe: a test-mode sandbox named Hoshizora Camp Supply, set to Japan. Its test secret key is STRIPE_SECRET_KEY in ~/spikes/stripe/.env, outside the repo, copied into the project's .env, which git ignores. The Stripe CLI v1.55.15 in /usr/local/bin is logged in to it; system tests start it to forward notices and get the webhook signing secret.
 
 ## TASK LIST
 
