@@ -566,7 +566,7 @@ Reason: the owner wants all of the store's text in English, and the shop is in J
 
 Serves: REQ-5.1.
 
-Reason: passwords and logins cross the internet, so the store is reached only over https://, and a request to its http:// address is sent to the https:// one.
+Reason: passwords and logins cross the internet, so the live demo is reached only over https://, and a request to its http:// address is sent to the https:// one. A copy of the store run on the owner's own machine for development or tests, which no one reaches over the internet, may use http://localhost.
 
 - Check: open the demo at http://. The browser ends up at the https:// address.
 
