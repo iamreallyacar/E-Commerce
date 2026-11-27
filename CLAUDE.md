@@ -63,9 +63,15 @@ Check before moving down. Every point must pass:
 5. There are no circular dependencies between components, unless DESIGN explains why one is needed.
 6. Every risky choice (new technology, unknown performance, an unfamiliar external service) is proven with a spike: a small throwaway program kept outside the main code. Record the result in DESIGN, then delete the spike.
 
+### REVIEWS
+
+- Who reviews: every review in this workflow is done by a subagent that gets only the documents and code it reviews, not this conversation.
+- Ratings: the reviewer rates each finding. High: the work is wrong or can't be built as written, such as a contradiction, a missing item, a broken trace, or a test that can't fail. Medium: a builder would have to guess, or the gap would cause rework later. Low: wording, style, or a nice-to-have.
+- Stopping rule: fix every high and medium finding and record the low ones in HANDOVER in `TASKS.md`. Re-review only what the fixes changed, and only when a high or medium finding was fixed. The review is finished when a round finds no high or medium findings.
+
 ### APPROVAL GATES
 
-- Each top layer ends at a gate. Run the layer's check and fix what fails. Then have a subagent review the layer against its check and the layer above it, giving it only the documents, not this conversation. Fix what it finds.
+- Each top layer ends at a gate. Run the layer's check and fix what fails. Then have a subagent review the layer against its check and the layer above it, following Reviews.
 - Present the gate to me: the check results, the review findings and how they were handled, and a coverage table (each item above, and the items below that serve it), from the trace check script once it exists or built by hand before then. Stop and wait for my approval. Don't start the next layer before I approve, and record the approval with its date in STATUS in `TASKS.md`.
 - Passing a gate only shows the documents are complete and consistent. The walking skeleton is what shows they work.
 
@@ -81,7 +87,7 @@ For each milestone, in order:
 3. Tasks: break the module design into tasks in TASK LIST, following Small, safe tasks. Show me the module design and the task list, and wait for my approval.
 4. Build: do each task following Tests first. A task is done when its unit tests pass and no test that passed before now fails.
 5. Climb: after the last task, run unit tests, then integration tests, then system tests, then acceptance tests, each across the whole project and not only this milestone, then the trace check. Stop at the first failure and find the faulty layer as described in Going back up. If the code is wrong and the documents are right, fix the code at the lowest layer that explains the failure and run the climb again.
-6. Review: have a subagent review the milestone: every test names an item that exists, every test would fail if its behavior broke, and the documents match the code.
+6. Review: have the milestone reviewed, following Reviews: every test names an item that exists, every test would fail if its behavior broke, and the documents match the code.
 7. Sign-off: list the acceptance criteria that can't be automated, with steps for me to try them. Present the climb results, the review findings and how they were handled, and the coverage table, then stop and wait for my approval. The milestone is done only once I approve. Record the approval with its date in STATUS and update HANDOVER in `TASKS.md`.
 
 ### GOING BACK UP
@@ -164,7 +170,7 @@ Steps:
 ## DIRECTORY
 
 - `CLAUDE.md`: rules for agents working in the project
-    - WORKFLOW: the V-model layers, what belongs in each, how each is checked, and the milestone loop
+    - WORKFLOW: the V-model layers, what belongs in each, how each is checked and reviewed, and the milestone loop
     - GUIDELINES
     - CODE STYLE
     - DOCUMENTATION STYLE
