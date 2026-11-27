@@ -77,4 +77,18 @@ The Stripe account is a sandbox (test mode only) named Hoshizora Camp Supply and
 | Milestone 1 step 1: system tests for the skeleton path, SYS-50 and SYS-53 | done, failing as expected; SYS-53 waits for the first deploy |
 | Milestone 1 step 1: integration test cases for the connections the skeleton uses | done, as todo cases in tests/integration |
 | Milestone 1 step 2: module design for all nine components, with a subagent review | to do |
-| Milestone 1 step 3: task list, and the owner's approval of the module design and tasks | to do |
+| Milestone 1 step 2: integration test code for the cases in tests/integration, failing as expected | to do |
+| Milestone 1 step 3: task list, and the owner's approval of the module design and tasks | waiting for approval |
+| M1 build: Environment settings, database, clock, and the settings checks at build and start | to do |
+| M1 build: the Prisma schema folder and the first migration with every component's tables | to do |
+| M1 build: Accounts logIn, accountForToken, customerContact and starting accounts | to do |
+| M1 build: Catalogue and Stock reads, holds and starting data | to do |
+| M1 build: Cart add, show, read for paying, empty and starting carts | to do |
+| M1 build: Payments open page, read state, verify notice | to do |
+| M1 build: Orders startPaying, acceptPaymentNotice, orderForCustomer and starting orders | to do |
+| M1 build: Demo starting data, reset and npm run setup | to do |
+| M1 build: Pages for the skeleton path and the notice endpoint | to do |
+| M1 build: trace check script | to do |
+| M1 build: GitHub Actions CI running every check | to do |
+| M1 build: first deploy to Vercel and Neon, and GUIDE.md's demo address and accounts | to do |
+| Milestone 1 steps 5 to 7: climb, review and sign-off | to do |

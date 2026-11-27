@@ -43,7 +43,7 @@ function orderForCustomer(customerId: string, orderNumber: string, returnedSessi
 function replaceWithStartingOrders(transaction: DatabaseClient, orders: StartingOrder[]): Promise<void>; // CON-21
 ```
 
-StartingOrder is defined in milestone 2, when the starting data first has orders; until then replaceWithStartingOrders takes an empty list and only deletes.
+StartingOrder is defined in the first milestone whose starting data has orders; until then replaceWithStartingOrders takes an empty list and only deletes.
 
 ## DATA
 
