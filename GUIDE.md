@@ -18,9 +18,10 @@ The link and demo accounts will go here once the app is deployed. To pay in the 
 Needs Node.js 24, npm 11, Docker with Compose, and the Stripe CLI for system tests.
 
 1. Install the packages: `npm install`, then `npm install-scripts approve @prisma/engines prisma`, since npm 11 runs no package's install scripts until they are approved, and Prisma's set up its engines.
-2. Copy `.env.example` to `.env` and fill in STRIPE_SECRET_KEY with the Stripe sandbox's test secret key and STRIPE_WEBHOOK_SECRET with the secret `stripe listen --print-secret` prints. Each setting, including PUBLIC_ADDRESS, is explained in that file. `npm run build` migrates the database DATABASE_URL names, as a deploy does.
+2. Copy `.env.example` to `.env` and fill in STRIPE_SECRET_KEY with the Stripe sandbox's test secret key and STRIPE_WEBHOOK_SECRET with the secret `stripe listen --print-secret` prints. Each setting, including PUBLIC_ADDRESS, is explained in that file. The store, the dev server included, won't start with a missing or wrong setting, and names it. `npm run build` migrates the database DATABASE_URL names, as a deploy does.
 3. Start the local database: `docker compose up -d --wait`. It holds a development database and separate ones for integration and system tests.
-4. Install the test browsers: `npx playwright install chromium firefox`. WebKit and Edge run only in CI (see [TESTING.md](TESTING.md)).
-5. Start the store: `npm run dev`, then open http://localhost:3000.
+4. Set up the database: `npm run setup` migrates the database DATABASE_URL names and puts the starting data back, then prints "The store is set up." Running it again puts the starting data back again.
+5. Install the test browsers: `npx playwright install chromium firefox`. WebKit and Edge run only in CI (see [TESTING.md](TESTING.md)).
+6. Start the store: `npm run dev`, then open http://localhost:3000.
 
 The commands that check the project are in VERIFICATION TOOLS in [CLAUDE.md](CLAUDE.md).
