@@ -26,9 +26,15 @@ How each test level from WORKFLOW in [CLAUDE.md](CLAUDE.md) is written and run. 
 ## WRITING INTEGRATION TESTS
 
 - In step 1 of a milestone, integration tests are written as named cases with no code: the CON ID, the setup and the expected result, taken from the connection's contract in [ARCHITECTURE.md](ARCHITECTURE.md#connections). The signatures they call are decided in module design, in step 2, which is done one slice at a time, so a case's code is filled in right after the module design of the first slice that uses its connection, before that slice's build. This keeps each test tied to the contract rather than to the code that happens to be written.
+- Integration cases with no code are todo cases. A case is confirmed failing once its code is filled in, and then marked as expected to fail (see EXPECTED FAILURES).
 - Integration test files run one at a time, because they share the test database.
 - Integration tests use the hcs_test database, which INTEGRATION_TEST_DATABASE_URL can change, and take STRIPE_SECRET_KEY from the environment or .env, like system tests. The cases of CON-6, CON-12 and CON-14 call the real Stripe sandbox until the Stripe stand-in arrives in milestone 5; notices are signed in the test with a webhook secret the test sets.
 - A case may check what reached Stripe by reading it with the Stripe package, and may put rows in place through Environment's database client when the code has no other way yet, such as an order before a reset (CON-21).
+
+## EXPECTED FAILURES
+
+- A test written before the code it checks is marked as expected to fail, with Playwright's `test.fail(true, reason)` or Vitest's `it.fails`, and the reason names the slice that builds it. A marked test that fails counts as passing, so CI stays green, and a marked test that passes counts as failing, so the mark can't be forgotten once its code exists.
+- The task that makes a marked test pass removes the mark in the same commit (step 4 of the milestone loop in CLAUDE.md).
 
 ## BROWSERS
 
