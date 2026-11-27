@@ -36,7 +36,8 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 2026-11-27: the owner agreed MILESTONES, and milestone 1 has started on the milestone-1 branch. Two decisions for it:
 
 - Before step 1, a setup task builds the empty app with strict TypeScript, lint, the test tools and a local database, with no store behavior, so the tests of step 1 fail for the right reason.
-- In step 1, integration tests are written as named cases (the connection ID, the setup and the expected result, taken from the connection's contract in ARCHITECTURE.md) with no code yet, because the signatures they call are decided in module design. Their code is filled in right after module design, before building starts. TESTING.md records this once it exists.
+- In step 1, integration tests are written as named cases (the connection ID, the setup and the expected result, taken from the connection's contract in ARCHITECTURE.md) with no code yet, because the signatures they call are decided in module design. Their code is filled in right after module design, before building starts. TESTING.md records this.
+- The setup task is done: lint, type-check, build and all four test commands run, with no tests yet. WebKit and Edge don't start on this machine, so they run only in CI (see TESTING.md). npm audit reports a ReDoS advisory in effect, used only by Prisma's command-line config loader, whose suggested fix downgrades Prisma to 6, so it is left for now.
 
 Hosting is Vercel's free Hobby plan with the database on Neon's free plan, both in Singapore (see Hosting in DESIGN in [ARCHITECTURE.md](ARCHITECTURE.md#hosting)). The owner has accounts on both and no projects yet; the walking skeleton creates the real ones, and the owner deletes or creates projects on the websites when the Vercel CLI asks for a person's approval. Installing Prisma 7 with npm 11 needs `npm install-scripts approve @prisma/engines prisma`, which DEVELOPER SETUP in GUIDE.md will need to say.
 
@@ -70,7 +71,7 @@ The Stripe account is a sandbox (test mode only) named Hoshizora Camp Supply and
 | Subagent review of the architecture, findings fixed | done, two rounds |
 | Architecture approval gate | passed 2026-11-26 |
 | Write MILESTONES, starting with the walking skeleton | agreed 2026-11-27 |
-| Milestone 1: set up the empty app, lint, type-check, test tools and local database | in progress |
+| Milestone 1: set up the empty app, lint, type-check, test tools and local database | done |
 | Milestone 1 step 1: system tests for the skeleton path, SYS-50 and SYS-53 | to do |
 | Milestone 1 step 1: integration test cases for the connections the skeleton uses | to do |
 | Milestone 1 step 2: module design for all nine components, with a subagent review | to do |
