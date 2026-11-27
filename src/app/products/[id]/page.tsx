@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { productForPage, type ProductPageOutcome } from "@/catalogue";
 import { yen } from "@/pages-support/showing";
+import { viewerCustomerId, whoIsAsking } from "@/pages-support/who-is-asking";
 
 type ProductPageRefusal = Extract<ProductPageOutcome, { ok: false }>["refusal"];
 
@@ -25,8 +26,7 @@ export default function ProductPage({ params }: PageProps<"/products/[id]">) {
 async function ProductDetails({ params }: { params: PageProps<"/products/[id]">["params"] }) {
   const { id } = await params;
   await connection();
-  // Every viewer is a visitor until login comes in slice 3.
-  const outcome = await productForPage(id, null);
+  const outcome = await productForPage(id, viewerCustomerId(await whoIsAsking()));
   if (!outcome.ok) {
     return <h1 className="text-2xl font-semibold">{REFUSAL_MESSAGES[outcome.refusal]}</h1>;
   }

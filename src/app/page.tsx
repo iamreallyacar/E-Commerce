@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { listProducts } from "@/catalogue";
 import { yen } from "@/pages-support/showing";
+import { viewerCustomerId, whoIsAsking } from "@/pages-support/who-is-asking";
 
 export default function ProductListPage() {
   return (
@@ -18,8 +19,7 @@ export default function ProductListPage() {
 async function ProductList() {
   // Read at each request, never at build, when the tables may not be migrated yet (MODULES/pages.md).
   await connection();
-  // Every viewer is a visitor until login comes in slice 3.
-  const products = await listProducts(null);
+  const products = await listProducts(viewerCustomerId(await whoIsAsking()));
   return (
     <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
       {products.map((product) => (

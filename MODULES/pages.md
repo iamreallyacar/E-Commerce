@@ -40,6 +40,7 @@ Pages' public interface is its pages and the notice endpoint at these addresses;
 
 ```ts
 function whoIsAsking(): Promise<AccountView | null>; // reads the login cookie, asks Accounts over CON-3; wrapped in React's cache(), so one request asks once
+function viewerCustomerId(viewer: AccountView | null): string | null; // who-is-asking.ts: the customer's id for Catalogue, null for a visitor or staff
 function yen(amount: number): string;                   // 2400 -> "¥2,400", by Intl.NumberFormat("en-US", { style: "currency", currency: "JPY" }), whose ¥ is U+00A5, not ja-JP's fullwidth ￥
 function shownAddress(address: SavedAddress): string; // SYS-52's form
 function loginCookieOptions(publicAddress: string, endsAt: Date): { httpOnly: true; sameSite: "lax"; path: "/"; secure: boolean; expires: Date };
