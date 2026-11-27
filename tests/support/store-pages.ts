@@ -15,6 +15,8 @@ export async function addToCart(page: Page, productName: string): Promise<void> 
   await page.goto("/");
   await page.getByRole("link", { name: productName }).click();
   await page.getByRole("button", { name: "Add to cart" }).click();
+  // Adding opens the cart; waiting for it keeps the next page load from cancelling the add.
+  await expect(page).toHaveURL(/\/cart$/);
 }
 
 /** From the cart, through the address and review steps, to Stripe's payment page. */
