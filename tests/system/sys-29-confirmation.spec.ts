@@ -12,7 +12,7 @@ test.beforeEach(() => {
   setUpStore();
 });
 
-test("SYS-29: paying with the test card shows the order number, lines, total, address and Paid", async ({ page }) => {
+test.fail("SYS-29: paying with the test card shows the order number, lines, total, address and Paid", { annotation: { type: "expected to fail", description: "Milestone 1 slice 5 builds paying and the confirmation" } }, async ({ page }) => {
   await logIn(page, DEMO_CUSTOMER.email, DEMO_CUSTOMER.password);
   await addToCart(page, TITANIUM_MUG.name);
   await checkOutToStripe(page);

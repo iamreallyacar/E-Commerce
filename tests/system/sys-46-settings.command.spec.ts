@@ -36,7 +36,7 @@ test.describe("SYS-46 the build refuses wrong settings", () => {
   test.setTimeout(BUILD_TIME_LIMIT_MS + 60_000);
 
   for (const { description, changes, namedSetting } of WRONG_SETTINGS) {
-    test(`SYS-46: the build stops with ${description} and names the setting`, async () => {
+    test.fail(`SYS-46: the build stops with ${description} and names the setting`, { annotation: { type: "expected to fail", description: "Milestone 1 slice 1 builds the settings checks" } }, async () => {
       const projectCopy = copyOfProject();
       const outcome = await runNpmScript("build", [], settingsWith(changes), {
         cwd: projectCopy,
@@ -69,7 +69,7 @@ test.describe("SYS-46 a starting copy refuses wrong settings", () => {
   });
 
   for (const { description, changes, namedSetting } of WRONG_SETTINGS) {
-    test(`SYS-46: a copy started with ${description} stops and names the setting`, async () => {
+    test.fail(`SYS-46: a copy started with ${description} stops and names the setting`, { annotation: { type: "expected to fail", description: "Milestone 1 slice 1 builds the settings checks" } }, async () => {
       test.setTimeout(START_TIME_LIMIT_MS + 30_000);
       const outcome = await runNpmScript("start", ["--port", UNUSED_PORT], settingsWith(changes), {
         cwd: builtCopy,
