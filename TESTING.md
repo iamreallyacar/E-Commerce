@@ -33,8 +33,8 @@ How each test level from WORKFLOW in [CLAUDE.md](CLAUDE.md) is written and run. 
 
 ## EXPECTED FAILURES
 
-- A test written before the code it checks is marked as expected to fail, with Playwright's `test.fail(true, reason)` or Vitest's `it.fails`, and the reason names the slice that builds it. A marked test that fails counts as passing, so CI stays green, and a marked test that passes counts as failing, so the mark can't be forgotten once its code exists.
-- The task that makes a marked test pass removes the mark in the same commit (step 4 of the milestone loop in CLAUDE.md).
+- A test written before the code it checks is marked as expected to fail, by declaring it with Playwright's `test.fail(title, details, body)` in place of `test`, with the reason in an annotation, or Vitest's `it.fails` in place of `it`, with the reason in a comment. The reason names the slice that builds it. Declaring the test this way also covers a hook that fails first, such as a setup step that doesn't exist yet. A marked test that fails counts as passing, so CI stays green, and a marked test that passes counts as failing, so the mark can't be forgotten once its code exists.
+- The task that makes a marked test pass removes the mark, turning `test.fail` back into `test` or `it.fails` into `it`, in the same commit (step 4 of the milestone loop in CLAUDE.md).
 
 ## BROWSERS
 
