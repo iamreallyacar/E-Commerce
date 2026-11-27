@@ -6,7 +6,7 @@ Setup steps will go here once the project is scaffolded: install, environment va
 
 ### Live demo
 
-The link and demo accounts will go here once the app is deployed. To pay in the demo, use the test card 4242 4242 4242 4242 with any future expiry date and any three-digit security code. To see a failed payment, use the declined test card 4000 0000 0000 0002.
+The live demo is at https://e-commerce-nine-rho-67.vercel.app. The demo accounts will go here once login is built. To pay in the demo, use the test card 4242 4242 4242 4242 with any future expiry date and any three-digit security code. To see a failed payment, use the declined test card 4000 0000 0000 0002.
 
 | Role     | Email | Password |
 |----------|-------|----------|
@@ -23,5 +23,6 @@ Needs Node.js 24, npm 11, Docker with Compose, and the Stripe CLI for system tes
 4. Set up the database: `npm run setup` migrates the database DATABASE_URL names, or DIRECT_DATABASE_URL when it is set, and puts the starting data back, then prints "The store is set up." Running it again puts the starting data back again.
 5. Install the test browsers: `npx playwright install chromium firefox`. WebKit and Edge run only in CI (see [TESTING.md](TESTING.md)).
 6. Start the store: `npm run dev`, then open http://localhost:3000.
+7. To set up the live demo's database, put the live demo's settings in .env.live, which git ignores, and run `node --env-file=.env.live "$(command -v npm)" run setup`. Node reads the file because a shell's `source` would cut Neon's addresses at their `&`, and setup would then fall back to .env and reset the local database instead. Run it again whenever PUBLIC_ADDRESS changes, since the starting pictures' addresses are built from it.
 
 The commands that check the project, and what CI runs, are in VERIFICATION TOOLS in [CLAUDE.md](CLAUDE.md). CI on GitHub needs the Stripe sandbox's test secret key as the repository secret STRIPE_SECRET_KEY, under Settings, Secrets and variables, Actions.
