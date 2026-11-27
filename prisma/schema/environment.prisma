@@ -1,0 +1,10 @@
+// Environment's part of the schema: the datasource and the generator. Each component keeps its own
+// tables in its own file in this folder (MODULES/environment.md).
+generator client {
+  provider = "prisma-client"
+  output   = "../../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

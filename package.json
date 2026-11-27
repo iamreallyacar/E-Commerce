@@ -4,14 +4,15 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "tsx --env-file-if-exists=.env src/environment/build-settings-check.ts && next build",
+    "build": "prisma generate && tsx --env-file-if-exists=.env src/environment/build-settings-check.ts && next build && prisma migrate deploy",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "next typegen && tsc --noEmit",
+    "typecheck": "prisma generate && next typegen && tsc --noEmit",
     "test:unit": "vitest run --project unit --passWithNoTests",
     "test:integration": "vitest run --project integration --passWithNoTests",
     "test:system": "playwright test tests/system --pass-with-no-tests",
-    "test:acceptance": "playwright test tests/acceptance --pass-with-no-tests"
+    "test:acceptance": "playwright test tests/acceptance --pass-with-no-tests",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
