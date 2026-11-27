@@ -2,7 +2,7 @@
 
 ## STATUS
 
-Current layer: milestone 1, the walking skeleton, slice 1 built with CI green, slice 2 next; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27. The owner approved slice 1's module design and tasks on 2026-11-27.
+Current layer: milestone 1, the walking skeleton, slice 1 built with CI green, slice 2 being built; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27. The owner approved slice 1's module design and tasks on 2026-11-27, and slice 2's on 2026-11-27.
 
 | Layer | Gate passed |
 | --- | --- |
@@ -33,7 +33,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 ## HANDOVER
 
-2026-11-27. Slice 2's module design is checked and reviewed in three rounds, and its tasks are in TASK LIST; both wait on the owner's approval (step 3). Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
+2026-11-27. Slice 2's module design and tasks are approved; its build tasks are under way in TASK LIST order. Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
 
 - Waiting on the owner:
   - Approval to push the two newest commits on milestone-1: CI's actions moved to v7, which run on Node 24, since the first run warned that v4 runs on deprecated Node 20, and the green run recorded here.
@@ -95,7 +95,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 1 build: trace check script | done |
 | M1 slice 1 build: GitHub Actions CI running every check, with a PostgreSQL service and its hcs_test and hcs_system databases, the Stripe CLI, a run of npm run setup, and the STRIPE_SECRET_KEY repository secret the owner adds | done, first run green on 2026-11-27 |
 | M1 slice 2, product list and product page: check and review the draft module design for Catalogue, Stock's available count, Demo's starting catalogue and stock, and Pages' showing, product list and product page, with every viewer treated as a visitor until slice 3 (step 2) | done, three review rounds |
-| M1 slice 2: tasks, and the owner's approval of the module design and tasks, each build task naming the integration cases whose code it writes (step 3) | waiting on the owner |
+| M1 slice 2: tasks, and the owner's approval of the module design and tasks, each build task naming the integration cases whose code it writes (step 3) | approved 2026-11-27 |
 | M1 slice 2 build: trace check counts unit tests under src/app/ and src/pages-support/ against MODULES/pages.md, with its own test in scripts/trace-check.test.ts | to do |
 | M1 slice 2 build: Environment migrates through DIRECT_DATABASE_URL when it is set and not empty, in prisma.config.ts, with .env.example and GUIDE.md saying so | to do |
 | M1 slice 2 build: Stock countAvailable with its unit tests, productNumbers and replaceWithStartingStock, with prisma/schema/stock.prisma and the first migration, wrapped in BEGIN and COMMIT with its CHECK constraints | to do |
