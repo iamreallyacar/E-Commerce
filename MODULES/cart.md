@@ -17,8 +17,8 @@ The public functions are exported from src/cart/index.ts.
 ```ts
 type LineProblem = { kind: "only-available"; available: number } | { kind: "no-longer-available" } | { kind: "out-of-stock" };
 
-interface CheckedLine { productId: string; name: string; price: Yen; quantity: number; lineTotal: Yen; problem: LineProblem | null }
-interface CheckedCart { lines: CheckedLine[]; subtotal: Yen; canCheckOut: boolean }
+interface CheckedLine { productId: string; name: string; price: number; quantity: number; lineTotal: number; problem: LineProblem | null }
+interface CheckedCart { lines: CheckedLine[]; subtotal: number; canCheckOut: boolean }
 
 type AddOutcome = { ok: true; cart: CheckedCart } | { ok: false; refusal: "only-available"; available: number } | { ok: false; refusal: "no-longer-available" };
 function addToCart(customerId: string, productId: string, quantity: number): Promise<AddOutcome>; // CON-5
@@ -38,7 +38,8 @@ function replaceWithStartingCarts(transaction: DatabaseClient, carts: { customer
 
 ## BEHAVIOR
 
-- checking is a pure function from the lines, Catalogue's products (CON-8) and Stock's available counts (CON-9) to a CheckedCart. A line whose product doesn't exist or is off sale has "no-longer-available" and costs nothing; one with 0 available has "out-of-stock"; one over the available count has "only-available" with the count. Prices are always Catalogue's current ones (SYS-18).
+- Amounts are whole numbers of yen (Money in Design rules).
+- checking is the pure function checkCart(lines, products, available): CheckedCart, from the lines, Catalogue's products (CON-8) and Stock's available counts (CON-9) to a CheckedCart. A line whose product doesn't exist or is off sale has "no-longer-available" and costs nothing; one with 0 available has "out-of-stock"; one over the available count has "only-available" with the count. Prices are always Catalogue's current ones (SYS-18).
 - canCheckOut is true only when there is at least one line, no line has a problem, and the subtotal is at most ¥99,999,999 (SYS-49).
 - addToCart adds the quantity to the product's line, or makes the line. It refuses with "only-available" and changes nothing when the line would then hold more than are available to the customer, and with "no-longer-available" for a product that doesn't exist or is off sale. The check and the write run in one transaction with the product locked through availableToCustomer, with a time limit of 5 seconds, since no outside call happens inside it.
 - cartForPaying reads the lines and checks them with lock true, inside Orders' transaction.

@@ -23,7 +23,7 @@ function resetToStartingData(): Promise<void>; // used by the setup command, and
 
 Demo owns no tables in milestone 1; the time of the last reset comes with the daily reset. Its starting data is code, in starting-data.ts:
 
-- One category, Cooking, with the fixed id cat-cooking.
+- One category, Cooking, with the fixed id cat-cooking, and the demo customer with the fixed id acct-demo-customer.
 - One product, Titanium Mug, with the fixed id prod-titanium-mug, at ¥2,400, 10 in stock, with one picture, public/pictures/titanium-mug.jpg, given as PUBLIC_ADDRESS followed by /pictures/titanium-mug.jpg (Starting pictures in Design rules).
 - The demo customer Kenji Mori, customer@demo.hoshizora.example, password lakeside-demo-1, with no saved address. These are the values tests/support/starting-data.ts relies on and GUIDE.md lists.
 - No carts and no orders.

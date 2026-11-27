@@ -10,7 +10,7 @@ Module design for the Accounts component in [ARCHITECTURE.md](../ARCHITECTURE.md
 | passwords | src/accounts/passwords.ts | Hashing and checking passwords with argon2id |
 | customers | src/accounts/customers.ts | A customer's name and email for Orders |
 | starting accounts | src/accounts/starting-accounts.ts | Replacing every account with Demo's starting accounts |
-| email | src/accounts/email.ts | Making an email comparable |
+| email | src/accounts/email.ts | Making an email comparable, and checking its shape |
 
 The public functions are exported from src/accounts/index.ts.
 
@@ -33,6 +33,7 @@ function accountForToken(token: string): Promise<AccountView | null>;           
 type CustomerContactOutcome = { ok: true; name: string; email: string } | { ok: false; refusal: "account-not-found" };
 function customerContact(db: DatabaseClient, accountId: string): Promise<CustomerContactOutcome>; // CON-13
 
+// Starting accounts keep the fixed ids Demo gives them.
 interface StartingAccount { id: string; name: string; email: string; password: string; role: Role; savedAddress: SavedAddress | null }
 function replaceWithStartingAccounts(transaction: DatabaseClient, accounts: StartingAccount[]): Promise<void>; // CON-17
 ```
@@ -46,9 +47,9 @@ function replaceWithStartingAccounts(transaction: DatabaseClient, accounts: Star
 
 ## BEHAVIOR
 
-- An email is made comparable by removing spaces at both ends and lowering its capitals (SYS-2).
+- An email is made comparable by removing spaces at both ends and lowering its capitals (SYS-2). Its shape is checked with SYS-40's email rule; logIn refuses one that fails without reading the database.
 - logIn finds the account by its comparable email and checks the password with argon2id. An unknown email, a wrong password and a badly formed or empty email all give the one refusal "email-or-password-wrong". For an unknown email it still checks the password against a fixed hash, so the answer takes as long as for a known one.
-- A successful login makes a token of 32 random bytes as base64url, keeps its hash with an end 7 days after now() from Environment, and returns the token and its end. The token itself is never stored.
+- A successful login makes a token of 32 random bytes as base64url, keeps its hash with an end from loginEnd, 7 days after now() from Environment, and returns the token and its end. The token itself is never stored.
 - accountForToken returns the account when the token's hash is kept and its end is after now(), and null otherwise. It never returns the password hash.
 - Passwords are hashed with argon2id at 19 MiB, 2 passes and 1 lane, OWASP's baseline, as the argon2id spike measured.
 - customerContact returns the account's name and email, or the refusal "account-not-found".
@@ -60,7 +61,7 @@ function replaceWithStartingAccounts(transaction: DatabaseClient, accounts: Star
 | --- | --- |
 | email | " Jo@Example.com " and "jo@example.com" become the same comparable email |
 | passwords | A hash checks true for its password and false for one differing only in its 128th character |
-| logins | A login's end is 7 days after the clock's time |
-| logins | A badly formed email is refused with the same refusal as a wrong password |
+| logins | loginEnd of a time is exactly 7 days after it |
+| email | "jo@", "jo@example", an empty email and one with a space inside fail the shape check; "jo@example.com" passes |
 
 Finding accounts and tokens in the database is covered by the CON-3, CON-13 and CON-17 integration tests.

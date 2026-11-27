@@ -20,7 +20,9 @@ The public functions are exported from src/orders/index.ts.
 ```ts
 type OrderStatus = "pending" | "paid" | "shipped" | "delivered" | "cancelled";
 
-interface StartPayingRequest { customerId: string; shippingAddress: SavedAddress; successAddress: string; leaveAddress: string }
+interface ShippingAddress { postcode: string; prefecture: string; city: string; street: string; building: string | null }
+// successAddress contains {ORDER_NUMBER}, which Orders fills in, and {CHECKOUT_SESSION_ID}, which Stripe fills in.
+interface StartPayingRequest { customerId: string; shippingAddress: ShippingAddress; successAddress: string; leaveAddress: string }
 type StartPayingOutcome =
   | { ok: true; paymentPageAddress: string; orderNumber: string }
   | { ok: false; refusal: "cart-cannot-be-bought"; cart: CheckedCart }
@@ -32,8 +34,8 @@ function acceptPaymentNotice(body: string, signature: string): Promise<NoticeOut
 
 interface ShownOrder {
   number: string; status: OrderStatus; statusMessage: string;
-  lines: { name: string; quantity: number; price: Yen }[]; total: Yen;
-  shippingAddress: SavedAddress; startedAt: Date;
+  lines: { name: string; quantity: number; price: number }[]; total: number; // whole yen
+  shippingAddress: ShippingAddress; startedAt: Date;
 }
 type OrderOutcome = { ok: true; order: ShownOrder } | { ok: false; refusal: "order-not-found" };
 function orderForCustomer(customerId: string, orderNumber: string, returnedSessionId: string | null): Promise<OrderOutcome>; // CON-6
@@ -41,13 +43,13 @@ function orderForCustomer(customerId: string, orderNumber: string, returnedSessi
 function replaceWithStartingOrders(transaction: DatabaseClient, orders: StartingOrder[]): Promise<void>; // CON-21
 ```
 
-StartingOrder has the fields of an order row and its lines. Milestone 1's starting data has no orders.
+StartingOrder is defined in milestone 2, when the starting data first has orders; until then replaceWithStartingOrders takes an empty list and only deletes.
 
 ## DATA
 
 | Table | Columns | Notes |
 | --- | --- | --- |
-| order | id text primary key; number text unique; customer_id text; customer_name text; ship_postcode, ship_prefecture, ship_city, ship_street, ship_building text; total integer; status text; payment_page_reference text, null until the page is open; started_at timestamptz; paid_at timestamptz null | The name and address are kept as they were at paying |
+| order | id text primary key; number text unique; customer_id text; customer_name text; ship_postcode, ship_prefecture, ship_city, ship_street, ship_building text; total integer; status text; payment_page_reference text, null until the page is open; started_at timestamptz; paid_at timestamptz null | The name and address are kept as they were at paying. The time of the last try to end a due order comes in milestone 6 |
 | order_line | order_id text references order, deleted with it; position integer; product_id text; name text; quantity integer; price integer; primary key order_id and position | Names and prices as they were at paying |
 
 ## BEHAVIOR
@@ -58,8 +60,8 @@ StartingOrder has the fields of an order row and its lines. Milestone 1's starti
   2. If the cart can't check out, roll back and return "cart-cannot-be-bought" with the cart.
   3. Get the customer's name from Accounts' customerContact; an account that isn't found is a failure.
   4. Create the pending order with a new number, the address, the lines' names and prices from the cart and its total, and hold its units with Stock's holdUnits; a refusal is a failure.
-  5. Ask Payments to open a page ending 30 minutes after now(). On a refusal, log it, roll back and return "payment-not-possible". Otherwise keep the reference, commit, and return the page's address.
-- acceptPaymentNotice asks Payments to verify the notice and returns "not-stripe" when it can't. For "order-paid", in one transaction with a 5-second time limit, it locks the order with that number with SELECT ... FOR UPDATE; if the order exists, is pending and its payment page reference is the notice's session id, it marks it paid at now(), sells its held units with Stock's sellHeldUnits and empties the customer's cart with Cart's emptyCart. Otherwise, and for "other", nothing changes (SYS-28).
+  5. Ask Payments to open a page ending 30 minutes after now(), with {ORDER_NUMBER} in the success address replaced by the order number. On a refusal, log it, roll back and return "payment-not-possible". Otherwise keep the reference, commit, and return the page's address. Locking the customer's pending orders and ending an earlier one's page come with paying again in milestone 5.
+- acceptPaymentNotice asks Payments to verify the notice and returns "not-stripe" when it can't. For "order-paid", in one transaction with a 5-second time limit, it locks the order with that number with SELECT ... FOR UPDATE; if the order exists and is pending, it marks it paid at now(), sells its held units with Stock's sellHeldUnits and empties the customer's cart with Cart's emptyCart. Otherwise, and for "other", nothing changes (SYS-28).
 - orderForCustomer refuses with "order-not-found", without calling Stripe, when no order has that number or it belongs to another customer (SYS-33). For a pending order whose reference is the returned session id, it reads the page's state from Payments.
 - Status messages: paid shows "Paid"; cancelled shows "This order was cancelled because it wasn't paid in time."; pending shows "Your payment is being confirmed." when the returned session id matches and the page reads complete, or matches and Stripe can't be reached (SYS-45), and "This order hasn't been paid yet." otherwise. Shipped and delivered show "Shipped" and "Delivered".
 - replaceWithStartingOrders deletes every order and its lines, then creates the starting ones.

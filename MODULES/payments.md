@@ -8,7 +8,7 @@ Module design for the Payments component in [ARCHITECTURE.md](../ARCHITECTURE.md
 | --- | --- | --- |
 | stripe client | src/payments/stripe-client.ts | The Stripe client with the key and the 10-second time limit |
 | payment pages | src/payments/payment-pages.ts | Opening a payment page and reading its state |
-| session expiry | src/payments/session-expiry.ts | The expiry given to Stripe |
+| session expiry | src/payments/session-expiry.ts | The expiry given to Stripe, by the pure function sessionExpiry(endsAt, createdAt) |
 | notices | src/payments/notices.ts | Verifying and reading a payment notice |
 
 The public functions are exported from src/payments/index.ts.
@@ -18,8 +18,8 @@ The public functions are exported from src/payments/index.ts.
 ```ts
 interface PaymentPageRequest {
   orderNumber: string;
-  lines: { name: string; quantity: number; price: Yen }[];
-  total: Yen;
+  lines: { name: string; quantity: number; price: number }[]; // whole yen
+  total: number;
   endsAt: Date;
   successAddress: string; // may contain {CHECKOUT_SESSION_ID}, which Stripe fills in
   leaveAddress: string;

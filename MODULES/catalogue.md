@@ -16,10 +16,8 @@ The public functions are exported from src/catalogue/index.ts.
 ## PUBLIC FUNCTIONS AND TYPES
 
 ```ts
-type Yen = number; // a whole number of yen
-
-interface ListedProduct { id: string; name: string; price: Yen; firstPicture: string | null; available: number }
-interface ShownProduct { id: string; name: string; description: string; price: Yen; pictures: string[]; available: number }
+interface ListedProduct { id: string; name: string; price: number; firstPicture: string | null; available: number }
+interface ShownProduct { id: string; name: string; description: string; price: number; pictures: string[]; available: number }
 
 function listProducts(viewerCustomerId: string | null): Promise<ListedProduct[]>; // CON-4
 
@@ -28,11 +26,11 @@ type ProductPageOutcome =
   | { ok: false; refusal: "product-not-found" | "product-off-sale" };
 function productForPage(productId: string, viewerCustomerId: string | null): Promise<ProductPageOutcome>; // CON-4
 
-type CartProduct = { exists: true; name: string; price: Yen; onSale: boolean } | { exists: false };
+type CartProduct = { exists: true; name: string; price: number; onSale: boolean } | { exists: false };
 function productsForCart(db: DatabaseClient, productIds: string[]): Promise<Map<string, CartProduct>>; // CON-8
 
 interface StartingCategory { id: string; name: string }
-interface StartingProduct { id: string; categoryId: string; name: string; description: string; price: Yen; pictures: string[]; addedAt: Date }
+interface StartingProduct { id: string; categoryId: string; name: string; description: string; price: number; pictures: string[]; addedAt: Date }
 function replaceWithStartingCatalogue(transaction: DatabaseClient, categories: StartingCategory[], products: StartingProduct[]): Promise<void>; // CON-18
 ```
 
@@ -47,6 +45,7 @@ Stock is Stock's, so a product row holds no stock. No table refers to another co
 
 ## BEHAVIOR
 
+- Every price is a whole number of yen (Money in Design rules).
 - listProducts returns every product on sale, newest first, each with its available count for the viewer from Stock's productNumbers over CON-7.
 - productForPage refuses a product that doesn't exist with "product-not-found" and one off sale with "product-off-sale", and otherwise returns it with its available count from Stock.
 - productsForCart answers for every id asked for, with exists false for an id with no product, in the caller's database client so it can run inside a transaction.

@@ -27,11 +27,11 @@ Pages' public interface is its pages and the notice endpoint at these addresses;
 
 | Address | Method | Who | What |
 | --- | --- | --- | --- |
-| / | GET | Everyone | Each product as a link named with its name, its first picture, price and available count or "Out of stock" |
+| / | GET | Everyone | Each product as exactly one link named with its name, its first picture, price and available count or "Out of stock" |
 | /products/[id] | GET | Everyone | Name, pictures, description, price, "N available" or "Out of stock", and for a customer an "Add to cart" button adding 1 |
 | /login | GET, POST | Everyone | Email and Password fields and a "Log in" button; on success the product list |
-| /cart | GET | Customers; a visitor is sent to /login | Each line, the subtotal, and a "Check out" button when the cart can check out |
-| /checkout | GET, POST | Customers | Postcode, Prefecture (a choice of 47), City, Street address and Building and room, filled from the saved address, and "Continue" |
+| /cart | GET | Customers; until visitor carts come in milestone 4, a visitor is sent to /login | Each line, the subtotal, and a "Check out" button when the cart can check out |
+| /checkout | GET, POST | Customers; when the cart can't check out, the cart opens instead (SYS-22) | Postcode, Prefecture (a choice of 47), City, Street address and Building and room, filled from the saved address, and "Continue" |
 | /checkout/review | GET, POST | Customers | The cart and the address, and "Pay" |
 | /orders/[number] | GET | The customer who placed it | The number as the main heading, a table of lines, "Total ¥N", the address and the status message |
 | /api/stripe/notices | POST | Stripe | 200, 400 or 500 as CON-2 says |
@@ -46,9 +46,9 @@ function shownAddress(address: SavedAddress): string; // SYS-52's form
 
 | Data | Where | Notes |
 | --- | --- | --- |
-| Login cookie | Cookie hcs_login: the token, HttpOnly, Secure, SameSite=Lax, Path /, ending at the login's end | Browsers keep Secure cookies on http://localhost, so local runs and system tests work |
+| Login cookie | Cookie hcs_login: the token, HttpOnly, SameSite=Lax, Path /, ending at the login's end, and Secure whenever PUBLIC_ADDRESS is https:// | Safari's engine drops Secure cookies on http://localhost, so local runs and system tests leave Secure off; the live store always sets it |
 | Checkout address until Pay | The address step sends it to the review step's address as search parameters, and the review form sends it back with Pay in hidden fields | Never saved to the profile (SYS-23) |
-| Return addresses | Success: PUBLIC_ADDRESS/orders/<number>?session_id={CHECKOUT_SESSION_ID}; leave: PUBLIC_ADDRESS/cart | |
+| Return addresses | Success: PUBLIC_ADDRESS/orders/{ORDER_NUMBER}?session_id={CHECKOUT_SESSION_ID}, which Orders and Stripe fill in; leave: PUBLIC_ADDRESS/cart | |
 
 ## BEHAVIOR
 

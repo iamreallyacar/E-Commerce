@@ -6,7 +6,7 @@ Module design for the Stock component in [ARCHITECTURE.md](../ARCHITECTURE.md#st
 
 | Module | File | Job |
 | --- | --- | --- |
-| availability | src/stock/availability.ts | Available counts, with or without locking |
+| availability | src/stock/availability.ts | Available counts, with or without locking, worked out by the pure function countAvailable(stock, holds, customerId) |
 | holds | src/stock/holds.ts | Holding units for an order, and selling them |
 | starting stock | src/stock/starting-stock.ts | Replacing all stock with Demo's |
 
