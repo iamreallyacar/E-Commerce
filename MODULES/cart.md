@@ -24,6 +24,8 @@ type AddOutcome = { ok: true; cart: CheckedCart } | { ok: false; refusal: "only-
 function addToCart(customerId: string, productId: string, quantity: number): Promise<AddOutcome>; // CON-5
 function customerCart(customerId: string): Promise<CheckedCart>;                                  // CON-5
 
+function checkCart(lines: { productId: string; quantity: number }[], products: Map<string, CartProduct>, available: Map<string, number>): CheckedCart; // pure; exported for its unit test
+
 function cartForPaying(transaction: DatabaseClient, customerId: string): Promise<CheckedCart>;     // CON-10, locks as in CON-9
 function emptyCart(transaction: DatabaseClient, customerId: string): Promise<void>;                // CON-10
 

@@ -22,6 +22,7 @@ function availableToCustomer(db: DatabaseClient, productIds: string[], customerI
 
 interface UnitsToHold { productId: string; units: number }
 type HoldOutcome = { ok: true } | { ok: false; refusal: "not-enough-available"; productId: string };
+function countAvailable(stock: number, holds: { customerId: string; units: number }[], customerId: string | null): number; // pure; exported for its unit test
 function holdUnits(transaction: DatabaseClient, orderId: string, customerId: string, units: UnitsToHold[]): Promise<HoldOutcome>; // CON-11
 function sellHeldUnits(transaction: DatabaseClient, orderId: string): Promise<void>; // CON-11
 
@@ -51,5 +52,6 @@ function replaceWithStartingStock(transaction: DatabaseClient, stock: { productI
 | availability | Available is stock minus other customers' holds |
 | availability | A customer's own held units count as available to them |
 | availability | Available never goes below 0 |
+| availability | With no customer, every hold counts |
 
 The counting rule is a pure function in availability, tested on its own; reading and locking rows is covered by the CON-7, CON-9 and CON-11 integration tests.

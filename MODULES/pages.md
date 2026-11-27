@@ -18,7 +18,8 @@ Pages is the Next.js App Router under src/app/, with its helpers in src/pages-su
 | notice endpoint | src/app/api/stripe/notices/route.ts | Stripe's payment notices (CON-2) |
 | who is asking | src/pages-support/who-is-asking.ts | The account behind the login cookie |
 | address entry | src/pages-support/address-entry.ts | The Zod schema for the address and its messages (SYS-40) |
-| prefectures | src/pages-support/prefectures.ts | Japan's 47 prefectures, in their usual order |
+| prefectures | src/pages-support/prefectures.ts | Japan's 47 prefectures in English, such as Yamanashi, in their usual order; the choice's labels and values are these names |
+| login cookie | src/pages-support/login-cookie.ts | The login cookie's options, by the pure function loginCookieOptions(publicAddress, endsAt) |
 | showing | src/pages-support/showing.ts | Prices like ¥2,400 and addresses like SYS-52's |
 
 ## PUBLIC FUNCTIONS AND TYPES
@@ -38,7 +39,7 @@ Pages' public interface is its pages and the notice endpoint at these addresses;
 
 ```ts
 function whoIsAsking(): Promise<AccountView | null>; // reads the login cookie, asks Accounts over CON-3
-function yen(amount: Yen): string;                   // 2400 -> "¥2,400"
+function yen(amount: number): string;                   // 2400 -> "¥2,400"
 function shownAddress(address: SavedAddress): string; // SYS-52's form
 ```
 
@@ -72,7 +73,8 @@ function shownAddress(address: SavedAddress): string; // SYS-52's form
 | address entry | A postcode of 4010301 or 401-0301 is accepted and kept as 401-0301 |
 | address entry | An empty postcode gives "Enter a postcode." and "12" gives "A postcode has 7 digits, like 401-0301." |
 | address entry | A prefecture not among the 47 gives "Choose a prefecture." |
-| address entry | City, street, and building and room are accepted at 100 characters and refused at 101, each with its message |
+| address entry | Building and room is accepted at 100 characters and refused at 101 with "Building and room can be at most 100 characters." |
+| login cookie | An https:// address gives a Secure cookie and http://localhost:3100 doesn't; both are HttpOnly, SameSite=Lax and end at the login's end |
 | prefectures | There are exactly 47 prefectures, with no duplicates |
 
 The pages themselves are checked by the system tests.

@@ -27,7 +27,9 @@ type LogInOutcome =
   | { ok: true; account: AccountView; token: string; endsAt: Date }
   | { ok: false; refusal: "email-or-password-wrong" };
 
-function logIn(email: string, password: string): Promise<LogInOutcome>;           // CON-3
+function logIn(email: string, password: string): Promise<LogInOutcome>;           // CON-3; gains the network address with the lockout in milestone 2
+function loginEnd(loggedInAt: Date): Date;                                         // 7 days later; exported for its unit test
+function isEmailShaped(email: string): boolean;                                    // SYS-40's email rule, on the comparable email
 function accountForToken(token: string): Promise<AccountView | null>;              // CON-3; null is the refusal "token unknown or ended"
 
 type CustomerContactOutcome = { ok: true; name: string; email: string } | { ok: false; refusal: "account-not-found" };

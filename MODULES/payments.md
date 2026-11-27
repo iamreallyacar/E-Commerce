@@ -30,7 +30,8 @@ function openPaymentPage(request: PaymentPageRequest): Promise<{ ok: true; refer
 function readPaymentPageState(reference: string): Promise<{ ok: true; state: "open" | "complete" | "expired" } | StripeRefusal>; // CON-12
 
 type VerifiedNotice = { kind: "order-paid"; orderNumber: string; reference: string } | { kind: "other" };
-function verifyNotice(body: string, signature: string): { ok: true; notice: VerifiedNotice } | { ok: false; refusal: "not-stripe" }; // CON-12
+function sessionExpiry(endsAt: Date, createdAt: Date): number; // Unix seconds; pure, exported for its unit test
+function verifyNotice(body: string, signature: string, webhookSecret?: string): { ok: true; notice: VerifiedNotice } | { ok: false; refusal: "not-stripe" }; // CON-12
 ```
 
 ## DATA
@@ -44,7 +45,7 @@ Payments owns no stored data.
 - Session expiry is the later of endsAt and now() plus 30 minutes 30 seconds, in whole seconds, rounded up (Payment page end in Design rules).
 - readPaymentPageState reads the session and returns its status.
 - Any Stripe error, and no answer within the time limit, becomes the refusal "stripe-unavailable", with Stripe's message as detail for the log.
-- verifyNotice checks the signature with STRIPE_WEBHOOK_SECRET and Stripe's default tolerance of 5 minutes. A signature that can't be verified is refused as "not-stripe". A verified checkout.session.completed notice with payment_status paid and an order number is "order-paid"; every other verified notice is "other" (Payment notices in Design rules).
+- verifyNotice checks the signature with webhookSecret, which defaults to STRIPE_WEBHOOK_SECRET from Environment and is given by the unit tests, and Stripe's default tolerance of 5 minutes. A signature that can't be verified is refused as "not-stripe". A verified checkout.session.completed notice with payment_status paid and an order number is "order-paid"; every other verified notice is "other" (Payment notices in Design rules).
 
 ## UNIT TESTS
 
@@ -52,6 +53,7 @@ Payments owns no stored data.
 | --- | --- |
 | session expiry | An end 30 minutes after now gives an expiry 30 minutes 30 seconds after now |
 | session expiry | An end 40 minutes after now gives that end |
+| session expiry | An end at a fraction of a second is rounded up to the next whole second |
 | notices | A body signed with the webhook secret for a paid checkout.session.completed is order-paid with its order number and session id |
 | notices | A completed session with payment_status unpaid, and another event type, are other |
 | notices | A wrong signature and a body changed after signing are refused as not-stripe |

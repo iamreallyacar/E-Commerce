@@ -40,6 +40,8 @@ interface ShownOrder {
 type OrderOutcome = { ok: true; order: ShownOrder } | { ok: false; refusal: "order-not-found" };
 function orderForCustomer(customerId: string, orderNumber: string, returnedSessionId: string | null): Promise<OrderOutcome>; // CON-6
 
+function statusMessage(status: OrderStatus, returnedSessionIdMatches: boolean, pageState: "open" | "complete" | "expired" | "stripe-unavailable" | null): string; // pure; exported for its unit test
+
 function replaceWithStartingOrders(transaction: DatabaseClient, orders: StartingOrder[]): Promise<void>; // CON-21
 ```
 
@@ -49,12 +51,12 @@ StartingOrder is defined in the first milestone whose starting data has orders; 
 
 | Table | Columns | Notes |
 | --- | --- | --- |
-| order | id text primary key; number text unique; customer_id text; customer_name text; ship_postcode, ship_prefecture, ship_city, ship_street, ship_building text; total integer; status text; payment_page_reference text, null until the page is open; started_at timestamptz; paid_at timestamptz null | The name and address are kept as they were at paying. The time of the last try to end a due order comes in milestone 6 |
+| order (orders in SQL, since order is a reserved word) | id text primary key; number text unique; customer_id text; customer_name text; ship_postcode, ship_prefecture, ship_city, ship_street, ship_building text; total integer; status text; payment_page_reference text, null until the page is open; started_at timestamptz; paid_at timestamptz null | The name and address are kept as they were at paying. The time of the last try to end a due order comes in milestone 6 |
 | order_line | order_id text references order, deleted with it; position integer; product_id text; name text; quantity integer; price integer; primary key order_id and position | Names and prices as they were at paying |
 
 ## BEHAVIOR
 
-- Order numbers are "HCS-" and 6 characters chosen with crypto's random numbers from the 32 characters 2 to 9 and A to Z without I and O (SYS-43). A clash with an existing number is caught by the unique index and tried again with a new number, up to 5 times, then fails.
+- Order numbers are "HCS-" and 6 characters chosen with crypto's random numbers from the 32 characters 2 to 9 and A to Z without I and O (SYS-43). The order is inserted with ON CONFLICT (number) DO NOTHING, so a clash with an existing number doesn't abort the transaction; it is tried again with a new number, up to 5 times, then fails.
 - startPaying runs in one transaction from Environment with a time limit of 20 seconds, longer than the one 10-second Stripe call inside it:
   1. Take the paying lock in shared mode with pg_advisory_xact_lock_shared, then read the cart with Cart's cartForPaying, which locks its products.
   2. If the cart can't check out, roll back and return "cart-cannot-be-bought" with the cart.

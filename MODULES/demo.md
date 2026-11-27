@@ -16,6 +16,7 @@ The public functions are exported from src/demo/index.ts.
 ## PUBLIC FUNCTIONS AND TYPES
 
 ```ts
+function startingData(publicAddress: string): StartingData; // the starting accounts, catalogue, stock, carts and orders
 function resetToStartingData(): Promise<void>; // used by the setup command, and by CON-16 from milestone 8
 ```
 
@@ -31,13 +32,13 @@ Demo owns no tables in milestone 1; the time of the last reset comes with the da
 ## BEHAVIOR
 
 - resetToStartingData opens one transaction with a time limit of 30 seconds and, in it, takes the reset lock with pg_advisory_xact_lock so two resets never run at once, then replaces, in this order, orders (CON-21), carts (CON-20), stock (CON-19), the catalogue (CON-18) and accounts (CON-17). From milestone 8 it first locks every order and ends every open payment page as CON-21 says.
-- The setup command runs prisma migrate deploy, then resetToStartingData, and prints one line saying the store is set up. It ends with exit code 1 and the error's message on any failure. It is run with tsx, which package.json adds, since Node.js alone can't follow the project's @/ imports.
+- The setup command runs prisma migrate deploy, then resetToStartingData, prints one line saying the store is set up, and calls disconnectDatabase so the process ends. It ends with exit code 1 and the error's message on any failure. It is run as `tsx --env-file-if-exists=.env src/demo/setup-command.ts`, with tsx added to package.json, since Node.js alone can't follow the project's @/ imports; settings already in the environment, as system tests give them, win over .env.
 
 ## UNIT TESTS
 
 | Module | Behavior |
 | --- | --- |
-| starting data | Every product's category and every cart's customer and product exist in the starting data |
+| starting data | Every product's category exists in the starting data |
 | starting data | Every starting picture address is PUBLIC_ADDRESS followed by a file that exists in public/pictures |
 
 What the reset leaves in the database is covered by the CON-17 to CON-21 integration tests.
