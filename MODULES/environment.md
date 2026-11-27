@@ -10,10 +10,10 @@ Module design for the Environment component in [ARCHITECTURE.md](../ARCHITECTURE
 | database | src/environment/database.ts | The one database client, and transactions |
 | clock | src/environment/clock.ts | The current time |
 | settings check at start | src/instrumentation.ts | Stops a starting copy of the store with wrong settings |
-| settings check at build | next.config.ts | Fails a production build with wrong settings |
+| settings check at build | src/environment/build-settings-check.ts | Fails a build with wrong settings, before next build |
 | schema setup | prisma/schema/environment.prisma | The Prisma datasource and generator |
 
-Every other component imports Environment only through src/environment/index.ts. settings.ts imports nothing from the project and no server-only package, so next.config.ts can import it by its relative path, ./src/environment/settings, which it must, since next.config.ts can't follow the @/ imports and index.ts pulls in the generated Prisma client.
+Every other component imports Environment only through src/environment/index.ts. The two settings checks import settings.ts directly, so they don't load the Prisma client index.ts pulls in.
 
 ## PUBLIC FUNCTIONS AND TYPES
 
@@ -31,6 +31,7 @@ class SettingsError extends Error {
 
 function readSettings(source?: Record<string, string | undefined>): Settings; // source defaults to process.env
 function settings(): Settings; // readSettings once, then the same object
+function stopOnWrongSettings(): void; // the checks at build and start: on a SettingsError, writes its message to the error output and ends the process with exit code 1
 
 type DatabaseClient = Prisma.TransactionClient; // the client or an open transaction
 function database(): PrismaClient;
@@ -40,7 +41,7 @@ function inTransaction<T>(work: (transaction: DatabaseClient) => Promise<T>, opt
 function now(): Date;
 ```
 
-PrismaClient and Prisma come from the generated client, @/generated/prisma/client, not from @prisma/client. readSettings is exported from settings.ts for the two settings checks and the unit tests, and not through index.ts; disconnectDatabase serves only Demo's setup command. Both stay inside what CON-22 carries: a setting, the database and the time.
+PrismaClient and Prisma come from the generated client, @/generated/prisma/client, not from @prisma/client. readSettings and stopOnWrongSettings are exported from settings.ts for the two settings checks and the unit tests, and not through index.ts; disconnectDatabase serves only Demo's setup command. Both stay inside what CON-22 carries: a setting, the database and the time.
 
 ## DATA
 
@@ -54,9 +55,9 @@ Environment owns no tables. It owns the Prisma schema's datasource and generator
   - STRIPE_WEBHOOK_SECRET: starts whsec_, else "STRIPE_WEBHOOK_SECRET must start with whsec_".
   - PUBLIC_ADDRESS: the store's own address, used for Stripe's return addresses and the starting pictures. Parsed with URL, it must be https://, or http:// with the host exactly localhost, with or without a port, for local runs and system tests (SYS-46), and have no user name, password, path other than /, query or fragment, else "PUBLIC_ADDRESS must be the store's https:// address, or http://localhost on a local copy".
 - settings, unit tests aside, is the only caller of readSettings at run time; database reads databaseUrl through it, so the first use of the database, such as the setup command's reset, checks all four settings and stops with the SettingsError if any is wrong.
-- At build, next.config.ts, written in its function form, calls readSettings only when the phase is PHASE_PRODUCTION_BUILD from next/constants, so a SettingsError fails the build with its message (SYS-46) while lint, type-check and the dev server, which also load the config, don't check settings there.
-- At start, register in src/instrumentation.ts calls readSettings when NEXT_RUNTIME is nodejs; on a SettingsError it writes the message to the error output and ends the process with exit code 1, since Next.js would otherwise log the error and keep serving. This runs under next dev as well as next start, so the dev server needs right settings in .env, as DEVELOPER SETUP in GUIDE.md asks.
-- The scripts in package.json run prisma generate wherever the generated client is needed and may be missing: build is `prisma generate && next build && prisma migrate deploy`, typecheck starts with prisma generate, and postinstall runs it, for lint and the tests. eslint.config.mjs ignores src/generated/, since generated code isn't held to the project's lint rules. The build generates its own client because the copies the system tests build in hold only the files git knows, and src/generated is ignored. A failed settings check stops the build before any migration, and npm run build migrates the database DATABASE_URL names, which GUIDE.md says.
+- At build, npm run build runs build-settings-check.ts with tsx before next build, and it calls stopOnWrongSettings, so wrong settings fail the build with their message before anything is built or migrated (SYS-46). The check can't be in next.config.ts, because next typegen, run by type-check, loads that file in the production build phase too, without settings, as found on 2026-11-27.
+- At start, register in src/instrumentation.ts imports settings.ts and calls stopOnWrongSettings only when NEXT_RUNTIME is nodejs, since Next.js would otherwise log the error and keep serving. This runs under next dev as well as next start, so the dev server needs right settings in .env, as DEVELOPER SETUP in GUIDE.md asks.
+- The scripts in package.json run prisma generate wherever the generated client is needed and may be missing: build is `prisma generate && tsx --env-file-if-exists=.env src/environment/build-settings-check.ts && next build && prisma migrate deploy`, typecheck starts with prisma generate, and postinstall runs it, for lint and the tests. eslint.config.mjs ignores src/generated/, since generated code isn't held to the project's lint rules. The build generates its own client because the copies the system tests build in hold only the files git knows, and src/generated is ignored. A failed settings check stops the build before any migration, and npm run build migrates the database DATABASE_URL names, which GUIDE.md says.
 - prisma.config.ts reads DATABASE_URL with process.env rather than Prisma's env, which throws when the setting is missing, so prisma generate works without settings; commands that need the database, such as migrate deploy, then fail with Prisma's own message naming the missing address.
 - database creates one PrismaClient with new PrismaPg({ connectionString: settings().databaseUrl }) from @prisma/adapter-pg, the first time it is asked, and keeps it for the life of the copy; under next dev it is kept on globalThis, so a reload doesn't open a new pool each time. On Vercel DATABASE_URL is Neon's pooled address; the direct address migrations need there is added to the settings in the first deploy task. disconnectDatabase closes the client, so a command's process can end.
 - inTransaction runs work in one interactive transaction with the given time limit as both Prisma's timeout and maxWait, commits when work resolves and rolls back when it throws, passing the error on. There is no default time limit: the component that opens the transaction decides it (Design rules in ARCHITECTURE.md).
