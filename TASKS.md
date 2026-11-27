@@ -2,7 +2,7 @@
 
 ## STATUS
 
-Current layer: milestone 1, the walking skeleton, slices 1 and 2 built and slice 2 deployed, slice 3 being built; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27. The owner approved slice 1's module design and tasks on 2026-11-27, slice 2's on 2026-11-27, and slice 3's on 2026-11-27.
+Current layer: milestone 1, the walking skeleton, slices 1 to 3 built and deployed, slice 4 next; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27. The owner approved slice 1's module design and tasks on 2026-11-27, slice 2's on 2026-11-27, and slice 3's on 2026-11-27.
 
 | Layer | Gate passed |
 | --- | --- |
@@ -33,7 +33,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 ## HANDOVER
 
-2026-11-27. Slice 2 is done: the live demo at https://e-commerce-nine-rho-67.vercel.app shows the product list and product page from Neon. Slice 3's module design and tasks are approved; its build tasks are next. Live setup steps in slices 3 and 5 are run by the owner with step 7 of DEVELOPER SETUP in GUIDE.md, and count as done only when the output names the neon.tech host. Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
+2026-11-27. Slice 2 is done: the live demo at https://e-commerce-nine-rho-67.vercel.app shows the product list and product page from Neon. Slice 3 is done: the live demo logs the demo customer in, with a Secure login cookie. Next is slice 4's step 2: check the draft module design for the cart, write its tasks, and review both together. Live setup steps in slices 3 and 5 are run by the owner with step 7 of DEVELOPER SETUP in GUIDE.md, and count as done only when the output names the neon.tech host. Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
 
 - Vercel's production branch is milestone-1 until milestone 1 is signed off, because Vercel deploys its production branch and merging into main waits for the sign-off; at the merge, set it back to main (Deploying in Hosting in ARCHITECTURE.md). The project was imported while main had no app, so its Framework Preset had to be changed to Next.js by hand.
 - The live settings are in Vercel and in the git-ignored .env.live; live setup is step 7 of DEVELOPER SETUP in GUIDE.md.
@@ -46,7 +46,9 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
   - SYS-46 and SYS-53: no check that http://localhost still starts; SYS-53 could point to SYS-46 for the refusal at start; SYS-46's check tries only http://store.example; the connections intro restates the localhost exception; SYS-53 says every cookie where the Logins rule says the login cookie; SYS-53 serves REQ-5.1 only loosely.
   - Slices: slice 4 has no redeploy of its own.
   - Slice 1 module design: instrumentation.ts must keep its settings check inside its nodejs branch.
-  - Slice 3: the starting-accounts task is checked only by hand, since the CON-17 case needs logIn; MODULES/accounts.md restates SYS-40's email rule for isEmailShaped instead of pointing to it.
+  - Slice 3: MODULES/accounts.md restates SYS-40's email rule for isEmailShaped instead of pointing to it.
+- Pages read their data inside Suspense boundaries, which Next.js fills in with JavaScript, so with JavaScript off a page shows only "Loading…". No requirement asks for pages without JavaScript.
+- Next.js's route announcer has role alert on every page, so tests find a message such as the login refusal by its text, not by role.
 - For slice 2 on: if one component's tables reference another's, the reset's order (orders first, accounts last) can't reload them; settle it with the first such table.
 - For milestone 3: staff product edits must not refuse the starting pictures' http://localhost addresses on a local run (SYS-40's https:// rule); check only the pictures a staff member changed, or go back up to SYS-40.
 - Low: pg warns that sslmode=require in Neon's addresses will mean less in pg 9; changing it to sslmode=verify-full in DATABASE_URL and DIRECT_DATABASE_URL, on Vercel and in .env.live, keeps today's checking and ends the warning.
