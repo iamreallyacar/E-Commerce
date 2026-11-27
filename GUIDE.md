@@ -6,12 +6,12 @@ Setup steps will go here once the project is scaffolded: install, environment va
 
 ### Live demo
 
-The live demo is at https://e-commerce-nine-rho-67.vercel.app. The demo accounts will go here once login is built. To pay in the demo, use the test card 4242 4242 4242 4242 with any future expiry date and any three-digit security code. To see a failed payment, use the declined test card 4000 0000 0000 0002.
+The live demo is at https://e-commerce-nine-rho-67.vercel.app. Log in with the demo accounts below. To pay in the demo, use the test card 4242 4242 4242 4242 with any future expiry date and any three-digit security code. To see a failed payment, use the declined test card 4000 0000 0000 0002.
 
 | Role     | Email | Password |
 |----------|-------|----------|
-| Customer | tbd   | tbd      |
-| Staff    | tbd   | tbd      |
+| Customer | customer@demo.hoshizora.example | lakeside-demo-1 |
+| Staff    | Added in milestone 2 | |
 
 ## DEVELOPER SETUP
 

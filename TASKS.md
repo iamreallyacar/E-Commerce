@@ -113,7 +113,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 3 build: Accounts logIn and accountForToken; writes the code of every CON-3 and CON-17 case, including the three slice 3 added, since each needs logIn | done |
 | M1 slice 3 build: Pages login cookie with its unit test, who is asking, the site header, and the product list and product page passing the customer's id to Catalogue | done |
 | M1 slice 3 build: Pages login page, form and logInFromForm, without handing over the visitor's cart, which slice 4 adds; checked by hand with npm run dev as UNIT TESTS in MODULES/pages.md lists, since SYS-2's system tests come in milestone 2 | done, checked by hand on the built store |
-| M1 slice 3 build: redeploy, run setup on the live database, then run SYS-53's live tests with the cookie test's mark removed, and once it passes commit the removal with the demo customer added to GUIDE.md's demo accounts | to do |
+| M1 slice 3 build: redeploy, run setup on the live database, then run SYS-53's live tests with the cookie test's mark removed, and once it passes commit the removal with the demo customer added to GUIDE.md's demo accounts | done 2026-11-27 |
 | M1 slice 4, cart: check the draft module design, write its tasks, and review both, for Cart, Catalogue's cart products, Stock's availability with locking, Demo's starting carts, and Pages' cart (step 2) | to do |
 | M1 slice 4: the owner's approval of the module design and tasks (step 3) | to do |
 | M1 slice 4 build: Stock availability with locking | to do |

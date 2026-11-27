@@ -20,7 +20,7 @@ test("SYS-53: opening the http:// address ends up at the https:// address", asyn
   expect(new URL(page.url()).host).toBe(new URL(httpsAddress).host);
 });
 
-test.fail("SYS-53: after logging in, every cookie the store set is sent only over https://", { annotation: { type: "expected to fail", description: "Milestone 1 slice 3 builds login" } }, async ({ page, context, baseURL }) => {
+test("SYS-53: after logging in, every cookie the store set is sent only over https://", async ({ page, context, baseURL }) => {
   const httpsAddress = deployedStoreAddress(baseURL);
   await logIn(page, DEMO_CUSTOMER.email, DEMO_CUSTOMER.password);
   // Logging in ends with a page load, so the cookies are read once the store has set one.
