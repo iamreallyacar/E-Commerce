@@ -10,6 +10,7 @@ Module design for the Environment component in [ARCHITECTURE.md](../ARCHITECTURE
 | database | src/environment/database.ts | The one database client, and transactions |
 | clock | src/environment/clock.ts | The current time |
 | settings check at start | src/instrumentation.ts | Stops a starting copy of the store with wrong settings |
+| schema setup | prisma/schema/environment.prisma | The Prisma datasource and generator |
 
 Every other component imports Environment only through src/environment/index.ts. The settings check at build is a call to readSettings in next.config.ts.
 
@@ -40,7 +41,7 @@ function now(): Date;
 
 ## DATA
 
-Environment owns no tables. It owns the Prisma schema's datasource and generator, and the folder prisma/schema/, in which each component keeps its own tables in its own file, named after the component.
+Environment owns no tables. It owns the Prisma schema's datasource and generator, and the folder prisma/schema/, in which each component keeps its own tables in its own file, named after the component; prisma.config.ts names that folder as the schema and prisma/migrations as the migrations. Milestone 1 slice 1 adds no tables, so it has no migration; the first comes with the first tables, in slice 2. prisma migrate deploy with no migrations ends with exit code 0, so the build and the setup command run it from the start.
 
 ## BEHAVIOR
 

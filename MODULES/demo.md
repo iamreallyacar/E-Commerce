@@ -1,44 +1,46 @@
 # Demo
 
-Module design for the Demo component in [ARCHITECTURE.md](../ARCHITECTURE.md#demo): the starting data and putting it back. Written in milestone 1 for the setup command with the skeleton's starting data; the full starting data comes in milestone 3 and the daily reset in milestone 8.
+Module design for the Demo component in [ARCHITECTURE.md](../ARCHITECTURE.md#demo): the starting data and putting it back. Milestone 1 slice 1 writes the reset with no component parts and the setup command; slices 2 to 5 each add the skeleton's starting data for the components they build, and its part of the reset; the full starting data comes in milestone 3 and the daily reset in milestone 8.
 
 ## MODULES
 
-| Module | File | Job |
-| --- | --- | --- |
-| starting data | src/demo/starting-data.ts | The starting accounts, categories, products, stock, carts and orders |
-| reset | src/demo/reset.ts | Putting the starting data back in one transaction |
-| setup command | src/demo/setup-command.ts | The owner's setup command, npm run setup |
-| starting pictures | public/pictures/ | The starting products' image files, served by the store |
+| Module | File | Job | From |
+| --- | --- | --- | --- |
+| reset | src/demo/reset.ts | Putting the starting data back in one transaction | Slice 1 |
+| setup command | src/demo/setup-command.ts | The owner's setup command, npm run setup | Slice 1 |
+| starting data | src/demo/starting-data.ts | The starting accounts, categories, products, stock, carts and orders | Slice 2 |
+| starting pictures | public/pictures/ | The starting products' image files, served by the store | Slice 2 |
 
 The public functions are exported from src/demo/index.ts.
 
 ## PUBLIC FUNCTIONS AND TYPES
 
 ```ts
-function startingData(publicAddress: string): StartingData; // the starting accounts, catalogue, stock, carts and orders
-function resetToStartingData(): Promise<void>; // used by the setup command, and by CON-16 from milestone 8
+function resetToStartingData(): Promise<void>; // slice 1; used by the setup command, and by CON-16 from milestone 8
+function startingData(publicAddress: string): StartingData; // slice 2; its type is written there
 ```
 
 ## DATA
 
-Demo owns no tables in milestone 1; the time of the last reset comes with the daily reset. Its starting data is code, in starting-data.ts:
+Demo owns no tables in milestone 1; the time of the last reset comes with the daily reset. Its starting data is code, in starting-data.ts, added by the slice named:
 
-- One category, Cooking, with the fixed id cat-cooking.
-- One product, Titanium Mug, with the fixed id prod-titanium-mug, at ¥2,400, 10 in stock, with one picture, public/pictures/titanium-mug.jpg, given as PUBLIC_ADDRESS followed by /pictures/titanium-mug.jpg (Starting pictures in Design rules).
-- The demo customer Kenji Mori, with the fixed id acct-demo-customer, customer@demo.hoshizora.example, password lakeside-demo-1, with no saved address. These are the values tests/support/starting-data.ts relies on and GUIDE.md lists.
-- No carts and no orders.
+- Slice 2: one category, Cooking, with the fixed id cat-cooking, and one product, Titanium Mug, with the fixed id prod-titanium-mug, at ¥2,400, 10 in stock, with one picture, public/pictures/titanium-mug.jpg, given as PUBLIC_ADDRESS followed by /pictures/titanium-mug.jpg (Starting pictures in Design rules).
+- Slice 3: the demo customer Kenji Mori, with the fixed id acct-demo-customer, customer@demo.hoshizora.example, password lakeside-demo-1, with no saved address.
+- Slices 4 and 5: no carts and no orders.
+
+These are the values tests/support/starting-data.ts relies on and GUIDE.md lists.
 
 ## BEHAVIOR
 
-- resetToStartingData opens one transaction with a time limit of 30 seconds and, in it, takes the reset lock with pg_advisory_xact_lock so two resets never run at once, then replaces, in this order, orders (CON-21), carts (CON-20), stock (CON-19), the catalogue (CON-18) and accounts (CON-17). From milestone 8 it first locks every order and ends every open payment page as CON-21 says.
-- The setup command runs prisma migrate deploy, then resetToStartingData, prints one line saying the store is set up, and calls disconnectDatabase so the process ends. It ends with exit code 1 and the error's message on any failure. It is run as `tsx --env-file-if-exists=.env src/demo/setup-command.ts`, with tsx added to package.json, since Node.js alone can't follow the project's @/ imports; settings already in the environment, as system tests give them, win over .env.
+- resetToStartingData opens one transaction with inTransaction and a time limit of 30 seconds (RESET_TIME_LIMIT_MS) and, in it, takes the reset lock with pg_advisory_xact_lock on a fixed key (RESET_LOCK_KEY), so two resets never run at once. In slice 1 it then does nothing more and commits. Each later slice adds its component's part after the lock, keeping the order of step 3 of the "Demo reset and setup" walkthrough in ARCHITECTURE.md: orders (CON-21), carts (CON-20), stock (CON-19), the catalogue (CON-18), then accounts (CON-17). From milestone 8 it first locks every order and ends every open payment page as CON-21 says. A failure anywhere rolls the whole reset back and propagates.
+- npm run setup is `prisma migrate deploy && tsx --env-file-if-exists=.env src/demo/setup-command.ts`, with tsx added to package.json, since Node.js alone can't follow the project's @/ imports. Settings already in the environment, as system tests give them, win over .env, both here and in prisma.config.ts, since process.loadEnvFile doesn't replace a value already set.
+- setup-command.ts calls resetToStartingData, prints "The store is set up.", and calls disconnectDatabase so the process ends. On any failure it prints the error with its message and ends with exit code 1, so the owner sees what went wrong; a settings error names every wrong setting (SYS-46).
 
 ## UNIT TESTS
 
-| Module | Behavior |
-| --- | --- |
-| starting data | Every product's category exists in the starting data |
-| starting data | Every starting picture address is PUBLIC_ADDRESS followed by a file that exists in public/pictures |
+| Module | Behavior | From |
+| --- | --- | --- |
+| starting data | Every product's category exists in the starting data | Slice 2 |
+| starting data | Every starting picture address is PUBLIC_ADDRESS followed by a file that exists in public/pictures | Slice 2 |
 
-What the reset leaves in the database is covered by the CON-17 to CON-21 integration tests.
+The reset and setup command have no unit tests: what the reset leaves in the database is covered by the CON-17 to CON-21 integration tests, and the setup command by every system test, which runs it through setUpStore in tests/support/store-setup.ts.
