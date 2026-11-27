@@ -35,7 +35,7 @@ An arrow points from the component that asks to the component that answers. Pict
 
 ### Connections
 
-Every connection is a call inside the store's code, in whichever copy of the store is answering the request (see Hosting), except CON-1, CON-2 and CON-14, which cross the internet over https; on the owner's own machine CON-1 and CON-2 may use http://localhost (SYS-53). Errors come in two kinds. A refusal is an expected outcome with a reason the caller can show or act on, such as "only 3 available"; it is returned, not thrown, and the connection's row lists them. A failure is anything else, such as the database being unreachable; it propagates with its context to Pages, which logs it and shows the framework's error page.
+Every connection is a call inside the store's code, in whichever copy of the store is answering the request (see Hosting), except CON-1, CON-2 and CON-14, which cross the internet over https; on a copy run locally, for development, tests or CI, CON-1 and CON-2 may use http://localhost (SYS-53). Errors come in two kinds. A refusal is an expected outcome with a reason the caller can show or act on, such as "only 3 available"; it is returned, not thrown, and the connection's row lists them. A failure is anything else, such as the database being unreachable; it propagates with its context to Pages, which logs it and shows the framework's error page.
 
 CON-15 belonged to a timer component that the move to Vercel removed, and its number isn't reused.
 
