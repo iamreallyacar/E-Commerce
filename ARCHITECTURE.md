@@ -41,7 +41,7 @@ CON-15 belonged to a timer component that the move to Vercel removed, and its nu
 
 | ID | From → to | Used by | Sent | Returned | Refusals |
 | --- | --- | --- | --- | --- | --- |
-| CON-1 | Browser → Pages | SYS-1 to SYS-26, SYS-29 to SYS-45, SYS-47 to SYS-49, SYS-51 to SYS-54 | Page requests and form submissions over https (http://localhost on the owner's machine), with the login cookie when there is one, and the visitor's cart cookie when there is one | Pages, redirects, and the login cookie and visitor's cart cookie set or cleared | Each entry's message from SYS-40, the access messages from SYS-42, and the other messages SYS-1 to SYS-39 quote, shown on the page |
+| CON-1 | Browser → Pages | SYS-1 to SYS-26, SYS-29 to SYS-45, SYS-47 to SYS-49, SYS-51 to SYS-54 | Page requests and form submissions over https (http://localhost on a copy run locally, for development, tests or CI), with the login cookie when there is one, and the visitor's cart cookie when there is one | Pages, redirects, and the login cookie and visitor's cart cookie set or cleared | Each entry's message from SYS-40, the access messages from SYS-42, and the other messages SYS-1 to SYS-39 quote, shown on the page |
 | CON-2 | Stripe → Pages | SYS-27, SYS-28, SYS-30, SYS-39, SYS-45 | A payment notice: Stripe's signed request body and its signature | 200 when the notice was handled, was already handled, or names an order the store doesn't have; 400 when the signature can't be verified | A failure returns 500, so Stripe sends the notice again later |
 | CON-3 | Pages → Accounts | SYS-1 to SYS-8, SYS-21, SYS-23, SYS-42 | Registration details; email, password and the network address for a login; a login token to look up or end; profile changes | The new or logged-in account with a login token and its end time; the account behind a token (name, email, role, saved address) or none; the saved profile. Never a password or its hash | Email already in use; email or password wrong; too many attempts, with the minutes left; token unknown or ended |
 | CON-4 | Pages → Catalogue | SYS-9 to SYS-13, SYS-35, SYS-36, SYS-38 | A product list request (search, category, price range, sort, page, and who is looking); a product to show; categories to list; staff product and category changes; a request for the low-stock list | Pages of products with what each list shows, including the available count for the viewer; one product; the categories; the staff product list with stock and held units; the low-stock list | Product not found; product off sale; category not found; nothing on this page; a category with this name exists; category still has N products; stock below held units, with the held count |
@@ -262,7 +262,7 @@ Each walkthrough below covers the SYS items named in its heading. Every request,
 
 ### Starting the store (SYS-46, SYS-50, SYS-53)
 
-1. When the store is built for a deploy, and again when each copy of it starts, Environment reads every setting and checks it. A missing setting, a Stripe key that isn't a test-mode key, or a store address that isn't https://, other than an http:// address on localhost, fails the build, so that version never goes live, and stops a copy that starts with it anyway, each time with a message naming the setting.
+1. When the store is built for a deploy, and again when each copy of it starts, Environment reads every setting and checks it. A missing setting, a Stripe key that isn't a test-mode key, or a store address SYS-46 refuses, fails the build, so that version never goes live, and stops a copy that starts with it anyway, each time with a message naming the setting.
 
 ## COMPONENTS
 
@@ -336,7 +336,7 @@ Each component's file in MODULES/ is written in the first milestone that touches
 
 - Responsibility: what the store runs on: its settings, its database connection and its clock.
 - Implements: SYS-46, SYS-50, SYS-53, the clock behind SYS-3, SYS-5, SYS-30 and SYS-39, and the transactions behind SYS-25, SYS-27, SYS-30, SYS-35, SYS-36 and SYS-39.
-- Owns: the settings and their checks, including refusing a key that isn't a Stripe test-mode key and a store address that isn't https://, except on localhost; the database client and transactions; the current time, and in the test build only, a way to move it.
+- Owns: the settings and their checks, including refusing a key that isn't a Stripe test-mode key and a store address SYS-46 refuses; the database client and transactions; the current time, and in the test build only, a way to move it.
 - Connections: CON-22.
 - Module design: [MODULES/environment.md](MODULES/environment.md).
 
