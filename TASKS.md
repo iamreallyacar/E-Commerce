@@ -92,7 +92,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 1: integration test code for CON-22, with tests/support/integration-settings.ts, tests/support/integration-database.ts and their wiring in vitest.config.ts, failing as expected and marked | to do |
 | M1 slice 1: tasks, and the owner's approval of the module design and tasks (step 3) | to do |
 | M1 slice 1 build: Environment settings and their checks at build and start | to do |
-| M1 slice 1 build: the Prisma schema folder, prisma generate in the scripts, and prisma.config.ts reading DATABASE_URL without throwing | to do |
+| M1 slice 1 build: the Prisma schema folder, prisma generate in the scripts, src/generated/ ignored by lint, and prisma.config.ts reading DATABASE_URL without throwing | to do |
 | M1 slice 1 build: Environment database client, transactions and clock | to do |
 | M1 slice 1 build: Demo reset with no component parts yet, the setup command with tsx, and GUIDE.md's setup step; each later slice's starting-data task adds its component's part of the reset over its connection (CON-17 to CON-21) | to do |
 | M1 slice 1 build: trace check script | to do |
