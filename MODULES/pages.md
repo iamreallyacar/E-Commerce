@@ -41,6 +41,7 @@ Pages' public interface is its pages and the notice endpoint at these addresses;
 function whoIsAsking(): Promise<AccountView | null>; // reads the login cookie, asks Accounts over CON-3
 function yen(amount: number): string;                   // 2400 -> "¥2,400"
 function shownAddress(address: SavedAddress): string; // SYS-52's form
+function loginCookieOptions(publicAddress: string, endsAt: Date): { httpOnly: true; sameSite: "lax"; path: "/"; secure: boolean; expires: Date };
 ```
 
 ## DATA

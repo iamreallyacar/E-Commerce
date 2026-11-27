@@ -2,7 +2,7 @@
 
 ## STATUS
 
-Current layer: milestone 1, the walking skeleton, at its first step. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27.
+Current layer: milestone 1, the walking skeleton, at step 3, waiting for the owner's approval of the module design and tasks. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27.
 
 | Layer | Gate passed |
 | --- | --- |
@@ -35,7 +35,9 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 2026-11-27: the owner agreed MILESTONES, and milestone 1 is under way on the milestone-1 branch.
 
-- Next: step 2, module design for all nine components, then fill in the code of the integration test cases in tests/integration from the signatures it decides, and confirm they fail. CON-14's cases talk to the real Stripe sandbox.
+- Next: the owner's approval of the module design in MODULES/ and the TASK LIST (step 3), then the integration test code, then building. CON-6, CON-12 and CON-14's cases talk to the real Stripe sandbox (see TESTING.md).
+- Done: module design for all nine components, with three subagent reviews and their findings fixed. Going back up on 2026-11-27, approved by the owner: SYS-53 limits https-only to the live demo, the login cookie is Secure only on https, and Environment refuses a store address that isn't https except on localhost; PUBLIC_ADDRESS was added to the test settings.
+- For milestone 3: staff product edits must not refuse the starting pictures' http://localhost addresses on a local run (SYS-40's https:// rule); check only the pictures a staff member changed, or go back up to SYS-40.
 - Done: the integration test cases of step 1, one file per connection for CON-3 to CON-14 and CON-17 to CON-22, written as todo cases. CON-16 is left out, since the skeleton has no daily reset, and so are the end-of-hold cases, which come in milestone 6. CON-1 and CON-2 are covered by the system tests.
 - Done: a setup task built the empty app with strict TypeScript, lint, the test tools and a local database, so the tests fail for the right reason. WebKit and Edge don't start on this machine, so they run only in CI (see TESTING.md). npm audit reports a ReDoS advisory in effect, used only by Prisma's command-line config loader, whose suggested fix downgrades Prisma to 6, so it is left for now.
 - Done: the system tests of step 1 are written and fail for the expected reasons; SYS-53's waits for the first deploy. They fix some outside names that module design must use: the setup command `npm run setup`, the settings DATABASE_URL, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and PUBLIC_ADDRESS, which module design added for Stripe's return addresses and the starting pictures, the notice endpoint /api/stripe/notices, the page labels in tests/support/store-pages.ts and the starting data in tests/support/starting-data.ts.
@@ -76,8 +78,10 @@ The Stripe account is a sandbox (test mode only) named Hoshizora Camp Supply and
 | Milestone 1: set up the empty app, lint, type-check, test tools and local database | done |
 | Milestone 1 step 1: system tests for the skeleton path, SYS-50 and SYS-53 | done, failing as expected; SYS-53 waits for the first deploy |
 | Milestone 1 step 1: integration test cases for the connections the skeleton uses | done, as todo cases in tests/integration |
-| Milestone 1 step 2: module design for all nine components, with a subagent review | to do |
-| Milestone 1 step 2: integration test code for the cases in tests/integration, failing as expected | to do |
+| Milestone 1 step 2: module design for all nine components, with a subagent review | done, three reviews |
+| M1 tests: integration test code for Accounts, Catalogue, Stock and Cart (CON-3, CON-4, CON-5, CON-7 to CON-10, CON-13), failing as expected | to do |
+| M1 tests: integration test code for Orders and Payments (CON-6, CON-11, CON-12, CON-14), failing as expected | to do |
+| M1 tests: integration test code for Demo and Environment (CON-17 to CON-22), failing as expected | to do |
 | Milestone 1 step 3: task list, and the owner's approval of the module design and tasks | waiting for approval |
 | M1 build: Environment settings and their checks at build and start | to do |
 | M1 build: Environment database client, transactions and clock | to do |
@@ -95,7 +99,9 @@ The Stripe account is a sandbox (test mode only) named Hoshizora Camp Supply and
 | M1 build: Orders acceptPaymentNotice, orderForCustomer and starting orders | to do |
 | M1 build: Demo starting data with the mug picture in public/pictures | to do |
 | M1 build: Demo reset, the setup command with tsx, and GUIDE.md's setup step | to do |
-| M1 build: Pages helpers: who is asking, login cookie, address entry, prefectures, showing | to do |
+| M1 build: Pages who is asking and login cookie | to do |
+| M1 build: Pages address entry and prefectures | to do |
+| M1 build: Pages showing | to do |
 | M1 build: Pages product list and product page | to do |
 | M1 build: Pages login | to do |
 | M1 build: Pages cart | to do |
