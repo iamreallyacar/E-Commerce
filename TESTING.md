@@ -38,7 +38,7 @@ How each test level from WORKFLOW in [CLAUDE.md](CLAUDE.md) is written and run. 
 
 ## EXPECTED FAILURES
 
-- A system or acceptance test written before the code it checks is marked as expected to fail, by declaring it with Playwright's `test.fail(title, details, body)` in place of `test`, with the reason in an annotation. The reason names the slice that builds it. Declaring the test this way also covers a hook that fails first, such as a setup step that doesn't exist yet. A marked test that fails counts as passing, so CI stays green, and a marked test that passes counts as failing, so the mark can't be forgotten once its code exists.
+- A system or acceptance test written before the code it checks is marked as expected to fail, by declaring it with Playwright's `test.fail(title, details, body)` in place of `test`, with the reason in an annotation. The reason names the slice that builds it. Declaring the test this way also covers a hook that fails first, such as a setup step that doesn't exist yet. A marked test that fails counts as passing, so CI stays green, and a marked test that passes counts as failing, so the mark can't be forgotten once its code exists. Playwright counts a test that runs out of time as unexpected even when it is marked, so every action and page load has a 15-second limit in playwright.config.ts, which makes a step waiting for a page not built yet fail with an error first.
 - The task that makes a marked test pass removes the mark, turning `test.fail` back into `test`, in the same commit (step 4 of the milestone loop in CLAUDE.md).
 
 ## BROWSERS

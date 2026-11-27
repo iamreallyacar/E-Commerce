@@ -79,7 +79,15 @@ export default defineConfig({
   testMatch: "**/*.spec.ts",
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? "github" : "list",
-  use: { baseURL: deployedStoreAddress ?? localStoreAddress, trace: "on-first-retry" },
+  use: {
+    baseURL: deployedStoreAddress ?? localStoreAddress,
+    trace: "on-first-retry",
+    // Playwright counts a test that runs out of time as unexpected even when it is marked as
+    // expected to fail, so a step that waits for a page not built yet must fail before the test's
+    // own 30 seconds are up (EXPECTED FAILURES in TESTING.md).
+    actionTimeout: 15_000,
+    navigationTimeout: 15_000,
+  },
   projects: testsDeployedStore ? browserProjects : [...browserProjects, commandProject],
   ...(testsDeployedStore ? {} : { webServer: localStoreServers() }),
 });
