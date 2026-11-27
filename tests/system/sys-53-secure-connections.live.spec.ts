@@ -12,7 +12,7 @@ function deployedStoreAddress(baseURL: string | undefined): string {
   return baseURL;
 }
 
-test.fail("SYS-53: opening the http:// address ends up at the https:// address", { annotation: { type: "expected to fail", description: "Milestone 1 slice 2 makes the first deploy" } }, async ({ page, baseURL }) => {
+test("SYS-53: opening the http:// address ends up at the https:// address", async ({ page, baseURL }) => {
   const httpsAddress = deployedStoreAddress(baseURL);
   const httpAddress = httpsAddress.replace(/^https:/, "http:");
   await page.goto(httpAddress);
