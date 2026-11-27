@@ -30,6 +30,10 @@ interface Component {
   implementsIds: string[];
 }
 
+// Next.js reserves src/app/ for routes and would read a src/pages/ folder as routes too, so Pages
+// lives in two folders that don't carry its name (TRACE CHECK in TESTING.md).
+const PAGES_FOLDERS = new Set(["app", "pages-support"]);
+
 const TEST_TITLE = /\btest(?:\.fail|\.skip|\.only)?\(\s*(["'`])((?:\\.|(?!\1)[^\\])*)\1/g;
 const DESCRIBE_TITLE = /\bdescribe\(\s*(["'`])((?:\\.|(?!\1)[^\\])*)\1/g;
 
@@ -232,7 +236,7 @@ export function traceReport(project: ProjectTexts): { problems: string[]; covera
       }
     } else if (path.startsWith("src/")) {
       const componentFolder = path.split("/")[1] ?? "";
-      const designPath = `MODULES/${componentFolder}.md`;
+      const designPath = PAGES_FOLDERS.has(componentFolder) ? "MODULES/pages.md" : `MODULES/${componentFolder}.md`;
       const moduleNames = moduleNamesIn(project.moduleFiles[designPath] ?? "");
       const titles = titlesIn(text, DESCRIBE_TITLE);
       if (titles.length === 0) {

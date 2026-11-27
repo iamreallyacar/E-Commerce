@@ -96,7 +96,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 1 build: GitHub Actions CI running every check, with a PostgreSQL service and its hcs_test and hcs_system databases, the Stripe CLI, a run of npm run setup, and the STRIPE_SECRET_KEY repository secret the owner adds | done, first run green on 2026-11-27 |
 | M1 slice 2, product list and product page: check and review the draft module design for Catalogue, Stock's available count, Demo's starting catalogue and stock, and Pages' showing, product list and product page, with every viewer treated as a visitor until slice 3 (step 2) | done, three review rounds |
 | M1 slice 2: tasks, and the owner's approval of the module design and tasks, each build task naming the integration cases whose code it writes (step 3) | approved 2026-11-27 |
-| M1 slice 2 build: trace check counts unit tests under src/app/ and src/pages-support/ against MODULES/pages.md, with its own test in scripts/trace-check.test.ts | to do |
+| M1 slice 2 build: trace check counts unit tests under src/app/ and src/pages-support/ against MODULES/pages.md, with its own test in scripts/trace-check.test.ts | done |
 | M1 slice 2 build: Environment migrates through DIRECT_DATABASE_URL when it is set and not empty, in prisma.config.ts, with .env.example and GUIDE.md saying so | to do |
 | M1 slice 2 build: Stock countAvailable with its unit tests, productNumbers and replaceWithStartingStock, with prisma/schema/stock.prisma and the first migration, wrapped in BEGIN and COMMIT with its CHECK constraints | to do |
 | M1 slice 2 build: Catalogue listProducts, productForPage and replaceWithStartingCatalogue, with prisma/schema/catalogue.prisma and its migration, wrapped in BEGIN and COMMIT | to do |

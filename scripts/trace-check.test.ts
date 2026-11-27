@@ -74,6 +74,18 @@ describe("trace check", () => {
     ]);
   });
 
+  it("counts unit tests under src/app/ and src/pages-support/ against Pages' module design", () => {
+    const project = cleanProject();
+    project.architecture = project.architecture.replace("## EXTENDING", "### Pages\n\n- Implements: SYS-1.\n\n## EXTENDING");
+    project.moduleFiles["MODULES/pages.md"] =
+      "# Pages\n\nFor [ARCHITECTURE.md](../ARCHITECTURE.md#pages).\n\n| Module | File | Job |\n| --- | --- | --- |\n| showing | src/pages-support/showing.ts | Prices |\n| product list | src/app/page.tsx | Products |\n";
+    project.testFiles["src/pages-support/showing.test.ts"] = 'describe("showing", () => { it("shows yen", () => {}); });';
+    project.testFiles["src/app/product-list.test.ts"] = 'describe("product list", () => { it("lists", () => {}); });';
+    const { problems, coverage } = traceReport(project);
+    expect(problems).toEqual([]);
+    expect(coverage).toContain("| Pages | MODULES/pages.md | 2 |");
+  });
+
   it("lists each item with the items below that serve it in the coverage table", () => {
     const { coverage } = traceReport(cleanProject());
     expect(coverage).toContain("| SYS-1 | REQ-1.1, REQ-1.2 | Cart | 1 |");
