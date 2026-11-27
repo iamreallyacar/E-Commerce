@@ -11,6 +11,18 @@ How each test level from WORKFLOW in [CLAUDE.md](CLAUDE.md) is written and run. 
 | System | One SYS item, from outside the store only | Playwright | `tests/system/` | The SYS ID |
 | Acceptance | One acceptance criterion | Playwright | `tests/acceptance/` | The criterion ID, such as REQ-3.2 |
 
+## RUNNING SYSTEM TESTS
+
+- Without E2E_BASE_URL, Playwright builds and starts the store on port 3100 with the system test settings in `tests/support/system-settings.ts`, and starts the Stripe CLI to forward Stripe's notices to it. The store uses its own database, hcs_system, which SYSTEM_TEST_DATABASE_URL can change, and the Stripe test key from STRIPE_SECRET_KEY in the environment or in .env.
+- Each test that needs the starting data runs the owner's setup command first, with `setUpStore` in `tests/support/store-setup.ts`.
+- Tests in files ending `.command.spec.ts` run the store's own commands, such as its build, with no browser, in the commands project. Builds run in a copy of the project made by `copyOfProject`, so they never replace the build the store under test is serving and never read .env.
+- Tests in files ending `.live.spec.ts` need the deployed store, such as SYS-53's https redirect, which Vercel provides. They run only with E2E_BASE_URL set to the store's https:// address, and then only they run.
+- Payment tests pay on Stripe's real test-mode payment page, with the helpers in `tests/support/stripe-payment-page.ts`.
+
+## SHARED TEST VALUES
+
+- The labels and buttons of the store's pages that tests use are in `tests/support/store-pages.ts`, and the parts of the starting data they rely on are in `tests/support/starting-data.ts`, so each is changed in one place.
+
 ## WRITING INTEGRATION TESTS
 
 - In step 1 of a milestone, integration tests are written as named cases with no code: the CON ID, the setup and the expected result, taken from the connection's contract in [ARCHITECTURE.md](ARCHITECTURE.md#connections). The signatures they call are decided in module design, in step 2, so their code is filled in right after module design and before building starts. This keeps each test tied to the contract rather than to the code that happens to be written.
@@ -20,8 +32,9 @@ How each test level from WORKFLOW in [CLAUDE.md](CLAUDE.md) is written and run. 
 
 - System and acceptance tests run each browser of SYS-51 at both screen sizes of SYS-48, as one Playwright project per browser and size, such as chromium-phone.
 - E2E_BROWSERS names the browsers to run, separated by commas, from chromium, firefox, webkit and msedge. It defaults to chromium,firefox, because WebKit and Edge need Ubuntu's libraries and don't start on every Linux. CI names all four.
-- E2E_BASE_URL is the address the tests open. It defaults to http://localhost:3000.
+- E2E_BASE_URL is the address of a deployed store to test (see RUNNING SYSTEM TESTS).
 
 ## KNOWN GAPS
 
 - WebKit, Safari's engine, and Edge are tested only in CI unless the machine running the tests is Ubuntu.
+- Live tests run only by hand against the deployed store, not in CI, since CI runs before Vercel deploys.

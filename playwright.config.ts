@@ -1,4 +1,5 @@
 import { defineConfig, devices, type Project } from "@playwright/test";
+import { SYSTEM_TEST_PORT, systemTestStoreSettings } from "./tests/support/system-settings";
 
 // SYS-48's two screen sizes.
 const SCREEN_SIZES = {
@@ -30,20 +31,55 @@ function browsersFromSetting(setting: string): BrowserName[] {
   });
 }
 
-const selectedBrowsers = browsersFromSetting(process.env.E2E_BROWSERS ?? "chromium,firefox");
+// Tests that run the store's commands rather than a browser, and tests that need the deployed store.
+const COMMAND_TESTS = "**/*.command.spec.ts";
+const LIVE_TESTS = "**/*.live.spec.ts";
 
-const projects: Project[] = selectedBrowsers.flatMap((browser) =>
+// With E2E_BASE_URL set, the tests open that deployed store and run only the live tests. Without
+// it, they build and start the store here with the system test settings, and Stripe's notices
+// reach it through the Stripe CLI.
+const deployedStoreAddress = process.env.E2E_BASE_URL;
+const testsDeployedStore = deployedStoreAddress !== undefined;
+const localStoreAddress = `http://localhost:${String(SYSTEM_TEST_PORT)}`;
+
+const browserProjects: Project[] = browsersFromSetting(process.env.E2E_BROWSERS ?? "chromium,firefox").flatMap((browser) =>
   Object.entries(SCREEN_SIZES).map(([sizeName, viewport]) => ({
     name: `${browser}-${sizeName}`,
     use: { ...BROWSERS[browser], viewport },
+    ...(testsDeployedStore ? { testMatch: LIVE_TESTS } : { testIgnore: [COMMAND_TESTS, LIVE_TESTS] }),
   })),
 );
+const commandProject: Project = { name: "commands", testMatch: COMMAND_TESTS };
+
+function localStoreServers() {
+  const storeSettings = systemTestStoreSettings();
+  return [
+    {
+      name: "store",
+      command: `npm run build && npm run start -- --port ${String(SYSTEM_TEST_PORT)}`,
+      url: localStoreAddress,
+      env: { ...storeSettings },
+      reuseExistingServer: false,
+      timeout: 300_000,
+    },
+    {
+      name: "stripe-notices",
+      // The store acts only on the notice that a payment page was paid (SYS-27).
+      command: `stripe listen --api-key "$STRIPE_SECRET_KEY" --events checkout.session.completed --forward-to ${localStoreAddress}/api/stripe/notices`,
+      env: { STRIPE_SECRET_KEY: storeSettings.STRIPE_SECRET_KEY },
+      wait: { stderr: /Ready!/ },
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+  ];
+}
 
 export default defineConfig({
   testDir: "tests",
   testMatch: "**/*.spec.ts",
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? "github" : "list",
-  use: { baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000", trace: "on-first-retry" },
-  projects,
+  use: { baseURL: deployedStoreAddress ?? localStoreAddress, trace: "on-first-retry" },
+  projects: testsDeployedStore ? browserProjects : [...browserProjects, commandProject],
+  ...(testsDeployedStore ? {} : { webServer: localStoreServers() }),
 });
