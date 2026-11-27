@@ -33,7 +33,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 ## HANDOVER
 
-2026-11-27. Slice 2's module design and tasks are approved; its build tasks are under way in TASK LIST order. Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
+2026-11-27. Slice 2 is built up to its first deploy, which waits on the owner: it needs their approval on Vercel's, Neon's and Stripe's websites, and a choice of how the first deploy reaches Vercel, since Vercel deploys main and merging milestone-1 into main waits for the milestone's sign-off. Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
 
 - Waiting on the owner:
   - Approval to push the two newest commits on milestone-1: CI's actions moved to v7, which run on Node 24, since the first run warned that v4 runs on deprecated Node 20, and the green run recorded here.
@@ -103,7 +103,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 2 build: Demo starting data with its unit tests, and the mug picture in public/pictures | done |
 | M1 slice 2 build: Demo reset's Stock and Catalogue parts, and the new values in tests/support/starting-data.ts; writes the code of every CON-4, CON-7, CON-18 and CON-19 case, since each needs the setup this task completes | done |
 | M1 slice 2 build: Pages showing's yen, with its unit test | done |
-| M1 slice 2 build: Pages product list and product page, with @next/next/no-img-element turned off in eslint.config.mjs; checked by hand with npm run dev, since their system tests come in milestone 3 | to do |
+| M1 slice 2 build: Pages product list and product page, with @next/next/no-img-element turned off in eslint.config.mjs; checked by hand with npm run dev, since their system tests come in milestone 3 | done, checked on the built store at 1366 and 360 pixels |
 | M1 slice 2 build: first deploy to Vercel and Neon: create the Neon database and the Vercel project first so its vercel.app address is known, register a Stripe notice endpoint for that address, set every setting including PUBLIC_ADDRESS, STRIPE_WEBHOOK_SECRET from that endpoint and DIRECT_DATABASE_URL, Neon's direct address, before the first build, then deploy, run setup on the live database, and add GUIDE.md's demo address, and remove the SYS-53 redirect test's mark after its live run | to do |
 | M1 slice 3, login: check and review the draft module design for Accounts' login, Demo's starting accounts, and Pages' who is asking, login cookie and login (step 2) | to do |
 | M1 slice 3: tasks, and the owner's approval of the module design and tasks, each build task naming the integration cases whose code it writes (step 3) | to do |

@@ -13,6 +13,11 @@ const eslintConfig = defineConfig([
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
   },
+  {
+    // Staff can give picture addresses on any host, which next/image would need listed in advance,
+    // so pictures are plain img elements (MODULES/pages.md).
+    rules: { "@next/next/no-img-element": "off" },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
