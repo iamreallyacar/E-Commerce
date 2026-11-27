@@ -11,6 +11,7 @@ Module design for the Accounts component in [ARCHITECTURE.md](../ARCHITECTURE.md
 | customers | src/accounts/customers.ts | A customer's name and email for Orders | Slice 5 |
 | starting accounts | src/accounts/starting-accounts.ts | Replacing every account with Demo's starting accounts | Slice 3 |
 | email | src/accounts/email.ts | Making an email comparable, and checking its shape | Slice 3 |
+| types | src/accounts/types.ts | Role, SavedAddress and AccountView, which logins and starting accounts both use | Slice 3 |
 | schema | prisma/schema/accounts.prisma | Accounts' tables | Slice 3 |
 
 The public functions are exported from src/accounts/index.ts.

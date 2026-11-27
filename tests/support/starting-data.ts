@@ -1,6 +1,7 @@
 // The parts of Demo's starting data that tests rely on, as GUIDE.md lists them.
 
 export const DEMO_CUSTOMER = {
+  id: "acct-demo-customer",
   name: "Kenji Mori",
   email: "customer@demo.hoshizora.example",
   password: "lakeside-demo-1",

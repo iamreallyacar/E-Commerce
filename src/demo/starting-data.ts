@@ -1,7 +1,9 @@
+import type { StartingAccount } from "@/accounts";
 import type { StartingCategory, StartingProduct } from "@/catalogue";
 import type { StartingStock } from "@/stock";
 
 export interface StartingData {
+  accounts: StartingAccount[];
   categories: StartingCategory[];
   products: StartingProduct[];
   stock: StartingStock[];
@@ -14,6 +16,17 @@ export interface StartingData {
  */
 export function startingData(publicAddress: string): StartingData {
   return {
+    accounts: [
+      {
+        id: "acct-demo-customer",
+        name: "Kenji Mori",
+        email: "customer@demo.hoshizora.example",
+        // The public demo password GUIDE.md lists, not a secret.
+        password: "lakeside-demo-1",
+        role: "customer",
+        savedAddress: null,
+      },
+    ],
     categories: [{ id: "cat-cooking", name: "Cooking" }],
     products: [
       {

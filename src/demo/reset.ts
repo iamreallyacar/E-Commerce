@@ -1,3 +1,4 @@
+import { replaceWithStartingAccounts } from "@/accounts";
 import { replaceWithStartingCatalogue } from "@/catalogue";
 import { inTransaction, settings } from "@/environment";
 import { replaceWithStartingStock } from "@/stock";
@@ -18,6 +19,7 @@ export async function resetToStartingData(): Promise<void> {
       // then accounts; later slices add the parts this one doesn't have yet.
       await replaceWithStartingStock(transaction, data.stock);
       await replaceWithStartingCatalogue(transaction, data.categories, data.products);
+      await replaceWithStartingAccounts(transaction, data.accounts);
     },
     { timeLimitMs: RESET_TIME_LIMIT_MS },
   );
