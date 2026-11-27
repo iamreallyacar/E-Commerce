@@ -8,33 +8,43 @@ const LIVE_MODE_KEY = "sk_live_" + "0".repeat(24);
 const BUILD_TIME_LIMIT_MS = 240_000;
 const START_TIME_LIMIT_MS = 30_000;
 const UNUSED_PORT = "3199";
+// SYS-53 allows http:// only on localhost.
+const NOT_HTTPS_ADDRESS = "http://store.example";
 
-function settingsWithStripeKey(stripeKey: string | undefined): Partial<Record<string, string>> {
+// Each wrong setting, with undefined for one left out, and the setting the message must name.
+const WRONG_SETTINGS = [
+  { description: "a live-mode Stripe key", changes: { STRIPE_SECRET_KEY: LIVE_MODE_KEY }, namedSetting: "STRIPE_SECRET_KEY" },
+  { description: "no Stripe key", changes: { STRIPE_SECRET_KEY: undefined }, namedSetting: "STRIPE_SECRET_KEY" },
+  { description: "a store address that isn't https://", changes: { PUBLIC_ADDRESS: NOT_HTTPS_ADDRESS }, namedSetting: "PUBLIC_ADDRESS" },
+] as const;
+
+function settingsWith(changes: Partial<Record<string, string | undefined>>): Partial<Record<string, string>> {
   const rightSettings = systemTestStoreSettings();
-  return {
+  const mergedSettings: Record<string, string | undefined> = {
     DATABASE_URL: rightSettings.DATABASE_URL,
+    STRIPE_SECRET_KEY: rightSettings.STRIPE_SECRET_KEY,
     STRIPE_WEBHOOK_SECRET: rightSettings.STRIPE_WEBHOOK_SECRET,
     PUBLIC_ADDRESS: rightSettings.PUBLIC_ADDRESS,
-    ...(stripeKey === undefined ? {} : { STRIPE_SECRET_KEY: stripeKey }),
+    ...changes,
   };
+  return Object.fromEntries(
+    Object.entries(mergedSettings).filter((setting): setting is [string, string] => setting[1] !== undefined),
+  );
 }
 
 test.describe("SYS-46 the build refuses wrong settings", () => {
   test.setTimeout(BUILD_TIME_LIMIT_MS + 60_000);
 
-  for (const [description, stripeKey] of [
-    ["a live-mode Stripe key", LIVE_MODE_KEY],
-    ["no Stripe key", undefined],
-  ] as const) {
+  for (const { description, changes, namedSetting } of WRONG_SETTINGS) {
     test(`SYS-46: the build stops with ${description} and names the setting`, async () => {
       const projectCopy = copyOfProject();
-      const outcome = await runNpmScript("build", [], settingsWithStripeKey(stripeKey), {
+      const outcome = await runNpmScript("build", [], settingsWith(changes), {
         cwd: projectCopy,
         timeLimitMs: BUILD_TIME_LIMIT_MS,
       });
       rmSync(projectCopy, { recursive: true });
       expect(outcome.exitCode, outcome.output).not.toBe(0);
-      expect(outcome.output).toContain("STRIPE_SECRET_KEY");
+      expect(outcome.output).toContain(namedSetting);
     });
   }
 });
@@ -58,19 +68,16 @@ test.describe("SYS-46 a starting copy refuses wrong settings", () => {
     rmSync(builtCopy, { recursive: true });
   });
 
-  for (const [description, stripeKey] of [
-    ["a live-mode Stripe key", LIVE_MODE_KEY],
-    ["no Stripe key", undefined],
-  ] as const) {
+  for (const { description, changes, namedSetting } of WRONG_SETTINGS) {
     test(`SYS-46: a copy started with ${description} stops and names the setting`, async () => {
       test.setTimeout(START_TIME_LIMIT_MS + 30_000);
-      const outcome = await runNpmScript("start", ["--port", UNUSED_PORT], settingsWithStripeKey(stripeKey), {
+      const outcome = await runNpmScript("start", ["--port", UNUSED_PORT], settingsWith(changes), {
         cwd: builtCopy,
         timeLimitMs: START_TIME_LIMIT_MS,
       });
       expect(outcome.stoppedAtTimeLimit, `still running after ${String(START_TIME_LIMIT_MS)} ms:\n${outcome.output}`).toBe(false);
       expect(outcome.exitCode).not.toBe(0);
-      expect(outcome.output).toContain("STRIPE_SECRET_KEY");
+      expect(outcome.output).toContain(namedSetting);
     });
   }
 });
