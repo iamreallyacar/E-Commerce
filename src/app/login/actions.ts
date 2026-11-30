@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { logIn } from "@/accounts";
 import { settings } from "@/environment";
 import { LOGIN_COOKIE_NAME, loginCookieOptions } from "@/pages-support/login-cookie";
+import { safeReturnPath } from "@/pages-support/return-to";
 
 export interface LoginFormState {
   email: string;
@@ -22,7 +23,7 @@ export async function logInFromForm(_previous: LoginFormState, form: FormData): 
     return { email, message: REFUSED_MESSAGE };
   }
   (await cookies()).set(LOGIN_COOKIE_NAME, outcome.token, loginCookieOptions(settings().publicAddress, outcome.endsAt));
-  redirect("/");
+  redirect(safeReturnPath(textFrom(form, "next")));
 }
 
 // A request made outside the form can send a file or nothing, which counts as empty.

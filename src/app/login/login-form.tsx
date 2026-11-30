@@ -5,11 +5,12 @@ import { logInFromForm, type LoginFormState } from "./actions";
 
 const EMPTY_FORM: LoginFormState = { email: "", message: null };
 
-export function LoginForm() {
+export function LoginForm({ nextPath }: { nextPath: string }) {
   const [state, formAction, pending] = useActionState(logInFromForm, EMPTY_FORM);
   return (
     // noValidate, so a badly formed email reaches the store's own check and its message (SYS-2).
     <form action={formAction} noValidate className="flex max-w-sm flex-col gap-4">
+      <input type="hidden" name="next" value={nextPath} />
       {state.message !== null && (
         <p role="alert" className="text-red-700">
           {state.message}
