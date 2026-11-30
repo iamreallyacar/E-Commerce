@@ -121,7 +121,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 3 build: redeploy, run setup on the live database, then run SYS-53's live tests with the cookie test's mark removed, and once it passes commit the removal with the demo customer added to GUIDE.md's demo accounts | done 2026-11-27 |
 | M1 slice 4, cart: check the draft module design, write its tasks, and review both, for Cart, Catalogue's cart products, Stock's availability with locking, Demo's starting carts, and Pages' cart (step 2) | done, two review rounds |
 | M1 slice 4: the owner's approval of the module design and tasks (step 3) | approved 2026-11-30 |
-| M1 slice 4 build: Stock availableToCustomer with locking; writes the code of every CON-9 case | to do |
+| M1 slice 4 build: Stock availableToCustomer with locking; writes the code of every CON-9 case | done |
 | M1 slice 4 build: Catalogue productsForCart; writes the code of every CON-8 case, including the off-sale case slice 4 added | to do |
 | M1 slice 4 build: Cart checkCart with its unit tests, and prisma/schema/cart.prisma with its migration, wrapped in BEGIN and COMMIT with its CHECK constraint | to do |
 | M1 slice 4 build: Cart replaceWithStartingCarts, Demo's starting carts and the reset's Cart part; checked by npm run setup, since the CON-20 case also needs addToCart and customerCart | to do |
