@@ -2,6 +2,7 @@ import { replaceWithStartingAccounts } from "@/accounts";
 import { replaceWithStartingCarts } from "@/cart";
 import { replaceWithStartingCatalogue } from "@/catalogue";
 import { inTransaction, settings } from "@/environment";
+import { replaceWithStartingOrders } from "@/orders";
 import { replaceWithStartingStock } from "@/stock";
 import { startingData } from "./starting-data";
 
@@ -17,7 +18,8 @@ export async function resetToStartingData(): Promise<void> {
       // pg_advisory_xact_lock returns void, which $queryRaw can't read.
       await transaction.$executeRaw`SELECT pg_advisory_xact_lock(${RESET_LOCK_KEY})`;
       // In the order of the reset walkthrough in ARCHITECTURE.md: orders, carts, stock, the catalogue,
-      // then accounts; orders is added in slice 5.
+      // then accounts.
+      await replaceWithStartingOrders(transaction, data.orders);
       await replaceWithStartingCarts(transaction, data.carts);
       await replaceWithStartingStock(transaction, data.stock);
       await replaceWithStartingCatalogue(transaction, data.categories, data.products);
