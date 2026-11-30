@@ -78,3 +78,24 @@ export async function addToCart(customerId: string, productId: string, quantity:
 export async function customerCart(customerId: string): Promise<CheckedCart> {
   return readCheckedCart(database(), customerId);
 }
+
+/** Reads a customer's cart inside Orders' transaction, locking its products as in CON-9 (CON-10). */
+export async function cartForPaying(transaction: DatabaseClient, customerId: string): Promise<CheckedCart> {
+  const lines = await transaction.cartLine.findMany({
+    where: { customerId },
+    orderBy: [{ addedAt: "asc" }, { productId: "asc" }],
+    select: { productId: true, quantity: true },
+  });
+  if (lines.length === 0) {
+    return { lines: [], subtotal: 0, canCheckOut: false };
+  }
+  const productIds = lines.map((line) => line.productId);
+  const available = await availableToCustomer(transaction, productIds, customerId, { lock: true });
+  const products = await productsForCart(transaction, productIds);
+  return checkCart(lines, products, available);
+}
+
+/** Empties a customer's cart inside Orders' transaction (CON-10). */
+export async function emptyCart(transaction: DatabaseClient, customerId: string): Promise<void> {
+  await transaction.cartLine.deleteMany({ where: { customerId } });
+}
