@@ -136,7 +136,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 5 build: Payments sessionExpiry and verifyNotice with their unit tests (src/payments/session-expiry.ts and src/payments/notices.ts) | done |
 | M1 slice 5 build: Payments stripeClient, openPaymentPage and readPaymentPageState (src/payments/stripe-client.ts, src/payments/payment-pages.ts, src/payments/index.ts); writes the code of every CON-12 and CON-14 case | done |
 | M1 slice 5 build: Orders generateOrderNumber and statusMessage with their unit tests (src/orders/order-numbers.ts, src/orders/status-messages.ts), and prisma/schema/orders.prisma with its migration, wrapped in BEGIN and COMMIT with its CHECK constraints | done |
-| M1 slice 5 build: Orders startPaying (src/orders/paying.ts) | to do |
+| M1 slice 5 build: Orders startPaying (src/orders/paying.ts) | done |
 | M1 slice 5 build: Orders acceptPaymentNotice, orderForCustomer, replaceWithStartingOrders (src/orders/notices.ts, src/orders/confirmation.ts, src/orders/starting-orders.ts, src/orders/index.ts), and Demo's starting orders and reset's Orders part (src/demo/starting-data.ts, src/demo/reset.ts); writes the code of every CON-6 and CON-21 case | to do |
 | M1 slice 5 build: Pages address entry, prefectures, shownAddress and safeReturnPath with their unit tests (zod added, src/pages-support/prefectures.ts, src/pages-support/address-entry.ts, src/pages-support/showing.ts, src/pages-support/return-to.ts), and /login returning to safe next path | to do |
 | M1 slice 5 build: Pages address and review steps (src/app/checkout/ and src/app/checkout/review/), and removes the expected-to-fail mark on tests/system/sys-50-test-payments-only.spec.ts | to do |
