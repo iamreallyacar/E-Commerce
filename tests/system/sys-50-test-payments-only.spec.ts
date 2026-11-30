@@ -12,7 +12,7 @@ test.beforeEach(() => {
   setUpStore();
 });
 
-test.fail("SYS-50: a card that isn't a test card is refused, and Stripe records no payment", { annotation: { type: "expected to fail", description: "Milestone 1 slice 5 builds paying" } }, async ({ page }) => {
+test("SYS-50: a card that isn't a test card is refused, and Stripe records no payment", async ({ page }) => {
   await logIn(page, DEMO_CUSTOMER.email, DEMO_CUSTOMER.password);
   await addToCart(page, TITANIUM_MUG.name);
   await checkOutToStripe(page);
