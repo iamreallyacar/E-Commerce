@@ -141,6 +141,6 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 5 build: Pages address entry, prefectures, shownAddress and safeReturnPath with their unit tests (zod added, src/pages-support/prefectures.ts, src/pages-support/address-entry.ts, src/pages-support/showing.ts, src/pages-support/return-to.ts), and /login returning to safe next path | done |
 | M1 slice 5 build: Pages address and review steps (src/app/checkout/ and src/app/checkout/review/), and removes the expected-to-fail mark on tests/system/sys-50-test-payments-only.spec.ts | done |
 | M1 slice 5 build: Pages confirmation page (src/app/orders/[number]/page.tsx) | done |
-| M1 slice 5 build: Pages Stripe notice endpoint (src/app/api/stripe/notices/route.ts), and removes the expected-to-fail mark on tests/system/sys-29-confirmation.spec.ts | to do |
+| M1 slice 5 build: Pages Stripe notice endpoint (src/app/api/stripe/notices/route.ts), and removes the expected-to-fail mark on tests/system/sys-29-confirmation.spec.ts | done |
 | M1 slice 5 build: redeploy, run setup on the live database, and pay with the test card on the live demo, checking that Stripe's notice reaches the registered endpoint and marks the order Paid | to do |
 | Milestone 1 steps 5 to 7: climb, review and sign-off | to do |
