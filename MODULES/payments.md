@@ -11,7 +11,7 @@ Module design for the Payments component in [ARCHITECTURE.md](../ARCHITECTURE.md
 | session expiry | src/payments/session-expiry.ts | The expiry given to Stripe, by the pure function sessionExpiry(endsAt, createdAt) |
 | notices | src/payments/notices.ts | Verifying and reading a payment notice |
 
-The public functions are exported from src/payments/index.ts.
+The public functions are exported from src/payments/index.ts: openPaymentPage, readPaymentPageState, verifyNotice, PaymentPageRequest, StripeRefusal and VerifiedNotice. sessionExpiry is exported from src/payments/session-expiry.ts for payment-pages.ts and its unit test, not from index.ts.
 
 ## PUBLIC FUNCTIONS AND TYPES
 
@@ -40,12 +40,12 @@ Payments owns no stored data.
 
 ## BEHAVIOR
 
-- The Stripe client uses STRIPE_SECRET_KEY from Environment, a timeout of 10,000 ms and no automatic retries, so each call takes at most one 10-second time limit (Holding the last unit in Design rules).
-- openPaymentPage creates a Checkout Session in payment mode, in jpy, with one line item per order line at its price as a zero-decimal amount, client_reference_id and metadata order_number set to the order number, the given success and leave addresses, Adaptive Pricing turned off so customers pay in yen, and expires_at from session expiry. It returns the session id as the reference and its url as the address.
-- Session expiry is the later of endsAt and now() plus 30 minutes 30 seconds, in whole seconds, rounded up (Payment page end in Design rules).
-- readPaymentPageState reads the session and returns its status.
+- The Stripe client uses STRIPE_SECRET_KEY from Environment, a timeout of 10,000 ms and no automatic retries, so each call takes at most one 10-second time limit (Holding the last unit in Design rules). It is created lazily on first call, never at module import, so builds and unit tests without settings don't fail.
+- openPaymentPage throws if request.lines is empty or if the sum of line.price * line.quantity does not equal request.total. It creates a Checkout Session in payment mode, in currency "jpy", with one line item per order line (price_data: { currency: "jpy", unit_amount: line.price, product_data: { name: line.name } }, quantity: line.quantity), client_reference_id and metadata order_number set to the order number, success_url and cancel_url from request.successAddress and request.leaveAddress, adaptive_pricing: { enabled: false } so customers pay in yen, and expires_at from sessionExpiry(request.endsAt, now()). If session.url is null, it returns { ok: false, refusal: "stripe-unavailable", detail: "Stripe returned a Checkout Session with no url" }; otherwise it returns { ok: true, reference: session.id, address: session.url }.
+- Session expiry is the later of endsAt and createdAt plus 30 minutes 30 seconds, in whole seconds, rounded up (Payment page end in Design rules).
+- readPaymentPageState calls stripe.checkout.sessions.retrieve(reference); if session.status is null it returns "stripe-unavailable", and otherwise { ok: true, state: session.status }.
 - Any Stripe error, and no answer within the time limit, becomes the refusal "stripe-unavailable", with Stripe's message as detail for the log.
-- verifyNotice checks the signature with webhookSecret, which defaults to STRIPE_WEBHOOK_SECRET from Environment and is given by the unit tests, and Stripe's default tolerance of 5 minutes. A signature that can't be verified is refused as "not-stripe". A verified checkout.session.completed notice with payment_status paid and an order number is "order-paid"; every other verified notice is "other" (Payment notices in Design rules).
+- verifyNotice uses Stripe.webhooks.constructEvent(body, signature, secret) (static helper, so unit tests passing webhookSecret need no Stripe client or settings). When webhookSecret is omitted, it reads settings().stripeWebhookSecret. An empty signature or a signature verification error returns { ok: false, refusal: "not-stripe" }. For event.type === "checkout.session.completed", if session.payment_status === "paid" and orderNumber (from session.client_reference_id ?? session.metadata?.order_number) is a non-empty string, it returns { ok: true, notice: { kind: "order-paid", orderNumber, reference: session.id } }; every other verified notice returns { ok: true, notice: { kind: "other" } } (Payment notices in Design rules).
 
 ## UNIT TESTS
 
@@ -58,4 +58,4 @@ Payments owns no stored data.
 | notices | A completed session with payment_status unpaid, and another event type, are other |
 | notices | A wrong signature and a body changed after signing are refused as not-stripe |
 
-The notices tests sign their bodies with Stripe's own test-header helper. Opening and reading pages is covered by the CON-12 and CON-14 integration tests against the Stripe sandbox.
+The notices tests sign their bodies with Stripe.webhooks.generateTestHeaderString. Opening and reading pages, Stripe errors and notice verification are covered by the CON-12 and CON-14 integration tests against the real Stripe sandbox, using INTEGRATION_TEST_WEBHOOK_SECRET from tests/support/integration-settings.ts for notices.

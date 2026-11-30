@@ -14,7 +14,7 @@ Module design for the Accounts component in [ARCHITECTURE.md](../ARCHITECTURE.md
 | types | src/accounts/types.ts | Role, SavedAddress and AccountView, which logins and starting accounts both use | Slice 3 |
 | schema | prisma/schema/accounts.prisma | Accounts' tables | Slice 3 |
 
-The public functions are exported from src/accounts/index.ts.
+The public functions are exported from src/accounts/index.ts (slice 5 adds customerContact and CustomerContactOutcome).
 
 ## PUBLIC FUNCTIONS AND TYPES
 
@@ -63,7 +63,7 @@ The Prisma models are Account and Login, mapped to these table and column names 
 - A successful login makes a token of 32 random bytes from node:crypto's randomBytes, as base64url, keeps its hash with an end from loginEnd, 7 days of 24 hours after now() from Environment, and returns the token and its end. The token itself is never stored. Ended logins stay in the table until logout, from milestone 2, or the next reset deletes them; accountForToken ignores them.
 - accountForToken hashes the token it is given, whatever its length or characters, and returns the account when that hash is kept and its end is after now(), and null otherwise. It never returns the password hash: AccountView is built field by field from the row, never by spreading it.
 - Passwords are hashed with @node-rs/argon2's hash and checked with its verify, with algorithm Argon2id, memoryCost 19456 (19 MiB), timeCost 2 and parallelism 1, OWASP's baseline, as the argon2id spike measured. Next.js already keeps @node-rs/argon2 out of its server bundles, in its default list of server external packages, so its native code loads as the spike found and next.config.ts needs no change.
-- customerContact returns the account's name and email, or the refusal "account-not-found".
+- customerContact reads name and email for accountId via db.account.findUnique (never selecting passwordHash), returning { ok: true, name, email } or the refusal "account-not-found".
 - replaceWithStartingAccounts deletes every login and every account, then creates the starting accounts with their fixed ids, their emails in comparable form and their passwords hashed, in the transaction it is given. Failed-login counts, which come in milestone 2, are kept (CON-17).
 
 ## UNIT TESTS
