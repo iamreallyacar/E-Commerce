@@ -134,7 +134,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 5 build: Accounts customerContact (src/accounts/customers.ts); writes the code of every CON-13 case | done |
 | M1 slice 5 build: Cart cartForPaying and emptyCart (in src/cart/customer-cart.ts); writes the code of every CON-10 case | done |
 | M1 slice 5 build: Payments sessionExpiry and verifyNotice with their unit tests (src/payments/session-expiry.ts and src/payments/notices.ts) | done |
-| M1 slice 5 build: Payments stripeClient, openPaymentPage and readPaymentPageState (src/payments/stripe-client.ts, src/payments/payment-pages.ts, src/payments/index.ts); writes the code of every CON-12 and CON-14 case | to do |
+| M1 slice 5 build: Payments stripeClient, openPaymentPage and readPaymentPageState (src/payments/stripe-client.ts, src/payments/payment-pages.ts, src/payments/index.ts); writes the code of every CON-12 and CON-14 case | done |
 | M1 slice 5 build: Orders generateOrderNumber and statusMessage with their unit tests (src/orders/order-numbers.ts, src/orders/status-messages.ts), and prisma/schema/orders.prisma with its migration, wrapped in BEGIN and COMMIT with its CHECK constraints | to do |
 | M1 slice 5 build: Orders startPaying (src/orders/paying.ts) | to do |
 | M1 slice 5 build: Orders acceptPaymentNotice, orderForCustomer, replaceWithStartingOrders (src/orders/notices.ts, src/orders/confirmation.ts, src/orders/starting-orders.ts, src/orders/index.ts), and Demo's starting orders and reset's Orders part (src/demo/starting-data.ts, src/demo/reset.ts); writes the code of every CON-6 and CON-21 case | to do |
