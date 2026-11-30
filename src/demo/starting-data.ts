@@ -1,4 +1,5 @@
 import type { StartingAccount } from "@/accounts";
+import type { StartingCart } from "@/cart";
 import type { StartingCategory, StartingProduct } from "@/catalogue";
 import type { StartingStock } from "@/stock";
 
@@ -7,6 +8,7 @@ export interface StartingData {
   categories: StartingCategory[];
   products: StartingProduct[];
   stock: StartingStock[];
+  carts: StartingCart[];
 }
 
 /**
@@ -41,5 +43,6 @@ export function startingData(publicAddress: string): StartingData {
       },
     ],
     stock: [{ productId: "prod-titanium-mug", units: 10 }],
+    carts: [],
   };
 }

@@ -1,4 +1,5 @@
 import { replaceWithStartingAccounts } from "@/accounts";
+import { replaceWithStartingCarts } from "@/cart";
 import { replaceWithStartingCatalogue } from "@/catalogue";
 import { inTransaction, settings } from "@/environment";
 import { replaceWithStartingStock } from "@/stock";
@@ -16,7 +17,8 @@ export async function resetToStartingData(): Promise<void> {
       // pg_advisory_xact_lock returns void, which $queryRaw can't read.
       await transaction.$executeRaw`SELECT pg_advisory_xact_lock(${RESET_LOCK_KEY})`;
       // In the order of the reset walkthrough in ARCHITECTURE.md: orders, carts, stock, the catalogue,
-      // then accounts; later slices add the parts this one doesn't have yet.
+      // then accounts; orders is added in slice 5.
+      await replaceWithStartingCarts(transaction, data.carts);
       await replaceWithStartingStock(transaction, data.stock);
       await replaceWithStartingCatalogue(transaction, data.categories, data.products);
       await replaceWithStartingAccounts(transaction, data.accounts);
