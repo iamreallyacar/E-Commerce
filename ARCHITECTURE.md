@@ -1,6 +1,6 @@
 # Architecture
 
-How the store is split into components, what each owns, and how they connect. How this layer is written and checked is in WORKFLOW in [CLAUDE.md](CLAUDE.md), and the behavior it builds is in [SYSTEM.md](SYSTEM.md), whose words are used here with the same meaning.
+How the store is split into components, what each owns, and how they connect. How this layer is written and checked is in [.agents/rules/workflow.md](.agents/rules/workflow.md), and the behavior it builds is in [SYSTEM.md](SYSTEM.md), whose words are used here with the same meaning.
 
 ## STRUCTURE
 

@@ -25,4 +25,4 @@ Needs Node.js 24, npm 11, Docker with Compose, and the Stripe CLI for system tes
 6. Start the store: `npm run dev`, then open http://localhost:3000.
 7. To set up the live demo's database, put the live demo's settings in .env.live, which git ignores, and run `node --env-file=.env.live "$(command -v npm)" run setup`. Node reads the file because a shell's `source` would cut Neon's addresses at their `&`, and setup would then fall back to .env and reset the local database instead. Run it again whenever PUBLIC_ADDRESS changes, since the starting pictures' addresses are built from it.
 
-The commands that check the project, and what CI runs, are in VERIFICATION TOOLS in [CLAUDE.md](CLAUDE.md). CI on GitHub needs the Stripe sandbox's test secret key as the repository secret STRIPE_SECRET_KEY, under Settings, Secrets and variables, Actions.
+The commands that check the project, and what CI runs, are in VERIFICATION TOOLS in [AGENTS.md](AGENTS.md). CI on GitHub needs the Stripe sandbox's test secret key as the repository secret STRIPE_SECRET_KEY, under Settings, Secrets and variables, Actions.

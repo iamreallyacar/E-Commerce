@@ -1,6 +1,6 @@
 # System design
 
-What the store does, seen only from the outside: through its web pages, the payment provider and the settings it is started with. How this layer is written and checked is in WORKFLOW in [CLAUDE.md](CLAUDE.md), and the requirements it serves are in [REQUIREMENTS/](REQUIREMENTS/README.md), whose WORDS are used here with the same meaning. In particular, available means the stock minus the units held for other customers, so units held by a customer's own pending order count as available to that customer everywhere in this document.
+What the store does, seen only from the outside: through its web pages, the payment provider and the settings it is started with. How this layer is written and checked is in [.agents/rules/workflow.md](.agents/rules/workflow.md), and the requirements it serves are in [REQUIREMENTS/](REQUIREMENTS/README.md), whose WORDS are used here with the same meaning. In particular, available means the stock minus the units held for other customers, so units held by a customer's own pending order count as available to that customer everywhere in this document.
 
 Each item has a SYS ID, the requirement criteria it serves, a one-sentence statement, and one or more checks. A constraint gives its reason instead of, or as well as, the criteria it serves. Messages in quotes are the exact text the store shows. Rules for what each entry accepts, and the message for each wrong entry, live in one place: SYS-40.
 

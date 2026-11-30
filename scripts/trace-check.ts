@@ -1,4 +1,4 @@
-// The trace check in WORKFLOW in CLAUDE.md: follows every upward link from tests to module designs,
+// The trace check in .agents/rules/workflow.md: follows every upward link from tests to module designs,
 // components, SYS items and requirements, reports what is broken, and prints the coverage table.
 // Run with npm run trace; it ends with exit code 1 when it finds a problem.
 import { globSync, readFileSync } from "node:fs";

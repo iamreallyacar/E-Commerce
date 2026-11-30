@@ -1,6 +1,6 @@
 # Requirements
 
-What the current version must do for its users, one file per area. How requirements are written and checked is in WORKFLOW in [CLAUDE.md](../CLAUDE.md). Work that is not in the current version lives in [BACKLOG.md](BACKLOG.md).
+What the current version must do for its users, one file per area. How requirements are written and checked is in [.agents/rules/workflow.md](../.agents/rules/workflow.md). Work that is not in the current version lives in [BACKLOG.md](BACKLOG.md).
 
 ## USERS
 

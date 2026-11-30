@@ -1,6 +1,6 @@
 # Testing
 
-How each test level from WORKFLOW in [CLAUDE.md](CLAUDE.md) is written and run. The commands are in VERIFICATION TOOLS there.
+How each test level from [.agents/rules/workflow.md](.agents/rules/workflow.md) is written and run. The commands are in VERIFICATION TOOLS in [AGENTS.md](AGENTS.md).
 
 ## LEVELS
 
@@ -21,7 +21,7 @@ How each test level from WORKFLOW in [CLAUDE.md](CLAUDE.md) is written and run. 
 
 ## TRACE CHECK
 
-- `npm run trace` runs `scripts/trace-check.ts`, which follows the links WORKFLOW in [CLAUDE.md](CLAUDE.md) describes. It counts a test as naming its item when a system or acceptance test's title holds the SYS or criterion ID, an integration test file's describe title holds the CON ID, and a unit test's describe title is a module listed in the MODULES table of `MODULES/<component>.md`, where the component is the folder under `src/`, except that `src/app/` and `src/pages-support/` both belong to Pages, since Next.js reserves `src/app/` and would read a `src/pages/` folder as routes. Items with no tests yet are shown in the coverage table, not reported as problems, since later milestones write them.
+- `npm run trace` runs `scripts/trace-check.ts`, which follows the links [.agents/rules/workflow.md](.agents/rules/workflow.md) describes. It counts a test as naming its item when a system or acceptance test's title holds the SYS or criterion ID, an integration test file's describe title holds the CON ID, and a unit test's describe title is a module listed in the MODULES table of `MODULES/<component>.md`, where the component is the folder under `src/`, except that `src/app/` and `src/pages-support/` both belong to Pages, since Next.js reserves `src/app/` and would read a `src/pages/` folder as routes. Items with no tests yet are shown in the coverage table, not reported as problems, since later milestones write them.
 - The trace check's own tests are in `scripts/` and run with the unit tests; they check the tooling, so they name no store module.
 
 ## SHARED TEST VALUES
@@ -39,7 +39,7 @@ How each test level from WORKFLOW in [CLAUDE.md](CLAUDE.md) is written and run. 
 ## EXPECTED FAILURES
 
 - A system or acceptance test written before the code it checks is marked as expected to fail, by declaring it with Playwright's `test.fail(title, details, body)` in place of `test`, with the reason in an annotation. The reason names the slice that builds it. Declaring the test this way also covers a hook that fails first, such as a setup step that doesn't exist yet. A marked test that fails counts as passing, so CI stays green, and a marked test that passes counts as failing, so the mark can't be forgotten once its code exists. Playwright counts a test that runs out of time as unexpected even when it is marked, so every action and page load has a 15-second limit in playwright.config.ts, which makes a step waiting for a page not built yet fail with an error first.
-- The task that makes a marked test pass removes the mark, turning `test.fail` back into `test`, in the same commit (step 4 of the milestone loop in CLAUDE.md).
+- The task that makes a marked test pass removes the mark, turning `test.fail` back into `test`, in the same commit (step 4 of the milestone loop in `.agents/rules/workflow.md`).
 
 ## BROWSERS
 

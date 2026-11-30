@@ -1,4 +1,4 @@
-# Every check in VERIFICATION TOOLS in CLAUDE.md, on every push and pull request.
+# Every check in VERIFICATION TOOLS in AGENTS.md, on every push and pull request.
 name: CI
 
 on:
