@@ -2,7 +2,7 @@
 
 ## STATUS
 
-Current layer: milestone 1, the walking skeleton, slices 1 to 4 built (slices 1 to 3 deployed), slice 5 next; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27. The owner approved slice 1's module design and tasks on 2026-11-27, slice 2's on 2026-11-27, slice 3's on 2026-11-27, and slice 4's on 2026-11-30.
+Current layer: milestone 1, the walking skeleton, slices 1 to 4 built (slices 1 to 3 deployed), slice 5 next; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27. The owner approved slice 1's module design and tasks on 2026-11-27, slice 2's on 2026-11-27, slice 3's on 2026-11-27, slice 4's on 2026-11-30, and slice 5's on 2026-11-30.
 
 | Layer | Gate passed |
 | --- | --- |
@@ -129,7 +129,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 4 build: Cart addToCart and customerCart; writes the code of every CON-5 and CON-20 case, including the two CON-5 cases slice 4 added | done |
 | M1 slice 4 build: Pages Add to cart on the product page, the /cart page and the header's Cart link for customers; checked by hand with npm run dev as UNIT TESTS in MODULES/pages.md lists, since SYS-15 and SYS-17's system tests come in milestone 4 | done |
 | M1 slice 5, paying, the notice and the confirmation: check the draft module design, write its tasks, and review both, for Payments, Orders, Stock's holds, Accounts' customerContact, Cart's read for paying and empty, Demo's starting orders, and Pages' address, review, confirmation and notice endpoint (step 2) | done, two review rounds |
-| M1 slice 5: the owner's approval of the module design and tasks (step 3) | to do |
+| M1 slice 5: the owner's approval of the module design and tasks (step 3) | approved 2026-11-30 |
 | M1 slice 5 build: Stock holds (holdUnits and sellHeldUnits in src/stock/holds.ts); writes the code of every CON-11 case | to do |
 | M1 slice 5 build: Accounts customerContact (src/accounts/customers.ts); writes the code of every CON-13 case | to do |
 | M1 slice 5 build: Cart cartForPaying and emptyCart (in src/cart/customer-cart.ts); writes the code of every CON-10 case | to do |
