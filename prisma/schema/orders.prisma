@@ -1,0 +1,35 @@
+// Orders' tables (MODULES/orders.md). Customer and product ids belong to other components, so
+// they are kept without references. The migration adds the CHECK rules Prisma can't state.
+
+model Order {
+  id                   String      @id
+  number               String      @unique
+  customerId           String      @map("customer_id")
+  customerName         String      @map("customer_name")
+  shipPostcode         String      @map("ship_postcode")
+  shipPrefecture       String      @map("ship_prefecture")
+  shipCity             String      @map("ship_city")
+  shipStreet           String      @map("ship_street")
+  shipBuilding         String?     @map("ship_building")
+  total                Int
+  status               String
+  paymentPageReference String?     @map("payment_page_reference")
+  startedAt            DateTime    @map("started_at") @db.Timestamptz
+  paidAt               DateTime?   @map("paid_at") @db.Timestamptz
+  lines                OrderLine[]
+
+  @@map("orders")
+}
+
+model OrderLine {
+  orderId   String @map("order_id")
+  order     Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  position  Int
+  productId String @map("product_id")
+  name      String
+  quantity  Int
+  price     Int
+
+  @@id([orderId, position])
+  @@map("order_line")
+}
