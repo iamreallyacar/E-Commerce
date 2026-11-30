@@ -2,7 +2,7 @@
 
 ## STATUS
 
-Current layer: milestone 1, the walking skeleton, slices 1 to 3 built and deployed, slice 4 next; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27. The owner approved slice 1's module design and tasks on 2026-11-27, slice 2's on 2026-11-27, and slice 3's on 2026-11-27.
+Current layer: milestone 1, the walking skeleton, slices 1 to 3 built and deployed, slice 4 in progress; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27. The owner approved slice 1's module design and tasks on 2026-11-27, slice 2's on 2026-11-27, slice 3's on 2026-11-27, and slice 4's on 2026-11-30.
 
 | Layer | Gate passed |
 | --- | --- |
@@ -120,7 +120,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 3 build: Pages login page, form and logInFromForm, without handing over the visitor's cart, which slice 4 adds; checked by hand with npm run dev as UNIT TESTS in MODULES/pages.md lists, since SYS-2's system tests come in milestone 2 | done, checked by hand on the built store |
 | M1 slice 3 build: redeploy, run setup on the live database, then run SYS-53's live tests with the cookie test's mark removed, and once it passes commit the removal with the demo customer added to GUIDE.md's demo accounts | done 2026-11-27 |
 | M1 slice 4, cart: check the draft module design, write its tasks, and review both, for Cart, Catalogue's cart products, Stock's availability with locking, Demo's starting carts, and Pages' cart (step 2) | done, two review rounds |
-| M1 slice 4: the owner's approval of the module design and tasks (step 3) | to do |
+| M1 slice 4: the owner's approval of the module design and tasks (step 3) | approved 2026-11-30 |
 | M1 slice 4 build: Stock availableToCustomer with locking; writes the code of every CON-9 case | to do |
 | M1 slice 4 build: Catalogue productsForCart; writes the code of every CON-8 case, including the off-sale case slice 4 added | to do |
 | M1 slice 4 build: Cart checkCart with its unit tests, and prisma/schema/cart.prisma with its migration, wrapped in BEGIN and COMMIT with its CHECK constraint | to do |
