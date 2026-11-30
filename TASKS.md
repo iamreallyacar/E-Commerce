@@ -50,6 +50,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
   - Slice 1 module design: instrumentation.ts must keep its settings check inside its nodejs branch.
   - Slice 3: MODULES/accounts.md restates SYS-40's email rule for isEmailShaped instead of pointing to it.
   - Slice 4: MODULES/pages.md still lists only GET for /products/[id] after adding addToCartFromProduct; /cart does not yet show the SYS-49 over-limit message (left for milestone 5); MODULES/cart.md could clarify whether checkCart is exported only from src/cart/checking.ts like countAvailable in Stock; MODULES/pages.md leaves AddToCartButton's internal state and productId wiring to the builder.
+  - Slice 5: MODULES/pages.md specifies >100-char messages for City and Street address while SYSTEM.md SYS-40 only lists the empty-entry messages; MODULES/pages.md's /login table row still says "on success the product list" instead of mentioning returning to a safe next path, and continueToReview omits the exact non-customer return shape; MODULES/orders.md's replaceWithStartingOrders defers the exclusive paying lock and ending open payment pages to milestone 8.
 - Pages read their data inside Suspense boundaries, which Next.js fills in with JavaScript, so with JavaScript off a page shows only "Loading…". No requirement asks for pages without JavaScript.
 - Next.js's route announcer has role alert on every page, so tests find a message such as the login refusal by its text, not by role.
 - For slice 2 on: if one component's tables reference another's, the reset's order (orders first, accounts last) can't reload them; settle it with the first such table.
@@ -127,7 +128,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 4 build: Cart replaceWithStartingCarts, Demo's starting carts and the reset's Cart part; checked by npm run setup, since the CON-20 case also needs addToCart and customerCart | done |
 | M1 slice 4 build: Cart addToCart and customerCart; writes the code of every CON-5 and CON-20 case, including the two CON-5 cases slice 4 added | done |
 | M1 slice 4 build: Pages Add to cart on the product page, the /cart page and the header's Cart link for customers; checked by hand with npm run dev as UNIT TESTS in MODULES/pages.md lists, since SYS-15 and SYS-17's system tests come in milestone 4 | done |
-| M1 slice 5, paying, the notice and the confirmation: check the draft module design, write its tasks, and review both, for Payments, Orders, Stock's holds, Accounts' customerContact, Cart's read for paying and empty, Demo's starting orders, and Pages' address, review, confirmation and notice endpoint (step 2) | in progress |
+| M1 slice 5, paying, the notice and the confirmation: check the draft module design, write its tasks, and review both, for Payments, Orders, Stock's holds, Accounts' customerContact, Cart's read for paying and empty, Demo's starting orders, and Pages' address, review, confirmation and notice endpoint (step 2) | done, two review rounds |
 | M1 slice 5: the owner's approval of the module design and tasks (step 3) | to do |
 | M1 slice 5 build: Stock holds (holdUnits and sellHeldUnits in src/stock/holds.ts); writes the code of every CON-11 case | to do |
 | M1 slice 5 build: Accounts customerContact (src/accounts/customers.ts); writes the code of every CON-13 case | to do |
