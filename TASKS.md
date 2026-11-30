@@ -49,6 +49,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
   - Slices: slice 4 has no redeploy of its own.
   - Slice 1 module design: instrumentation.ts must keep its settings check inside its nodejs branch.
   - Slice 3: MODULES/accounts.md restates SYS-40's email rule for isEmailShaped instead of pointing to it.
+  - Slice 4: MODULES/pages.md still lists only GET for /products/[id] after adding addToCartFromProduct; /cart does not yet show the SYS-49 over-limit message (left for milestone 5); MODULES/cart.md could clarify whether checkCart is exported only from src/cart/checking.ts like countAvailable in Stock; MODULES/pages.md leaves AddToCartButton's internal state and productId wiring to the builder.
 - Pages read their data inside Suspense boundaries, which Next.js fills in with JavaScript, so with JavaScript off a page shows only "Loading…". No requirement asks for pages without JavaScript.
 - Next.js's route announcer has role alert on every page, so tests find a message such as the login refusal by its text, not by role.
 - For slice 2 on: if one component's tables reference another's, the reset's order (orders first, accounts last) can't reload them; settle it with the first such table.
@@ -118,13 +119,14 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 3 build: Pages login cookie with its unit test, who is asking, the site header, and the product list and product page passing the customer's id to Catalogue | done |
 | M1 slice 3 build: Pages login page, form and logInFromForm, without handing over the visitor's cart, which slice 4 adds; checked by hand with npm run dev as UNIT TESTS in MODULES/pages.md lists, since SYS-2's system tests come in milestone 2 | done, checked by hand on the built store |
 | M1 slice 3 build: redeploy, run setup on the live database, then run SYS-53's live tests with the cookie test's mark removed, and once it passes commit the removal with the demo customer added to GUIDE.md's demo accounts | done 2026-11-27 |
-| M1 slice 4, cart: check the draft module design, write its tasks, and review both, for Cart, Catalogue's cart products, Stock's availability with locking, Demo's starting carts, and Pages' cart (step 2) | to do |
+| M1 slice 4, cart: check the draft module design, write its tasks, and review both, for Cart, Catalogue's cart products, Stock's availability with locking, Demo's starting carts, and Pages' cart (step 2) | done, two review rounds |
 | M1 slice 4: the owner's approval of the module design and tasks (step 3) | to do |
-| M1 slice 4 build: Stock availability with locking | to do |
-| M1 slice 4 build: Catalogue cart products | to do |
-| M1 slice 4 build: Cart checkCart, with its tables | to do |
-| M1 slice 4 build: Cart add, show and starting carts | to do |
-| M1 slice 4 build: Pages cart, and handing the visitor's cart over at login | to do |
+| M1 slice 4 build: Stock availableToCustomer with locking; writes the code of every CON-9 case | to do |
+| M1 slice 4 build: Catalogue productsForCart; writes the code of every CON-8 case, including the off-sale case slice 4 added | to do |
+| M1 slice 4 build: Cart checkCart with its unit tests, and prisma/schema/cart.prisma with its migration, wrapped in BEGIN and COMMIT with its CHECK constraint | to do |
+| M1 slice 4 build: Cart replaceWithStartingCarts, Demo's starting carts and the reset's Cart part; checked by npm run setup, since the CON-20 case also needs addToCart and customerCart | to do |
+| M1 slice 4 build: Cart addToCart and customerCart; writes the code of every CON-5 and CON-20 case, including the two CON-5 cases slice 4 added | to do |
+| M1 slice 4 build: Pages Add to cart on the product page, the /cart page and the header's Cart link for customers; checked by hand with npm run dev as UNIT TESTS in MODULES/pages.md lists, since SYS-15 and SYS-17's system tests come in milestone 4 | to do |
 | M1 slice 5, paying, the notice and the confirmation: check the draft module design, write its tasks, and review both, for Payments, Orders, Stock's holds, Accounts' customerContact, Cart's read for paying and empty, Demo's starting orders, and Pages' address, review, confirmation and notice endpoint (step 2) | to do |
 | M1 slice 5: the owner's approval of the module design and tasks (step 3) | to do |
 | M1 slice 5 build: Stock holds | to do |
