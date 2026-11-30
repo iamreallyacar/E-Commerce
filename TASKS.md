@@ -2,7 +2,7 @@
 
 ## STATUS
 
-Current layer: milestone 1, the walking skeleton, slices 1 to 4 built (slices 1 to 3 deployed), slice 5 next; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27. The owner approved slice 1's module design and tasks on 2026-11-27, slice 2's on 2026-11-27, slice 3's on 2026-11-27, slice 4's on 2026-11-30, and slice 5's on 2026-11-30.
+Current layer: milestone 1, the walking skeleton, slices 1 to 5 built and deployed, Milestone 1 steps 5 to 7 (climb, review and sign-off) next; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27. The owner approved slice 1's module design and tasks on 2026-11-27, slice 2's on 2026-11-27, slice 3's on 2026-11-27, slice 4's on 2026-11-30, and slice 5's on 2026-11-30.
 
 | Layer | Gate passed |
 | --- | --- |
@@ -33,9 +33,9 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 ## HANDOVER
 
-2026-11-30, end of slice 4. Slices 1 to 4 are built (slices 1 to 3 deployed); slice 4 has no redeploy of its own. Next is slice 5's step 2: check the draft module designs for paying, the notice and the confirmation, write its tasks, and review both together.
+2026-11-30, end of slice 5. Slices 1 to 5 are built and deployed, and the live test-card checkout succeeded. Next is Milestone 1 steps 5 to 7: climb (unit, integration, system, acceptance tests, and trace check), subagent review, and sign-off before merging milestone-1 into main.
 
-- Waiting on the owner: approval to push the newest commits on milestone-1, the SYS-53 cookie test's mark removal with GUIDE.md's demo customer, and the handover; none changes the store. CI's run on the pushed slice 3 code hasn't been read yet (see the GitHub line below). Live setup steps in slices 3 and 5 are run by the owner with step 7 of DEVELOPER SETUP in GUIDE.md, and count as done only when the output names the neon.tech host. Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
+- Waiting on the owner: milestone-1 was pushed through slice 5 task 12 (a9f3ed2); only this handover commit is local, and CI results on GitHub can be checked on GitHub's website (see the GitHub line below). Live setup steps in slices 3 and 5 are run by the owner with step 7 of DEVELOPER SETUP in GUIDE.md, and count as done only when the output names the neon.tech host. Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
 
 - Vercel's production branch is milestone-1 until milestone 1 is signed off, because Vercel deploys its production branch and merging into main waits for the sign-off; at the merge, set it back to main (Deploying in Hosting in ARCHITECTURE.md). The project was imported while main had no app, so its Framework Preset had to be changed to Next.js by hand.
 - The live settings are in Vercel and in the git-ignored .env.live; live setup is step 7 of DEVELOPER SETUP in GUIDE.md.
@@ -142,5 +142,5 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 5 build: Pages address and review steps (src/app/checkout/ and src/app/checkout/review/), and removes the expected-to-fail mark on tests/system/sys-50-test-payments-only.spec.ts | done |
 | M1 slice 5 build: Pages confirmation page (src/app/orders/[number]/page.tsx) | done |
 | M1 slice 5 build: Pages Stripe notice endpoint (src/app/api/stripe/notices/route.ts), and removes the expected-to-fail mark on tests/system/sys-29-confirmation.spec.ts | done |
-| M1 slice 5 build: redeploy, run setup on the live database, and pay with the test card on the live demo, checking that Stripe's notice reaches the registered endpoint and marks the order Paid | to do |
+| M1 slice 5 build: redeploy, run setup on the live database, and pay with the test card on the live demo, checking that Stripe's notice reaches the registered endpoint and marks the order Paid | done 2026-11-30 |
 | Milestone 1 steps 5 to 7: climb, review and sign-off | to do |
