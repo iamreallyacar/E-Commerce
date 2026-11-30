@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { productForPage, type ProductPageOutcome } from "@/catalogue";
 import { yen } from "@/pages-support/showing";
 import { viewerCustomerId, whoIsAsking } from "@/pages-support/who-is-asking";
+import { AddToCartButton } from "./add-to-cart-button";
 
 type ProductPageRefusal = Extract<ProductPageOutcome, { ok: false }>["refusal"];
 
@@ -26,7 +27,8 @@ export default function ProductPage({ params }: PageProps<"/products/[id]">) {
 async function ProductDetails({ params }: { params: PageProps<"/products/[id]">["params"] }) {
   const { id } = await params;
   await connection();
-  const outcome = await productForPage(id, viewerCustomerId(await whoIsAsking()));
+  const viewer = await whoIsAsking();
+  const outcome = await productForPage(id, viewerCustomerId(viewer));
   if (!outcome.ok) {
     return <h1 className="text-2xl font-semibold">{REFUSAL_MESSAGES[outcome.refusal]}</h1>;
   }
@@ -47,6 +49,7 @@ async function ProductDetails({ params }: { params: PageProps<"/products/[id]">[
       <p className="mt-4">{product.description}</p>
       <p className="mt-4 text-xl">{yen(product.price)}</p>
       <p className="text-stone-600">{product.available === 0 ? "Out of stock" : `${String(product.available)} available`}</p>
+      {viewer !== null && viewer.role === "customer" && product.available > 0 && <AddToCartButton productId={product.id} />}
     </article>
   );
 }

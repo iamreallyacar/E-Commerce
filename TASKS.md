@@ -2,7 +2,7 @@
 
 ## STATUS
 
-Current layer: milestone 1, the walking skeleton, slices 1 to 3 built and deployed, slice 4 in progress; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27. The owner approved slice 1's module design and tasks on 2026-11-27, slice 2's on 2026-11-27, slice 3's on 2026-11-27, and slice 4's on 2026-11-30.
+Current layer: milestone 1, the walking skeleton, slices 1 to 4 built (slices 1 to 3 deployed), slice 5 next; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27. The owner approved slice 1's module design and tasks on 2026-11-27, slice 2's on 2026-11-27, slice 3's on 2026-11-27, and slice 4's on 2026-11-30.
 
 | Layer | Gate passed |
 | --- | --- |
@@ -33,7 +33,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 ## HANDOVER
 
-2026-11-27, end of session. Slices 1 to 3 are built and deployed; the owner logged in on the live demo at https://e-commerce-nine-rho-67.vercel.app and saw the header change to "Logged in as Kenji Mori". Next is slice 4's step 2: check the draft module design for the cart, write its tasks, and review both together.
+2026-11-30, end of slice 4. Slices 1 to 4 are built (slices 1 to 3 deployed); slice 4 has no redeploy of its own. Next is slice 5's step 2: check the draft module designs for paying, the notice and the confirmation, write its tasks, and review both together.
 
 - Waiting on the owner: approval to push the newest commits on milestone-1, the SYS-53 cookie test's mark removal with GUIDE.md's demo customer, and the handover; none changes the store. CI's run on the pushed slice 3 code hasn't been read yet (see the GitHub line below). Live setup steps in slices 3 and 5 are run by the owner with step 7 of DEVELOPER SETUP in GUIDE.md, and count as done only when the output names the neon.tech host. Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
 
@@ -126,7 +126,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 4 build: Cart checkCart with its unit tests, and prisma/schema/cart.prisma with its migration, wrapped in BEGIN and COMMIT with its CHECK constraint | done |
 | M1 slice 4 build: Cart replaceWithStartingCarts, Demo's starting carts and the reset's Cart part; checked by npm run setup, since the CON-20 case also needs addToCart and customerCart | done |
 | M1 slice 4 build: Cart addToCart and customerCart; writes the code of every CON-5 and CON-20 case, including the two CON-5 cases slice 4 added | done |
-| M1 slice 4 build: Pages Add to cart on the product page, the /cart page and the header's Cart link for customers; checked by hand with npm run dev as UNIT TESTS in MODULES/pages.md lists, since SYS-15 and SYS-17's system tests come in milestone 4 | to do |
+| M1 slice 4 build: Pages Add to cart on the product page, the /cart page and the header's Cart link for customers; checked by hand with npm run dev as UNIT TESTS in MODULES/pages.md lists, since SYS-15 and SYS-17's system tests come in milestone 4 | done |
 | M1 slice 5, paying, the notice and the confirmation: check the draft module design, write its tasks, and review both, for Payments, Orders, Stock's holds, Accounts' customerContact, Cart's read for paying and empty, Demo's starting orders, and Pages' address, review, confirmation and notice endpoint (step 2) | to do |
 | M1 slice 5: the owner's approval of the module design and tasks (step 3) | to do |
 | M1 slice 5 build: Stock holds | to do |

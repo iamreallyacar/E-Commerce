@@ -1,0 +1,72 @@
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { customerCart, type LineProblem } from "@/cart";
+import { yen } from "@/pages-support/showing";
+import { whoIsAsking } from "@/pages-support/who-is-asking";
+
+function problemText(problem: LineProblem): string {
+  switch (problem.kind) {
+    case "only-available":
+      return `Only ${String(problem.available)} available.`;
+    case "out-of-stock":
+      return "Out of stock.";
+    case "no-longer-available":
+      return "No longer available.";
+  }
+}
+
+export default function CartPage() {
+  return (
+    <main className="mx-auto w-full max-w-3xl p-4 sm:p-8">
+      <Suspense fallback={<p>Loading…</p>}>
+        <CartContent />
+      </Suspense>
+    </main>
+  );
+}
+
+async function CartContent() {
+  await connection();
+  const viewer = await whoIsAsking();
+  if (viewer === null) {
+    redirect("/login");
+  }
+  if (viewer.role !== "customer") {
+    return <h1 className="text-2xl font-semibold">This page is for customer accounts.</h1>;
+  }
+  const cart = await customerCart(viewer.id);
+  return (
+    <div>
+      <h1 className="mb-4 text-2xl font-semibold">Cart</h1>
+      {cart.lines.length === 0 ? (
+        <p>Your cart is empty.</p>
+      ) : (
+        <div className="flex flex-col gap-4">
+          <ul className="divide-y divide-stone-300 border-y border-stone-300">
+            {cart.lines.map((line) => (
+              <li key={line.productId} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
+                <div>
+                  <p className="font-medium">{line.name || line.productId}</p>
+                  <p className="text-sm text-stone-600">
+                    {yen(line.price)} × {String(line.quantity)}
+                  </p>
+                  {line.problem !== null && <p className="text-sm text-red-700">{problemText(line.problem)}</p>}
+                </div>
+                <p className="font-medium">{yen(line.lineTotal)}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xl font-semibold">Subtotal {yen(cart.subtotal)}</p>
+          {cart.canCheckOut && (
+            <form action="/checkout" method="get">
+              <button type="submit" className="rounded bg-stone-800 px-4 py-2 text-white">
+                Check out
+              </button>
+            </form>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

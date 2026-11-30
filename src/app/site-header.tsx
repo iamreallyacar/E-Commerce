@@ -25,5 +25,14 @@ async function WhoIsLoggedIn() {
       </Link>
     );
   }
-  return <span>Logged in as {viewer.name}</span>;
+  return (
+    <div className="flex items-center gap-4">
+      {viewer.role === "customer" && (
+        <Link href="/cart" className="underline">
+          Cart
+        </Link>
+      )}
+      <span>Logged in as {viewer.name}</span>
+    </div>
+  );
 }
