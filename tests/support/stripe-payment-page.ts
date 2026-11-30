@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import Stripe from "stripe";
+import { DEMO_CUSTOMER } from "./starting-data";
 
 export const STRIPE_TEST_CARD = "4242424242424242";
 export const NOT_A_TEST_CARD = "4000123456789017";
@@ -7,6 +8,7 @@ export const NOT_A_TEST_CARD = "4000123456789017";
 /** Fills in Stripe's hosted payment page and presses its pay button. */
 export async function payOnStripePage(page: Page, cardNumber: string): Promise<void> {
   await expect(page).toHaveURL(/^https:\/\/checkout\.stripe\.com\//);
+  await page.locator("#email").fill(DEMO_CUSTOMER.email);
   await page.locator("#cardNumber").fill(cardNumber);
   await page.locator("#cardExpiry").fill("12 / 34");
   await page.locator("#cardCvc").fill("123");

@@ -9,6 +9,8 @@ export async function logIn(page: Page, email: string, password: string): Promis
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Log in" }).click();
+  // Waiting for the header keeps the next page load from cancelling the login action.
+  await expect(page.getByText(/^Logged in as /)).toBeVisible();
 }
 
 export async function addToCart(page: Page, productName: string): Promise<void> {

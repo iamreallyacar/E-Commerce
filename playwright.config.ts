@@ -77,6 +77,8 @@ function localStoreServers() {
 export default defineConfig({
   testDir: "tests",
   testMatch: "**/*.spec.ts",
+  // System tests share the hcs_system database and setUpStore resets it between tests.
+  workers: 1,
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? "github" : "list",
   use: {
