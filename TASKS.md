@@ -2,13 +2,14 @@
 
 ## STATUS
 
-Current layer: milestone 1, the walking skeleton, slices 1 to 5 built and deployed, Milestone 1 steps 5 to 7 (climb, review and sign-off) next; the module designs in MODULES/ are drafts that each slice checks, reviews and brings for approval. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27. The owner approved slice 1's module design and tasks on 2026-11-27, slice 2's on 2026-11-27, slice 3's on 2026-11-27, slice 4's on 2026-11-30, and slice 5's on 2026-11-30.
+Current layer: milestone 2 (Accounts) next. Milestone 1 (the walking skeleton) passed its climb, review, and sign-off on 2026-12-01 and is merged into main. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27.
 
-| Layer | Gate passed |
+| Layer or milestone | Approved |
 | --- | --- |
 | Requirements | 2026-11-26, passed again 2026-11-26 after the ¥50 lowest price, and again 2026-11-26 after the clash fixes |
 | System design | 2026-11-26, passed again 2026-11-26 after SYS-39 moved the reset to the first use after 04:00, again 2026-11-26 after SYS-45 covered the confirmation while Stripe is down, and again 2026-11-27 after SYS-46 and SYS-53 limited https:// to the live demo |
 | Architecture | 2026-11-26, passed again 2026-11-27 after the https:// changes of SYS-46 and SYS-53, the Secure login cookie and PUBLIC_ADDRESS |
+| Milestone 1 (Walking skeleton) | 2026-12-01 (slices 1 to 3 approved 2026-11-27, slices 4 to 5 approved 2026-11-30) |
 
 ## MILESTONES
 
@@ -33,16 +34,13 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 ## HANDOVER
 
-2026-12-01, Milestone 1 climb and review done (2 review rounds; 3 Medium findings fixed and re-reviewed with 0 High/Medium remaining). Waiting on the owner's Milestone 1 sign-off before recording the approval in STATUS, merging milestone-1 into main, and setting Vercel's production branch back to main.
+2026-12-01, Milestone 1 (the walking skeleton) approved, merged into main, and pushed to origin. Next is Milestone 2 (Accounts) on a new branch `milestone-2`: step 1 (tests from the top down for SYS-1 to SYS-3, SYS-8, and the criteria Milestone 2 completes), then slice-by-slice module design, approval, build, climb, review, and sign-off.
 
-- Waiting on the owner: Milestone 1 sign-off approval. Commits a2e3f41, b28f7b8, 09e994a, and this handover update are local on milestone-1 (never push without approval); once approved and pushed, CI will run on GitHub and Vercel will deploy the updated pages. Live setup is step 5 of DEVELOPER SETUP in GUIDE.md, and counts as done only when the output names the neon.tech host. Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
+- Waiting on the owner: switch Vercel's production branch from milestone-1 back to main (Deploying in Hosting in ARCHITECTURE.md), and check the GitHub Actions CI run on main (including WebKit and Edge). Live setup is step 5 of DEVELOPER SETUP in GUIDE.md, and counts as done only when the output names the neon.tech host. Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
 
-- Vercel's production branch is milestone-1 until milestone 1 is signed off, because Vercel deploys its production branch and merging into main waits for the sign-off; at the merge, set it back to main (Deploying in Hosting in ARCHITECTURE.md). The project was imported while main had no app, so its Framework Preset had to be changed to Next.js by hand.
-- The live settings are in Vercel and in the git-ignored .env.live; live setup is step 5 of DEVELOPER SETUP in GUIDE.md.
+- The live settings are in Vercel and in the git-ignored .env.live; live setup is step 5 of DEVELOPER SETUP in GUIDE.md. The Vercel project was imported while main had no app, so its Framework Preset had to be changed to Next.js by hand.
 - The repository is private, so CI results can be read only on GitHub's website, unless the GitHub CLI is installed and logged in (`gh auth login`).
-- The local .env now has STRIPE_WEBHOOK_SECRET and PUBLIC_ADDRESS, which the dev server's start check needs.
-
-- Milestone 1 is on the milestone-1 branch. MODULES/ holds drafts for all nine components, written before the slices; each slice's step 2 checks and trims only what it uses. The step 1 system tests are marked expected to fail, each naming the slice that builds it; the integration cases stay todo cases until the build task that completes them.
+- The local .env has STRIPE_WEBHOOK_SECRET and PUBLIC_ADDRESS, which the dev server's start check needs.
 - Low findings still open:
   - Workflow: Going back up and Test changes both ask for the owner's agreement to the same test change.
   - SYS-46 and SYS-53: no check that http://localhost still starts; SYS-53 could point to SYS-46 for the refusal at start; SYS-46's check tries only http://store.example; the connections intro restates the localhost exception; SYS-53 says every cookie where the Logins rule says the login cookie; SYS-53 serves REQ-5.1 only loosely.
@@ -144,4 +142,4 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 5 build: Pages confirmation page (src/app/orders/[number]/page.tsx) | done |
 | M1 slice 5 build: Pages Stripe notice endpoint (src/app/api/stripe/notices/route.ts), and removes the expected-to-fail mark on tests/system/sys-29-confirmation.spec.ts | done |
 | M1 slice 5 build: redeploy, run setup on the live database, and pay with the test card on the live demo, checking that Stripe's notice reaches the registered endpoint and marks the order Paid | done 2026-11-30 |
-| Milestone 1 steps 5 to 7: climb, review and sign-off | to do |
+| Milestone 1 steps 5 to 7: climb, review and sign-off | approved 2026-12-01 |
