@@ -2,7 +2,7 @@
 
 ## STATUS
 
-Current layer: milestone 2 (Accounts) next. Milestone 1 (the walking skeleton) passed its climb, review, and sign-off on 2026-12-01 and is merged into main. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27.
+Current layer: milestone 2 (Accounts), on branch milestone-2. Step 1 (top-down tests) is done and slices 1 to 4 are ready to be worked on, starting with slice 1 step 2 (module design). Milestone 1 (the walking skeleton) passed its climb, review, and sign-off on 2026-12-01 and is merged into main. The top three layers have passed their gates, and the owner agreed MILESTONES on 2026-11-27.
 
 | Layer or milestone | Approved |
 | --- | --- |
@@ -34,7 +34,7 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 
 ## HANDOVER
 
-2026-12-01, Milestone 1 (the walking skeleton) approved, merged into main, and pushed to origin. Next is Milestone 2 (Accounts) on a new branch `milestone-2`: step 1 (tests from the top down for SYS-1 to SYS-3, SYS-8, and the criteria Milestone 2 completes), then slice-by-slice module design, approval, build, climb, review, and sign-off.
+2026-12-01, Milestone 2 (Accounts) step 1 is complete on branch milestone-2: all 20 acceptance tests (REQ-3.1 to REQ-3.5, REQ-4.1, REQ-4.2, REQ-4.5, REQ-4.6, REQ-5.2 to REQ-5.4, REQ-6.1 to REQ-6.4, REQ-7.1 to REQ-7.4), 21 system tests (SYS-1 to SYS-8), and 12 integration todo cases (CON-3, CON-17, CON-22) were written, confirmed failing, marked expected to fail, and verified with the trace check. Next is Milestone 2 slice 1 step 2: module design for Environment's movable test clock, Demo's starting staff account, and Pages' empty staff overview (with slice 2: registration and logout; slice 3: password-guessing lockout; slice 4: profile page and 7-day login expiry).
 
 - Waiting on the owner: switch Vercel's production branch from milestone-1 back to main (Deploying in Hosting in ARCHITECTURE.md), and check the GitHub Actions CI run on main (including WebKit and Edge). Live setup is step 5 of DEVELOPER SETUP in GUIDE.md, and counts as done only when the output names the neon.tech host. Integration test code is written test-first in the build task that completes it, never marked (WRITING INTEGRATION TESTS in TESTING.md).
 
@@ -143,3 +143,9 @@ Each milestone delivers the SYS items in its row: by its end, every check of tho
 | M1 slice 5 build: Pages Stripe notice endpoint (src/app/api/stripe/notices/route.ts), and removes the expected-to-fail mark on tests/system/sys-29-confirmation.spec.ts | done |
 | M1 slice 5 build: redeploy, run setup on the live database, and pay with the test card on the live demo, checking that Stripe's notice reaches the registered endpoint and marks the order Paid | done 2026-11-30 |
 | Milestone 1 steps 5 to 7: climb, review and sign-off | approved 2026-12-01 |
+| Milestone 2 step 1: acceptance tests (REQ-3.1 to REQ-3.5, REQ-4.1, REQ-4.2, REQ-4.5, REQ-4.6, REQ-5.2 to REQ-5.4, REQ-6.1 to REQ-6.4, REQ-7.1 to REQ-7.4), system tests (SYS-1 to SYS-8) and integration todo cases (CON-3, CON-17, CON-22), confirmed failing and marked expected to fail | done |
+| M2 slice 1, movable test clock, demo staff account and empty staff overview: module design, review, approval and build (steps 2 to 4) | pending |
+| M2 slice 2, registration and logout: module design, review, approval and build (steps 2 to 4) | pending |
+| M2 slice 3, password-guessing lockout: module design, review, approval and build (steps 2 to 4) | pending |
+| M2 slice 4, profile page and 7-day login expiry: module design, review, approval and build (steps 2 to 4) | pending |
+| Milestone 2 steps 5 to 7: climb, review and sign-off | pending |
