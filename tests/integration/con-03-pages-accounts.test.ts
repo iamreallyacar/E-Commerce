@@ -80,4 +80,15 @@ describe("CON-3 Pages → Accounts", () => {
     await database().login.updateMany({ where: { accountId: DEMO_CUSTOMER.id }, data: { endsAt: new Date(Date.now() - 1000) } });
     expect(await accountForToken(token)).toBeNull();
   });
+
+  // Added for milestone 2 (Accounts); code is written test-first in the slice that builds each part.
+  it.todo("registering with name, email and password creates a customer account and returns it with a login token ending 7 days later, and no password or hash");
+  it.todo("registering with an email already in use (ignoring capitals and spaces) is refused as email already in use and creates no account");
+  it.todo("ending a login token deletes it so looking up that token afterwards is refused as token unknown or ended");
+  it.todo("ending an unknown login token succeeds without error");
+  it.todo("logging in after 10 failed attempts for the same email (ignoring capitals) from the same network address within 15 minutes is refused as too many attempts with the minutes left, even with the right password");
+  it.todo("a lockout on one network address does not block logging in from a different network address, and ends 15 minutes after the 10th failure");
+  it.todo("a successful login clears the failed-login count for that email and network address");
+  it.todo("10 failed logins for an email with no account from one network address are refused as too many attempts with the minutes left, the same as for an existing account");
+  it.todo("saving profile changes updates the customer's name and saved address, or clears the saved address when empty, and returns the saved profile with no password or hash");
 });
