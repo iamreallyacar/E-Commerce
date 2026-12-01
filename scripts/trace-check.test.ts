@@ -86,6 +86,15 @@ describe("trace check", () => {
     expect(coverage).toContain("| Pages | MODULES/pages.md | 2 |");
   });
 
+  it("rejects rows from later tables such as DATA as module names", () => {
+    const project = cleanProject();
+    project.moduleFiles["MODULES/cart.md"] = `${project.moduleFiles["MODULES/cart.md"] ?? ""}\n## DATA\n\n| Table | Columns |\n| --- | --- |\n| cart_line | customer_id |\n`;
+    project.testFiles["src/cart/lines.test.ts"] = 'describe("cart_line", () => { it("adds", () => {}); });';
+    expect(traceReport(project).problems).toEqual([
+      'src/cart/lines.test.ts: "cart_line" is not a module in MODULES/cart.md',
+    ]);
+  });
+
   it("lists each item with the items below that serve it in the coverage table", () => {
     const { coverage } = traceReport(cleanProject());
     expect(coverage).toContain("| SYS-1 | REQ-1.1, REQ-1.2 | Cart | 1 |");

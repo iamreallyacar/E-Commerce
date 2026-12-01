@@ -101,19 +101,19 @@ function readComponents(architecture: string): Component[] {
 }
 
 function moduleNamesIn(moduleDesign: string): string[] {
-  const tableRows = moduleDesign.split("\n").filter((line) => line.startsWith("| "));
-  const headerIndex = tableRows.findIndex((line) => line.startsWith("| Module |"));
+  const lines = moduleDesign.split("\n");
+  const headerIndex = lines.findIndex((line) => line.startsWith("| Module |"));
   if (headerIndex === -1) {
     return [];
   }
   const names: string[] = [];
-  for (const row of tableRows.slice(headerIndex + 1)) {
-    const name = row.split("|")[1]?.trim() ?? "";
+  for (const line of lines.slice(headerIndex + 1)) {
+    if (!line.startsWith("| ")) {
+      break;
+    }
+    const name = line.split("|")[1]?.trim() ?? "";
     if (name.startsWith("---")) {
       continue;
-    }
-    if (name === "Module") {
-      break;
     }
     names.push(name);
   }
