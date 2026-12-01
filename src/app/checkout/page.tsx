@@ -2,12 +2,16 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { customerCart } from "@/cart";
-import type { AddressFieldValues } from "@/pages-support/address-entry";
+import type { AddressField, AddressFieldValues } from "@/pages-support/address-entry";
 import { whoIsAsking } from "@/pages-support/who-is-asking";
 import { AddressForm } from "./address-form";
 
 interface CheckoutPageProps {
-  searchParams: Promise<Partial<AddressFieldValues>>;
+  searchParams: Promise<Partial<Record<AddressField, string | string[]>>>;
+}
+
+function singleParam(value: string | string[] | undefined): string | undefined {
+  return typeof value === "string" ? value : undefined;
 }
 
 export default function CheckoutPage({ searchParams }: CheckoutPageProps) {
@@ -35,20 +39,25 @@ async function CheckoutAddressContent({ searchParams }: CheckoutPageProps) {
   }
 
   const params = await searchParams;
+  const postcode = singleParam(params.postcode);
+  const prefecture = singleParam(params.prefecture);
+  const city = singleParam(params.city);
+  const street = singleParam(params.street);
+  const building = singleParam(params.building);
   const hasSearchAddress =
-    params.postcode !== undefined ||
-    params.prefecture !== undefined ||
-    params.city !== undefined ||
-    params.street !== undefined ||
-    params.building !== undefined;
+    postcode !== undefined ||
+    prefecture !== undefined ||
+    city !== undefined ||
+    street !== undefined ||
+    building !== undefined;
 
   const initialValues: AddressFieldValues = hasSearchAddress
     ? {
-        postcode: params.postcode ?? "",
-        prefecture: params.prefecture ?? "",
-        city: params.city ?? "",
-        street: params.street ?? "",
-        building: params.building ?? "",
+        postcode: postcode ?? "",
+        prefecture: prefecture ?? "",
+        city: city ?? "",
+        street: street ?? "",
+        building: building ?? "",
       }
     : {
         postcode: viewer.savedAddress?.postcode ?? "",

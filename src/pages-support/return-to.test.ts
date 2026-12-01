@@ -11,4 +11,8 @@ describe("return to", () => {
     expect(safeReturnPath("")).toBe("/");
     expect(safeReturnPath(undefined)).toBe("/");
   });
+
+  it('a repeated query parameter (array) becomes "/" instead of throwing', () => {
+    expect(safeReturnPath(["/checkout", "/cart"])).toBe("/");
+  });
 });

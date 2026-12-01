@@ -3,13 +3,13 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { customerCart } from "@/cart";
-import { parseAddress, type AddressFieldValues } from "@/pages-support/address-entry";
+import { parseAddress, type AddressField } from "@/pages-support/address-entry";
 import { shownAddress, yen } from "@/pages-support/showing";
 import { whoIsAsking } from "@/pages-support/who-is-asking";
 import { PayForm } from "./pay-form";
 
 interface ReviewPageProps {
-  searchParams: Promise<Partial<AddressFieldValues>>;
+  searchParams: Promise<Partial<Record<AddressField, string | string[]>>>;
 }
 
 export default function ReviewPage({ searchParams }: ReviewPageProps) {

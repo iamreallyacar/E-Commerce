@@ -7,7 +7,7 @@ import { whoIsAsking } from "@/pages-support/who-is-asking";
 
 interface OrderPageProps {
   params: Promise<{ number: string }>;
-  searchParams: Promise<{ session_id?: string }>;
+  searchParams: Promise<{ session_id?: string | string[] }>;
 }
 
 export default function OrderPage({ params, searchParams }: OrderPageProps) {
@@ -22,7 +22,8 @@ export default function OrderPage({ params, searchParams }: OrderPageProps) {
 
 async function OrderContent({ params, searchParams }: OrderPageProps) {
   await connection();
-  const [{ number }, { session_id: sessionId }, viewer] = await Promise.all([params, searchParams, whoIsAsking()]);
+  const [{ number }, { session_id: rawSessionId }, viewer] = await Promise.all([params, searchParams, whoIsAsking()]);
+  const sessionId = typeof rawSessionId === "string" ? rawSessionId : undefined;
 
   if (viewer === null) {
     const returnPath = sessionId !== undefined && sessionId.length > 0

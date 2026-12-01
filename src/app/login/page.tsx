@@ -5,7 +5,7 @@ import { whoIsAsking } from "@/pages-support/who-is-asking";
 import { LoginForm } from "./login-form";
 
 interface LoginPageProps {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string | string[] }>;
 }
 
 export default function LoginPage({ searchParams }: LoginPageProps) {
