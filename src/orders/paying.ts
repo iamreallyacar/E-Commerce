@@ -9,7 +9,6 @@ import type { ShippingAddress } from "./types";
 
 const PAYING_TIME_LIMIT_MS = 20_000;
 const PAYMENT_HOLD_MS = 30 * 60 * 1000;
-// Distinct from Demo's RESET_LOCK_KEY (46_039n) (Lock order in Design rules).
 const PAYING_LOCK_KEY = 46_025n;
 const MAX_NUMBER_ATTEMPTS = 5;
 
@@ -25,7 +24,6 @@ export type StartPayingOutcome =
   | { ok: false; refusal: "cart-cannot-be-bought"; cart: CheckedCart }
   | { ok: false; refusal: "payment-not-possible" };
 
-// Private sentinel thrown inside inTransaction to roll back cleanly on an expected refusal.
 class RollbackRefusal extends Error {
   constructor(readonly outcome: Exclude<StartPayingOutcome, { ok: true }>) {
     super("Rollback refusal");
@@ -65,7 +63,6 @@ async function insertOrderWithUniqueNumber(
   throw new Error(`Failed to generate a unique order number after ${String(MAX_NUMBER_ATTEMPTS)} attempts`);
 }
 
-/** Starts paying for a customer's cart: locks stock, creates order and holds, and opens Stripe's page (CON-6). */
 export async function startPaying(request: StartPayingRequest): Promise<StartPayingOutcome> {
   try {
     return await inTransaction(

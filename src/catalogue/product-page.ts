@@ -15,7 +15,6 @@ export type ProductPageOutcome =
   | { ok: true; product: ShownProduct }
   | { ok: false; refusal: "product-not-found" | "product-off-sale" };
 
-/** One product for its page, refused when it doesn't exist or is off sale (CON-4, SYS-13). */
 export async function productForPage(productId: string, viewerCustomerId: string | null): Promise<ProductPageOutcome> {
   const db = database();
   const product = await db.product.findUnique({ where: { id: productId } });

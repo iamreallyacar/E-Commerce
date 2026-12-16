@@ -13,8 +13,7 @@
     "test:system": "playwright test tests/system --pass-with-no-tests",
     "test:acceptance": "playwright test tests/acceptance --pass-with-no-tests",
     "postinstall": "prisma generate",
-    "setup": "prisma migrate deploy && tsx --env-file-if-exists=.env src/demo/setup-command.ts",
-    "trace": "tsx scripts/trace-check.ts"
+    "setup": "prisma migrate deploy && tsx --env-file-if-exists=.env src/demo/setup-command.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",

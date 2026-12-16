@@ -2,7 +2,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { database, disconnectDatabase, inTransaction, now, settings } from "@/environment";
 import { INTEGRATION_TEST_DATABASE_URL } from "../support/integration-database";
 
-// A table of the test's own, since slice 1 has no tables; it is dropped afterwards.
 const PROBE_TABLE = "con22_transaction_probe";
 const TIME_LIMIT_MS = 5_000;
 const SHORT_TIME_LIMIT_MS = 200;

@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+import webbrowser
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent
+DEFAULT_URL = "http://127.0.0.1:3000"
+HEALTH_TIMEOUT_SECONDS = 30.0
+HEALTH_POLL_SECONDS = 0.2
+STOP_TIMEOUT_SECONDS = 5.0
+
+
+def build_env() -> dict[str, str]:
+    env = os.environ.copy()
+    if shutil.which("node") and shutil.which("npm"):
+        return env
+    fnm_bin = Path.home() / ".local" / "share" / "fnm" / "aliases" / "default" / "bin"
+    if (fnm_bin / "node").exists():
+        env["PATH"] = f"{fnm_bin}{os.pathsep}{env.get('PATH', '')}"
+    return env
+
+
+def run_step(label: str, cmd: list[str], env: dict[str, str]) -> bool:
+    print(f"==> {label}")
+    result = subprocess.run(cmd, cwd=ROOT_DIR, env=env)
+    if result.returncode != 0:
+        print(f"Step failed: {label} (exit code {result.returncode})", file=sys.stderr)
+        return False
+    return True
+
+
+def wait_for_server(url: str, proc: subprocess.Popen[bytes]) -> bool:
+    deadline = time.monotonic() + HEALTH_TIMEOUT_SECONDS
+    while time.monotonic() < deadline:
+        if proc.poll() is not None:
+            return False
+        try:
+            with urllib.request.urlopen(url, timeout=1.0) as response:
+                if response.status < 500:
+                    return True
+        except (urllib.error.URLError, TimeoutError, OSError):
+            pass
+        time.sleep(HEALTH_POLL_SECONDS)
+    return False
+
+
+def open_browser(url: str) -> bool:
+    if sys.platform == "darwin" and shutil.which("open"):
+        subprocess.Popen(["open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return True
+    if sys.platform.startswith("linux") and shutil.which("xdg-open"):
+        subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return True
+    return webbrowser.open(url)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Build and launch Hoshizora Camp Supply locally.")
+    parser.add_argument("--no-browser", action="store_true", help="Do not open a browser tab.")
+    parser.add_argument("--skip-build", action="store_true", help="Skip npm run build.")
+    args = parser.parse_args()
+
+    env = build_env()
+    if shutil.which("docker"):
+        if not run_step("Start local PostgreSQL", ["docker", "compose", "up", "-d", "--wait"], env):
+            return 1
+    if not run_step("Set up store database", ["npm", "run", "setup"], env):
+        return 1
+    if not args.skip_build:
+        if not run_step("Build store", ["npm", "run", "build"], env):
+            return 1
+
+    print(f"==> Starting store at {DEFAULT_URL}")
+    proc = subprocess.Popen(["npm", "run", "start"], cwd=ROOT_DIR, env=env)
+
+    def handle_signal(_signum: int, _frame: object) -> None:
+        if proc.poll() is None:
+            proc.terminate()
+
+    signal.signal(signal.SIGINT, handle_signal)
+    signal.signal(signal.SIGTERM, handle_signal)
+
+    if not wait_for_server(DEFAULT_URL, proc):
+        print("Store failed to become ready in time.", file=sys.stderr)
+        if proc.poll() is None:
+            proc.terminate()
+        return 1
+
+    print(f"Store ready at {DEFAULT_URL} (press Ctrl+C to stop)")
+    if not args.no_browser:
+        open_browser(DEFAULT_URL)
+
+    try:
+        return proc.wait()
+    except KeyboardInterrupt:
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=STOP_TIMEOUT_SECONDS)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+        return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

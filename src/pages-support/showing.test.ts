@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { shownAddress, yen } from "./showing";
 
-// Written by its code point, so a fullwidth ￥ can't pass for it by looking the same.
 const YEN_SIGN = String.fromCodePoint(0xa5);
 
 describe("showing", () => {

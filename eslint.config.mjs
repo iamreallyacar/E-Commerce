@@ -14,18 +14,13 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    // Staff can give picture addresses on any host, which next/image would need listed in advance,
-    // so pictures are plain img elements (MODULES/pages.md).
     rules: { "@next/next/no-img-element": "off" },
   },
-  // Override default ignores of eslint-config-next.
   globalIgnores([
-    // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Prisma's generated client isn't held to the project's lint rules.
     "src/generated/**",
   ]),
 ]);

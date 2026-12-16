@@ -3,7 +3,6 @@ import { settings } from "@/environment";
 
 export type VerifiedNotice = { kind: "order-paid"; orderNumber: string; reference: string } | { kind: "other" };
 
-/** Verifies a Stripe webhook notice signature and extracts order-paid or other (CON-12). */
 export function verifyNotice(
   body: string,
   signature: string,

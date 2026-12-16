@@ -10,7 +10,6 @@ export interface StartingCart {
   lines: StartingCartLine[];
 }
 
-/** Replaces every customer cart with Demo's starting carts inside Demo's reset transaction (CON-20). */
 export async function replaceWithStartingCarts(transaction: DatabaseClient, carts: StartingCart[]): Promise<void> {
   await transaction.cartLine.deleteMany();
   const addedAt = now();

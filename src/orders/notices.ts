@@ -7,7 +7,6 @@ const NOTICE_TIME_LIMIT_MS = 5_000;
 
 export type NoticeOutcome = { ok: true } | { ok: false; refusal: "not-stripe" };
 
-/** Verifies a Stripe payment notice and marks a pending order paid (CON-6). */
 export async function acceptPaymentNotice(body: string, signature: string): Promise<NoticeOutcome> {
   const verified = verifyNotice(body, signature);
   if (!verified.ok) {

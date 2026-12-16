@@ -1,0 +1,312 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import collections
+import hashlib
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent
+SRC_DIR = ROOT_DIR / "src"
+EXCLUDED_DIRS = {"generated", "node_modules", ".next", ".git"}
+TS_EXTS = (".ts", ".tsx", ".js", ".mjs", ".cjs")
+IMPORT_RE = re.compile(
+    r"""(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)"""
+)
+DOMAIN_MODULES = {
+    "accounts",
+    "catalogue",
+    "cart",
+    "orders",
+    "payments",
+    "stock",
+    "demo",
+    "environment",
+}
+UI_MODULES = {"app", "pages-support"}
+
+
+def iter_src_files(include_tests: bool = False) -> list[Path]:
+    files: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(SRC_DIR):
+        dirnames[:] = sorted(d for d in dirnames if d not in EXCLUDED_DIRS)
+        for name in sorted(filenames):
+            if not name.endswith(TS_EXTS):
+                continue
+            if not include_tests and (name.endswith(".test.ts") or name.endswith(".spec.ts") or name.endswith(".test.tsx")):
+                continue
+            files.append(Path(dirpath) / name)
+    return files
+
+
+def resolve_import(importer: Path, spec: str) -> Path | None:
+    if spec.startswith("@/"):
+        base = SRC_DIR / spec[2:]
+    elif spec.startswith("."):
+        base = (importer.parent / spec).resolve()
+    else:
+        return None
+
+    candidates: list[Path] = []
+    if base.suffix in TS_EXTS:
+        candidates.append(base)
+    else:
+        for ext in TS_EXTS:
+            candidates.append(Path(f"{base}{ext}"))
+        for ext in TS_EXTS:
+            candidates.append(base / f"index{ext}")
+
+    for cand in candidates:
+        if cand.is_file():
+            try:
+                cand.relative_to(SRC_DIR)
+                if "generated" in cand.relative_to(SRC_DIR).parts:
+                    return None
+                return cand
+            except ValueError:
+                return None
+    return None
+
+
+def module_of(path: Path) -> str:
+    rel = path.relative_to(SRC_DIR)
+    return rel.parts[0] if len(rel.parts) > 1 else rel.stem
+
+
+def build_graph(files: list[Path]) -> dict[str, set[str]]:
+    graph: dict[str, set[str]] = {f.relative_to(ROOT_DIR).as_posix(): set() for f in files}
+    for f in files:
+        rel = f.relative_to(ROOT_DIR).as_posix()
+        text = f.read_text(encoding="utf-8", errors="ignore")
+        for m in IMPORT_RE.finditer(text):
+            spec = m.group(1) or m.group(2)
+            if not spec:
+                continue
+            target = resolve_import(f, spec)
+            if target is not None:
+                t_rel = target.relative_to(ROOT_DIR).as_posix()
+                if t_rel in graph and t_rel != rel:
+                    graph[rel].add(t_rel)
+    return graph
+
+
+def find_cycles(graph: dict[str, set[str]]) -> list[list[str]]:
+    index = 0
+    indices: dict[str, int] = {}
+    lowlink: dict[str, int] = {}
+    stack: list[str] = []
+    on_stack: set[str] = set()
+    cycles: list[list[str]] = []
+
+    def strongconnect(v: str) -> None:
+        nonlocal index
+        indices[v] = index
+        lowlink[v] = index
+        index += 1
+        stack.append(v)
+        on_stack.add(v)
+        for w in sorted(graph.get(v, ())):
+            if w not in indices:
+                strongconnect(w)
+                lowlink[v] = min(lowlink[v], lowlink[w])
+            elif w in on_stack:
+                lowlink[v] = min(lowlink[v], indices[w])
+        if lowlink[v] == indices[v]:
+            scc: list[str] = []
+            while True:
+                w = stack.pop()
+                on_stack.remove(w)
+                scc.append(w)
+                if w == v:
+                    break
+            if len(scc) > 1:
+                cycles.append(sorted(scc))
+
+    for node in sorted(graph):
+        if node not in indices:
+            strongconnect(node)
+    return cycles
+
+
+def find_boundary_violations(graph: dict[str, set[str]]) -> list[str]:
+    violations: list[str] = []
+    for src, targets in sorted(graph.items()):
+        src_mod = module_of(ROOT_DIR / src)
+        if src_mod in DOMAIN_MODULES:
+            for tgt in sorted(targets):
+                tgt_mod = module_of(ROOT_DIR / tgt)
+                if tgt_mod in UI_MODULES:
+                    violations.append(f"{src} -> {tgt} (domain '{src_mod}' must not import UI '{tgt_mod}')")
+    return violations
+
+
+def find_dead_files(files: list[Path], graph: dict[str, set[str]]) -> list[str]:
+    roots: set[str] = set()
+    for f in files:
+        rel = f.relative_to(ROOT_DIR).as_posix()
+        mod = module_of(f)
+        if mod == "app" or rel in {
+            "src/instrumentation.ts",
+            "src/demo/setup-command.ts",
+            "src/environment/build-settings-check.ts",
+        }:
+            roots.add(rel)
+
+    test_files: list[Path] = []
+    for root in (SRC_DIR, ROOT_DIR / "tests"):
+        if not root.exists():
+            continue
+        for dirpath, dirnames, filenames in os.walk(root):
+            dirnames[:] = sorted(d for d in dirnames if d not in EXCLUDED_DIRS)
+            for name in sorted(filenames):
+                if name.endswith(TS_EXTS) and (root != SRC_DIR or ".test." in name or ".spec." in name):
+                    test_files.append(Path(dirpath) / name)
+
+    for tf in test_files:
+        text = tf.read_text(encoding="utf-8", errors="ignore")
+        for m in IMPORT_RE.finditer(text):
+            spec = m.group(1) or m.group(2)
+            if not spec:
+                continue
+            target = resolve_import(tf, spec)
+            if target is not None:
+                t_rel = target.relative_to(ROOT_DIR).as_posix()
+                if t_rel in graph:
+                    roots.add(t_rel)
+
+    visited: set[str] = set()
+    queue = collections.deque(sorted(roots))
+    while queue:
+        cur = queue.popleft()
+        if cur in visited:
+            continue
+        visited.add(cur)
+        for nxt in sorted(graph.get(cur, ())):
+            if nxt not in visited:
+                queue.append(nxt)
+
+    return sorted(node for node in graph if node not in visited)
+
+
+def find_duplicates(files: list[Path], window: int = 8) -> list[tuple[int, str, str]]:
+    seen: dict[str, list[tuple[str, int]]] = collections.defaultdict(list)
+    for f in files:
+        rel = f.relative_to(ROOT_DIR).as_posix()
+        lines = [line.strip() for line in f.read_text(encoding="utf-8", errors="ignore").splitlines()]
+        non_empty = [(idx + 1, line) for idx, line in enumerate(lines) if line and not line.startswith("import ")]
+        if len(non_empty) < window:
+            continue
+        for i in range(len(non_empty) - window + 1):
+            chunk = "\n".join(line for _, line in non_empty[i : i + window])
+            if len(chunk) < 180:
+                continue
+            digest = hashlib.sha1(chunk.encode("utf-8")).hexdigest()
+            seen[digest].append((rel, non_empty[i][0]))
+
+    pair_counts: collections.Counter[tuple[str, str]] = collections.Counter()
+    for locs in seen.values():
+        unique_files = sorted({loc[0] for loc in locs})
+        if len(unique_files) >= 2:
+            for i in range(len(unique_files)):
+                for j in range(i + 1, len(unique_files)):
+                    pair_counts[(unique_files[i], unique_files[j])] += 1
+    return [(count, a, b) for (a, b), count in pair_counts.most_common(10)]
+
+
+def git_churn() -> list[tuple[int, str]]:
+    result = subprocess.run(
+        ["git", "log", "--name-only", "--pretty=format:", "-n", "100", "--", "src"],
+        cwd=ROOT_DIR,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        return []
+    counts: collections.Counter[str] = collections.Counter()
+    for line in result.stdout.splitlines():
+        line = line.strip()
+        if line and "src/generated/" not in line and (ROOT_DIR / line).is_file():
+            counts[line] += 1
+    return [(count, path) for path, count in counts.most_common(10)]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Structural X-Ray report for E-Commerce.")
+    parser.add_argument("--check", action="store_true", help="Exit non-zero on cycles or boundary violations.")
+    args = parser.parse_args()
+
+    files = iter_src_files(include_tests=False)
+    graph = build_graph(files)
+    cycles = find_cycles(graph)
+    boundaries = find_boundary_violations(graph)
+
+    if args.check:
+        if cycles:
+            print(f"Circular imports detected ({len(cycles)}):")
+            for cycle in cycles:
+                print("  " + " -> ".join(cycle))
+        if boundaries:
+            print(f"Layer boundary violations detected ({len(boundaries)}):")
+            for v in boundaries:
+                print(f"  {v}")
+        if cycles or boundaries:
+            return 1
+        print(f"Structural boundary check passed ({len(files)} source files, 0 cycles, 0 boundary violations).")
+        return 0
+
+    fan_in: collections.Counter[str] = collections.Counter()
+    fan_out: dict[str, int] = {}
+    for src, targets in graph.items():
+        fan_out[src] = len(targets)
+        for t in targets:
+            fan_in[t] += 1
+
+    print(f"=== X-Ray: {len(files)} source files ===")
+    print(f"Cycles: {len(cycles)}")
+    for cycle in cycles:
+        print("  CYCLE: " + " -> ".join(cycle))
+    print(f"Boundary violations: {len(boundaries)}")
+    for v in boundaries:
+        print(f"  BOUNDARY: {v}")
+
+    print("\nTop Fan-In:")
+    for path, count in fan_in.most_common(8):
+        print(f"  {count:3d}  {path}")
+
+    print("\nTop Fan-Out:")
+    for path, count in sorted(fan_out.items(), key=lambda kv: (-kv[1], kv[0]))[:8]:
+        print(f"  {count:3d}  {path}")
+
+    sizes = sorted(
+        ((len(f.read_text(encoding="utf-8", errors="ignore").splitlines()), f.relative_to(ROOT_DIR).as_posix()) for f in files),
+        reverse=True,
+    )
+    print("\nLargest Files (LOC):")
+    for loc, path in sizes[:10]:
+        print(f"  {loc:4d}  {path}")
+
+    churn = git_churn()
+    if churn:
+        print("\nTop Git Churn (last 100 commits):")
+        for count, path in churn:
+            print(f"  {count:3d}  {path}")
+
+    dupes = find_duplicates(files)
+    print(f"\nDuplicate Blocks (pairs): {len(dupes)}")
+    for count, a, b in dupes:
+        print(f"  {count:3d} windows  {a} <-> {b}")
+
+    dead = find_dead_files(files, graph)
+    print(f"\nPotentially Dead Files: {len(dead)}")
+    for path in dead:
+        print(f"  {path}")
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

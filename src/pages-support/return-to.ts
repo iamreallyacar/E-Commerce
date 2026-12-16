@@ -1,6 +1,5 @@
 const STORE_ORIGIN_PLACEHOLDER = "http://store.invalid";
 
-/** Keeps a store-local path for returning after login, or returns "/" (SYS-42). */
 export function safeReturnPath(raw: string | string[] | undefined): string {
   if (typeof raw !== "string" || !raw.startsWith("/") || raw.startsWith("//") || /[\r\n\\]/.test(raw)) {
     return "/";

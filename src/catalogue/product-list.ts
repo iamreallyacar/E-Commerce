@@ -10,12 +10,10 @@ export interface ListedProduct {
   available: number;
 }
 
-/** Every product on sale, newest first, with the count available to the viewer (CON-4). */
 export async function listProducts(viewerCustomerId: string | null): Promise<ListedProduct[]> {
   const db = database();
   const products = await db.product.findMany({
     where: { onSale: true },
-    // The id keeps products added at the same moment in one order.
     orderBy: [{ addedAt: "desc" }, { id: "asc" }],
     select: { id: true, name: true, price: true, pictures: true },
   });

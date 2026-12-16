@@ -27,7 +27,6 @@ async function readCheckedCart(db: DatabaseClient, customerId: string): Promise<
   return checkCart(lines, products, available);
 }
 
-/** Adds quantity of a product to a customer's cart under a stock lock (CON-5). */
 export async function addToCart(customerId: string, productId: string, quantity: number): Promise<AddOutcome> {
   if (!Number.isInteger(quantity) || quantity < 1) {
     throw new Error(`Invalid cart quantity: ${String(quantity)}`);
@@ -74,12 +73,10 @@ export async function addToCart(customerId: string, productId: string, quantity:
   );
 }
 
-/** Shows a customer's cart checked against current prices and availability (CON-5). */
 export async function customerCart(customerId: string): Promise<CheckedCart> {
   return readCheckedCart(database(), customerId);
 }
 
-/** Reads a customer's cart inside Orders' transaction, locking its products as in CON-9 (CON-10). */
 export async function cartForPaying(transaction: DatabaseClient, customerId: string): Promise<CheckedCart> {
   const lines = await transaction.cartLine.findMany({
     where: { customerId },
@@ -95,7 +92,6 @@ export async function cartForPaying(transaction: DatabaseClient, customerId: str
   return checkCart(lines, products, available);
 }
 
-/** Empties a customer's cart inside Orders' transaction (CON-10). */
 export async function emptyCart(transaction: DatabaseClient, customerId: string): Promise<void> {
   await transaction.cartLine.deleteMany({ where: { customerId } });
 }

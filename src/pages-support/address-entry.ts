@@ -34,7 +34,6 @@ function trimmedText(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-/** Validates and normalizes a shipping address entry against SYS-40 and SYS-41. */
 export function parseAddress(raw: Partial<Record<AddressField, unknown>>): ParseAddressOutcome {
   const values: AddressFieldValues = {
     postcode: trimmedText(raw.postcode),

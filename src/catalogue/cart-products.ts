@@ -2,7 +2,6 @@ import type { DatabaseClient } from "@/environment";
 
 export type CartProduct = { exists: true; name: string; price: number; onSale: boolean } | { exists: false };
 
-/** Current name, price and on-sale state for every product id asked for (CON-8). */
 export async function productsForCart(db: DatabaseClient, productIds: string[]): Promise<Map<string, CartProduct>> {
   const products = new Map<string, CartProduct>();
   if (productIds.length === 0) {

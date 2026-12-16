@@ -17,7 +17,6 @@ export default function ProductListPage() {
 }
 
 async function ProductList() {
-  // Read at each request, never at build, when the tables may not be migrated yet (MODULES/pages.md).
   await connection();
   const products = await listProducts(viewerCustomerId(await whoIsAsking()));
   return (
@@ -26,7 +25,6 @@ async function ProductList() {
         <li key={product.id}>
           <Link href={`/products/${product.id}`} className="block rounded-lg border border-stone-300 p-3 hover:border-stone-500">
             {product.firstPicture !== null && (
-              // Empty alt text, since the name in the same link already says what it shows.
               <img src={product.firstPicture} alt="" className="aspect-square w-full rounded object-cover" />
             )}
             <span className="mt-2 block font-medium">{product.name}</span>

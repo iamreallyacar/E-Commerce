@@ -3,15 +3,12 @@ import { expect, test } from "@playwright/test";
 import { copyOfProject, runNpmScript } from "../support/store-commands";
 import { systemTestStoreSettings } from "../support/system-settings";
 
-// A key shaped like Stripe's live-mode secret keys; it is never sent to Stripe.
 const LIVE_MODE_KEY = "sk_live_" + "0".repeat(24);
 const BUILD_TIME_LIMIT_MS = 240_000;
 const START_TIME_LIMIT_MS = 30_000;
 const UNUSED_PORT = "3199";
-// SYS-53 allows http:// only on localhost.
 const NOT_HTTPS_ADDRESS = "http://store.example";
 
-// Each wrong setting, with undefined for one left out, and the setting the message must name.
 const WRONG_SETTINGS = [
   { description: "a live-mode Stripe key", changes: { STRIPE_SECRET_KEY: LIVE_MODE_KEY }, namedSetting: "STRIPE_SECRET_KEY" },
   { description: "no Stripe key", changes: { STRIPE_SECRET_KEY: undefined }, namedSetting: "STRIPE_SECRET_KEY" },

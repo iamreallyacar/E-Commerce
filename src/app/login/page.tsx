@@ -20,7 +20,6 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
 }
 
 async function LoginFormForVisitors({ searchParams }: LoginPageProps) {
-  // SYS-42: a logged-in customer goes to the product list. Staff go to the staff overview from milestone 2.
   if ((await whoIsAsking())?.role === "customer") {
     redirect("/");
   }

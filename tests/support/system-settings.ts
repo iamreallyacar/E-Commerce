@@ -1,7 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 
-// Locally the Stripe key comes from .env; in CI it is already in the environment.
 if (existsSync(".env")) {
   process.loadEnvFile(".env");
 }
@@ -17,8 +16,6 @@ function requireEnvironmentValue(name: string): string {
   return value;
 }
 
-// The Stripe CLI gives the same signing secret every time for one key, so asking once per run is
-// enough; Playwright's workers inherit it through the environment.
 function stripeNoticeSigningSecret(stripeSecretKey: string): string {
   const cached = process.env.SYSTEM_TEST_STRIPE_WEBHOOK_SECRET;
   if (cached !== undefined) {
@@ -41,7 +38,6 @@ export interface StoreSettings {
   PUBLIC_ADDRESS: string;
 }
 
-/** The settings the store under test is started with. */
 export function systemTestStoreSettings(): StoreSettings {
   const stripeSecretKey = requireEnvironmentValue("STRIPE_SECRET_KEY");
   return {

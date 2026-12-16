@@ -18,7 +18,6 @@ function toOrderStatus(value: string): OrderStatus {
   }
 }
 
-/** Returns an order and its confirmation status message for its customer (CON-6). */
 export async function orderForCustomer(
   customerId: string,
   orderNumber: string,

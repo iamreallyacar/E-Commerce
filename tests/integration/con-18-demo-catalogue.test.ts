@@ -11,7 +11,6 @@ describe("CON-18 Demo → Catalogue", () => {
 
   it("loading the starting categories and products replaces them all, so the product list holds exactly the starting products with their fixed ids", async () => {
     await resetToStartingData();
-    // Committed before the reset starts, so a reset that only added would leave them in the list.
     await database().category.create({ data: { id: "cat-con18-extra", name: "Extra" } });
     await database().product.create({
       data: {

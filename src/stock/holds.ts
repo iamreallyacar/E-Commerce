@@ -8,7 +8,6 @@ export interface UnitsToHold {
 
 export type HoldOutcome = { ok: true } | { ok: false; refusal: "not-enough-available"; productId: string };
 
-/** Holds units for an order under a product stock lock, or refuses without adding holds (CON-11). */
 export async function holdUnits(
   transaction: DatabaseClient,
   orderId: string,
@@ -54,7 +53,6 @@ export async function holdUnits(
   return { ok: true };
 }
 
-/** Lowers each held product's stock by its held units and removes the order's holds (CON-11). */
 export async function sellHeldUnits(transaction: DatabaseClient, orderId: string): Promise<void> {
   const holds = await transaction.hold.findMany({
     where: { orderId },
@@ -66,7 +64,6 @@ export async function sellHeldUnits(transaction: DatabaseClient, orderId: string
   }
 
   const productIds = holds.map((hold) => hold.productId);
-  // Lock stock rows in ascending product_id order (Lock order in Design rules).
   await transaction.$queryRaw<{ product_id: string; units: number }[]>`
     SELECT product_id, units
     FROM stock

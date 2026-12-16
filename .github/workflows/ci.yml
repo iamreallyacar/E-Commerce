@@ -91,9 +91,6 @@ jobs:
         env:
           E2E_BROWSERS: chromium,firefox,webkit,msedge
 
-      - name: Trace check
-        run: npm run trace
-
       - name: Keep the Playwright report
         if: failure()
         uses: actions/upload-artifact@v7

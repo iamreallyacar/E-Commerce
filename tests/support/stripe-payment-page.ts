@@ -5,7 +5,6 @@ import { DEMO_CUSTOMER } from "./starting-data";
 export const STRIPE_TEST_CARD = "4242424242424242";
 export const NOT_A_TEST_CARD = "4000123456789017";
 
-/** Fills in Stripe's hosted payment page and presses its pay button. */
 export async function payOnStripePage(page: Page, cardNumber: string): Promise<void> {
   await expect(page).toHaveURL(/^https:\/\/checkout\.stripe\.com\//);
   await page.locator("#email").fill(DEMO_CUSTOMER.email);
@@ -16,7 +15,6 @@ export async function payOnStripePage(page: Page, cardNumber: string): Promise<v
   await page.getByTestId("hosted-payment-submit-button").click();
 }
 
-/** The Checkout Session behind the payment page the browser is on, read from Stripe itself. */
 export async function checkoutSessionOnPage(page: Page, stripeSecretKey: string): Promise<Stripe.Checkout.Session> {
   const sessionId = /cs_test_[A-Za-z0-9]+/.exec(page.url())?.[0];
   if (sessionId === undefined) {

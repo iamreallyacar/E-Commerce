@@ -15,13 +15,11 @@ export interface StartingProduct {
   addedAt: Date;
 }
 
-/** Replaces every category and product with the starting ones, all on sale, inside Demo's reset (CON-18). */
 export async function replaceWithStartingCatalogue(
   transaction: DatabaseClient,
   categories: StartingCategory[],
   products: StartingProduct[],
 ): Promise<void> {
-  // Products first, since each refers to its category.
   await transaction.product.deleteMany();
   await transaction.category.deleteMany();
   await transaction.category.createMany({ data: categories });

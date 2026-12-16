@@ -8,7 +8,6 @@ export interface AddToCartState {
   message: string | null;
 }
 
-/** Adds 1 of the product to the logged-in customer's cart and opens /cart, or returns a refusal message. */
 export async function addToCartFromProduct(productId: string): Promise<AddToCartState> {
   const viewer = await whoIsAsking();
   if (viewer === null) {

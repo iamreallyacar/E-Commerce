@@ -144,3 +144,5 @@ next-env.d.ts
 
 # Prisma's generated client
 /src/generated/
+
+__pycache__/

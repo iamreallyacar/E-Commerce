@@ -6,7 +6,6 @@ export interface ProductNumbers {
   available: number;
 }
 
-/** The count available to a customer: stock less other customers' holds, never below 0 (SYS-25). */
 export function countAvailable(stock: number, holds: { customerId: string; units: number }[], customerId: string | null): number {
   const heldByOthers = holds
     .filter((hold) => customerId === null || hold.customerId !== customerId)
@@ -14,7 +13,6 @@ export function countAvailable(stock: number, holds: { customerId: string; units
   return Math.max(0, stock - heldByOthers);
 }
 
-/** Each product's stock, held units and count available to the viewer, for every id asked for (CON-7). */
 export async function productNumbers(
   db: DatabaseClient,
   productIds: string[],
@@ -41,7 +39,6 @@ export async function productNumbers(
   return numbers;
 }
 
-/** Each product's count available to the customer, locking stock rows in product_id order when asked (CON-9). */
 export async function availableToCustomer(
   db: DatabaseClient,
   productIds: string[],

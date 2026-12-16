@@ -41,7 +41,6 @@ describe("CON-4 Pages → Catalogue", () => {
   });
 
   it("a product taken off sale is left out of the product list, and asking for it is refused as product off sale", async () => {
-    // Milestone 1 has no staff tools to take a product off sale (WRITING INTEGRATION TESTS in TESTING.md).
     await database().product.update({ where: { id: TITANIUM_MUG.id }, data: { onSale: false } });
     expect(await listProducts(null)).toEqual([]);
     expect(await productForPage(TITANIUM_MUG.id, null)).toEqual({ ok: false, refusal: "product-off-sale" });

@@ -1,10 +1,7 @@
-// The store's settings and their checks (SYS-46, SYS-50, SYS-53).
-
 export interface Settings {
   databaseUrl: string;
   stripeSecretKey: string;
   stripeWebhookSecret: string;
-  /** The store's own address, without a trailing slash. */
   publicAddress: string;
 }
 
@@ -19,7 +16,6 @@ export class SettingsError extends Error {
 }
 
 const LIVE_MODE_KEY_PREFIXES = ["sk_live_", "rk_live_"];
-// SYS-46 allows http:// only for exactly this host, for local runs and system tests.
 const LOCAL_HOST = "localhost";
 
 function databaseUrlProblem(value: string): string | undefined {
@@ -58,7 +54,6 @@ interface SettingProblem {
   message: string;
 }
 
-// Returns the value even when it is wrong, so every setting is checked before readSettings throws.
 function checkSetting(
   source: Record<string, string | undefined>,
   settingName: string,
@@ -77,7 +72,6 @@ function checkSetting(
   return value;
 }
 
-/** Checks every setting before throwing, so one SettingsError names every wrong one. */
 export function readSettings(source: Record<string, string | undefined> = process.env): Settings {
   const problems: SettingProblem[] = [];
   const checkedSettings: Settings = {
@@ -94,13 +88,11 @@ export function readSettings(source: Record<string, string | undefined> = proces
 
 let settingsFromEnvironment: Settings | undefined;
 
-/** The settings from the environment, checked the first time they are asked for. */
 export function settings(): Settings {
   settingsFromEnvironment ??= readSettings();
   return settingsFromEnvironment;
 }
 
-/** The check at build and at start: a copy with wrong settings names them and ends with exit code 1. */
 export function stopOnWrongSettings(): void {
   try {
     readSettings();

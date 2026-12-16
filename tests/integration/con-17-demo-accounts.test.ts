@@ -15,7 +15,6 @@ describe("CON-17 Demo → Accounts", () => {
     if (!earlier.ok) {
       throw new Error(`the demo customer couldn't log in before the reset: ${earlier.refusal}`);
     }
-    // Committed before the reset starts, so code that only added accounts would leave it in place.
     await database().account.create({
       data: { id: "acct-not-starting", name: "Not Starting", email: "not-starting@example.com", passwordHash: "not-a-hash", role: "customer" },
     });

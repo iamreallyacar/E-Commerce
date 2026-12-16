@@ -1,5 +1,3 @@
-// The parts of Demo's starting data that tests rely on, as GUIDE.md lists them.
-
 export const DEMO_CUSTOMER = {
   id: "acct-demo-customer",
   name: "Kenji Mori",
@@ -16,7 +14,6 @@ export const TITANIUM_MUG = {
   price: "¥2,400",
   priceYen: 2400,
   stock: 10,
-  // Served by the store, so its address is PUBLIC_ADDRESS followed by this.
   picturePath: "/pictures/titanium-mug.jpg",
 } as const;
 
@@ -25,6 +22,5 @@ export const FUNATSU_ADDRESS = {
   prefecture: "Yamanashi",
   city: "Fujikawaguchiko",
   street: "Funatsu 1-2-3",
-  // SYS-52's way of writing an address.
   shown: "〒401-0301, Yamanashi, Fujikawaguchiko, Funatsu 1-2-3",
 } as const;

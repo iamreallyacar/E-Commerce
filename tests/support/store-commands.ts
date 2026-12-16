@@ -4,8 +4,6 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 
 export const PROJECT_ROOT = resolve(__dirname, "../..");
-// Under the home folder rather than /tmp, so node_modules can be hard-linked: it must be on the
-// same disk as the project.
 const COPIES_FOLDER = join(homedir(), ".cache", "hcs-build-tests");
 
 export interface CommandOutcome {
@@ -14,12 +12,6 @@ export interface CommandOutcome {
   stoppedAtTimeLimit: boolean;
 }
 
-/**
- * A copy of the project's files in a new folder, so a build run by a test can never replace the
- * build the store under test is serving, and so .env, which git ignores, gives it no settings.
- * Next's build refuses a node_modules that is a link to outside the project, so node_modules is
- * hard-linked file by file instead.
- */
 export function copyOfProject(): string {
   mkdirSync(COPIES_FOLDER, { recursive: true });
   const copyRoot = mkdtempSync(join(COPIES_FOLDER, "copy-"));
@@ -36,18 +28,12 @@ export function copyOfProject(): string {
   return copyRoot;
 }
 
-/**
- * Runs an npm script with exactly the settings given plus what npm itself needs, and waits for it
- * to end. A script still running after the time limit is stopped, which the outcome records.
- */
 export function runNpmScript(
   script: string,
   args: string[],
   settings: Partial<Record<string, string>>,
   options: { cwd: string; timeLimitMs: number },
 ): Promise<CommandOutcome> {
-  // Next sets NODE_ENV to production for build and start anyway; it is given here because Next's
-  // types make it a required part of every environment.
   const neededByNpm = { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", NODE_ENV: "production" as const };
   return new Promise((resolvePromise, reject) => {
     const child = spawn("npm", ["run", "--silent", script, "--", ...args], {

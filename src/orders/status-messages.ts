@@ -1,6 +1,5 @@
 import type { OrderStatus } from "./types";
 
-/** Chooses the confirmation status message for an order (SYS-29, SYS-45). */
 export function statusMessage(
   status: OrderStatus,
   returnedSessionIdMatches: boolean,

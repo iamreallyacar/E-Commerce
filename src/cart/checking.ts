@@ -22,7 +22,6 @@ export interface CheckedCart {
   canCheckOut: boolean;
 }
 
-/** Builds the checked cart from cart lines, Catalogue products (CON-8), and Stock available counts (CON-9). */
 export function checkCart(
   lines: { productId: string; quantity: number }[],
   products: Map<string, CartProduct>,

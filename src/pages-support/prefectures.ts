@@ -1,4 +1,3 @@
-/** Japan's 47 prefectures in English, in their usual order. */
 export const PREFECTURES: readonly string[] = [
   "Hokkaido",
   "Aomori",

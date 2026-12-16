@@ -21,7 +21,6 @@ describe("CON-7 Catalogue → Stock", () => {
   });
 
   it("after a customer holds 1 unit, asking again returns 1 held unit and an available count 1 lower for other viewers", async () => {
-    // Holds come with paying in slice 5, so the hold is put in place directly (WRITING INTEGRATION TESTS in TESTING.md).
     await database().hold.create({ data: { orderId: "order-con07", productId: TITANIUM_MUG.id, customerId: HOLDER, units: 1 } });
     const forVisitor = await productNumbers(database(), [TITANIUM_MUG.id], null);
     const forOtherCustomer = await productNumbers(database(), [TITANIUM_MUG.id], "acct-con07-other");

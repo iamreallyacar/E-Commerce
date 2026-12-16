@@ -1,0 +1,429 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import io
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tokenize
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent
+EXCLUDED_DIRS = {
+    ".git",
+    ".next",
+    "node_modules",
+    "dist",
+    "coverage",
+    "test-results",
+    "playwright-report",
+    "DIAGRAMS",
+    "__pycache__",
+    "generated",
+}
+EXCLUDED_FILES = {
+    "next-env.d.ts",
+}
+
+JS_COMMENT_CHECKER = r"""
+import fs from 'node:fs';
+import path from 'node:path';
+import ts from 'typescript';
+
+const rootDir = process.argv[1];
+const files = JSON.parse(fs.readFileSync(0, 'utf8'));
+const violations = [];
+
+const LITERAL_KINDS = new Set([
+  ts.SyntaxKind.StringLiteral,
+  ts.SyntaxKind.NoSubstitutionTemplateLiteral,
+  ts.SyntaxKind.TemplateHead,
+  ts.SyntaxKind.TemplateMiddle,
+  ts.SyntaxKind.TemplateTail,
+  ts.SyntaxKind.RegularExpressionLiteral,
+  ts.SyntaxKind.JsxText,
+]);
+
+function lineOf(text, offset) {
+  let line = 1;
+  for (let i = 0; i < offset; i += 1) {
+    if (text.charCodeAt(i) === 10) {
+      line += 1;
+    }
+  }
+  return line;
+}
+
+function collectTsComments(fileName, segment) {
+  const scriptKind = fileName.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const sourceFile = ts.createSourceFile(fileName, segment, ts.ScriptTarget.Latest, true, scriptKind);
+  const literalRanges = [];
+
+  function visit(node) {
+    if (LITERAL_KINDS.has(node.kind)) {
+      literalRanges.push([node.getStart(sourceFile), node.getEnd()]);
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(sourceFile);
+  literalRanges.sort((a, b) => a[0] - b[0]);
+
+  const comments = [];
+  let litIndex = 0;
+  let i = 0;
+  if (segment.startsWith('#!')) {
+    const nl = segment.indexOf('\n');
+    i = nl === -1 ? segment.length : nl + 1;
+  }
+
+  while (i < segment.length) {
+    while (litIndex < literalRanges.length && literalRanges[litIndex][1] <= i) {
+      litIndex += 1;
+    }
+    if (litIndex < literalRanges.length && i >= literalRanges[litIndex][0]) {
+      i = literalRanges[litIndex][1];
+      continue;
+    }
+    const ch = segment[i];
+    const next = segment[i + 1];
+    if (ch === '/' && next === '/') {
+      const nl = segment.indexOf('\n', i + 2);
+      const end = nl === -1 ? segment.length : nl;
+      comments.push([i, end]);
+      i = end;
+      continue;
+    }
+    if (ch === '/' && next === '*') {
+      const close = segment.indexOf('*/', i + 2);
+      const end = close === -1 ? segment.length : close + 2;
+      comments.push([i, end]);
+      i = end;
+      continue;
+    }
+    i += 1;
+  }
+  return comments;
+}
+
+function scanCss(relPath, text) {
+  let i = 0;
+  let quote = null;
+  while (i < text.length) {
+    const ch = text[i];
+    if (quote !== null) {
+      if (ch === '\\') {
+        i += 2;
+        continue;
+      }
+      if (ch === quote) {
+        quote = null;
+      }
+      i += 1;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      i += 1;
+      continue;
+    }
+    if (ch === '/' && text[i + 1] === '*') {
+      violations.push(`${relPath}:${lineOf(text, i)}: comment or suppression forbidden`);
+      const end = text.indexOf('*/', i + 2);
+      i = end === -1 ? text.length : end + 2;
+      continue;
+    }
+    i += 1;
+  }
+}
+
+for (const relPath of files) {
+  const fullPath = path.join(rootDir, relPath);
+  const text = fs.readFileSync(fullPath, 'utf8');
+  const ext = path.extname(relPath);
+  if (ext === '.css') {
+    scanCss(relPath, text);
+  } else {
+    for (const [start] of collectTsComments(relPath, text)) {
+      violations.push(`${relPath}:${lineOf(text, start)}: comment or suppression forbidden`);
+    }
+  }
+}
+
+if (violations.length > 0) {
+  for (const violation of violations) {
+    console.log(violation);
+  }
+  process.exit(1);
+}
+"""
+
+JS_SKIPPED_TEST_CHECKER = r"""
+import fs from 'node:fs';
+import path from 'node:path';
+import ts from 'typescript';
+
+const rootDir = process.argv[1];
+const files = JSON.parse(fs.readFileSync(0, 'utf8'));
+const violations = [];
+
+const TEST_ROOTS = new Set(['it', 'test', 'describe', 'suite', 'bench']);
+const BANNED_DIRECT_CALLS = new Set(['xit', 'xtest', 'xdescribe', 'fit', 'fdescribe']);
+const BANNED_MEMBERS = new Set(['skip', 'todo', 'fixme', 'only']);
+
+function extractCallChain(expr) {
+  const members = [];
+  let cur = expr;
+  while (true) {
+    if (ts.isPropertyAccessExpression(cur)) {
+      members.unshift(cur.name.text);
+      cur = cur.expression;
+    } else if (ts.isElementAccessExpression(cur) && cur.argumentExpression && ts.isStringLiteral(cur.argumentExpression)) {
+      members.unshift(cur.argumentExpression.text);
+      cur = cur.expression;
+    } else if (ts.isCallExpression(cur)) {
+      cur = cur.expression;
+    } else {
+      break;
+    }
+  }
+  if (ts.isIdentifier(cur)) {
+    return { root: cur.text, members };
+  }
+  return null;
+}
+
+for (const relPath of files) {
+  const fullPath = path.join(rootDir, relPath);
+  const text = fs.readFileSync(fullPath, 'utf8');
+  const sf = ts.createSourceFile(relPath, text, ts.ScriptTarget.Latest, true);
+
+  function visit(node) {
+    if (ts.isCallExpression(node)) {
+      const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
+      if (ts.isIdentifier(node.expression) && BANNED_DIRECT_CALLS.has(node.expression.text)) {
+        violations.push(`${relPath}:${line}: skipped or focused test forbidden (${node.expression.text})`);
+      } else if (ts.isPropertyAccessExpression(node.expression) || ts.isElementAccessExpression(node.expression)) {
+        const chain = extractCallChain(node.expression);
+        if (chain && TEST_ROOTS.has(chain.root)) {
+          const banned = chain.members.find((m) => BANNED_MEMBERS.has(m));
+          if (banned) {
+            violations.push(`${relPath}:${line}: skipped or focused test forbidden (${chain.root}.${chain.members.join('.')})`);
+          } else if (
+            chain.members.at(-1) === 'skipIf' &&
+            node.arguments.length >= 1 &&
+            node.arguments[0].kind === ts.SyntaxKind.TrueKeyword
+          ) {
+            violations.push(`${relPath}:${line}: unconditional skipIf(true) forbidden`);
+          } else if (
+            chain.members.at(-1) === 'runIf' &&
+            node.arguments.length >= 1 &&
+            node.arguments[0].kind === ts.SyntaxKind.FalseKeyword
+          ) {
+            violations.push(`${relPath}:${line}: unconditional runIf(false) forbidden`);
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(sf);
+}
+
+if (violations.length > 0) {
+  for (const violation of violations) {
+    console.log(violation);
+  }
+  process.exit(1);
+}
+"""
+
+
+def build_env() -> dict[str, str]:
+    env = os.environ.copy()
+    if shutil.which("node") and shutil.which("npm"):
+        return env
+    fnm_bin = Path.home() / ".local" / "share" / "fnm" / "aliases" / "default" / "bin"
+    if (fnm_bin / "node").exists():
+        env["PATH"] = f"{fnm_bin}{os.pathsep}{env.get('PATH', '')}"
+    return env
+
+
+def iter_project_code_files() -> list[Path]:
+    files: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(ROOT_DIR):
+        dirnames[:] = sorted(d for d in dirnames if d not in EXCLUDED_DIRS)
+        for filename in sorted(filenames):
+            if filename in EXCLUDED_FILES:
+                continue
+            path = Path(dirpath) / filename
+            if path.suffix in {
+                ".ts",
+                ".tsx",
+                ".js",
+                ".mjs",
+                ".cjs",
+                ".css",
+                ".py",
+                ".sh",
+            } or path in {ROOT_DIR / "verify", ROOT_DIR / "play", ROOT_DIR / "xray"}:
+                files.append(path)
+    return files
+
+
+def check_python_no_comments(path: Path, text: str) -> list[str]:
+    violations: list[str] = []
+    reader = io.StringIO(text).readline
+    for tok in tokenize.generate_tokens(reader):
+        if tok.type == tokenize.COMMENT:
+            if tok.start == (1, 0) and tok.string.startswith("#!"):
+                continue
+            violations.append(
+                f"{path.relative_to(ROOT_DIR)}:{tok.start[0]}: comment or suppression forbidden"
+            )
+    return violations
+
+
+def check_shell_no_comments(path: Path, text: str) -> list[str]:
+    violations: list[str] = []
+    for line_no, raw_line in enumerate(text.splitlines(), start=1):
+        if line_no == 1 and raw_line.startswith("#!"):
+            continue
+        in_single = False
+        in_double = False
+        i = 0
+        while i < len(raw_line):
+            ch = raw_line[i]
+            if ch == "\\" and not in_single and i + 1 < len(raw_line):
+                i += 2
+                continue
+            if ch == "'" and not in_double:
+                in_single = not in_single
+            elif ch == '"' and not in_single:
+                in_double = not in_double
+            elif ch == "#" and not in_single and not in_double:
+                violations.append(
+                    f"{path.relative_to(ROOT_DIR)}:{line_no}: comment or suppression forbidden"
+                )
+                break
+            i += 1
+    return violations
+
+
+def check_no_comments(env: dict[str, str]) -> bool:
+    violations: list[str] = []
+    js_files: list[str] = []
+    for path in iter_project_code_files():
+        if path.suffix == ".py" or path in {ROOT_DIR / "verify", ROOT_DIR / "play", ROOT_DIR / "xray"}:
+            violations.extend(check_python_no_comments(path, path.read_text(encoding="utf-8")))
+        elif path.suffix == ".sh":
+            violations.extend(check_shell_no_comments(path, path.read_text(encoding="utf-8")))
+        else:
+            js_files.append(path.relative_to(ROOT_DIR).as_posix())
+
+    if js_files:
+        result = subprocess.run(
+            ["node", "--input-type=module", "-e", JS_COMMENT_CHECKER, str(ROOT_DIR)],
+            cwd=ROOT_DIR,
+            env=env,
+            input=json.dumps(js_files),
+            capture_output=True,
+            text=True,
+        )
+        if result.stderr.strip():
+            print(result.stderr, file=sys.stderr)
+        if result.returncode != 0:
+            if result.stdout.strip():
+                violations.extend(result.stdout.strip().splitlines())
+            else:
+                violations.append("JS/TS comment scanner failed unexpectedly")
+
+    if violations:
+        print(f"Comment / suppression check failed ({len(violations)} violations):")
+        for violation in violations[:50]:
+            print(f"  {violation}")
+        if len(violations) > 50:
+            print(f"  ... and {len(violations) - 50} more")
+        return False
+    print("Comment / suppression check passed.")
+    return True
+
+
+def is_test_file(path: Path) -> bool:
+    rel = path.relative_to(ROOT_DIR).as_posix()
+    return (
+        rel.startswith("tests/")
+        or rel.endswith(".test.ts")
+        or rel.endswith(".spec.ts")
+        or rel.endswith(".test.tsx")
+        or rel.endswith(".spec.tsx")
+    )
+
+
+def check_no_skipped_tests(env: dict[str, str]) -> bool:
+    test_files = [
+        path.relative_to(ROOT_DIR).as_posix()
+        for path in iter_project_code_files()
+        if is_test_file(path) and path.suffix in {".ts", ".tsx", ".js", ".mjs", ".cjs"}
+    ]
+    if not test_files:
+        print("Skipped-test check failed: no test files found.")
+        return False
+
+    result = subprocess.run(
+        ["node", "--input-type=module", "-e", JS_SKIPPED_TEST_CHECKER, str(ROOT_DIR)],
+        cwd=ROOT_DIR,
+        env=env,
+        input=json.dumps(test_files),
+        capture_output=True,
+        text=True,
+    )
+    if result.stderr.strip():
+        print(result.stderr, file=sys.stderr)
+    if result.returncode != 0:
+        violations = result.stdout.strip().splitlines() if result.stdout.strip() else ["Skipped-test scanner failed unexpectedly"]
+        print(f"Skipped-test check failed ({len(violations)} violations):")
+        for violation in violations[:50]:
+            print(f"  {violation}")
+        return False
+    print(f"Skipped-test check passed ({len(test_files)} test files).")
+    return True
+
+
+def run_step(label: str, cmd: list[str], env: dict[str, str]) -> bool:
+    print(f"==> {label}")
+    result = subprocess.run(cmd, cwd=ROOT_DIR, env=env)
+    if result.returncode != 0:
+        print(f"Step failed: {label} (exit code {result.returncode})")
+        return False
+    return True
+
+
+def main() -> int:
+    env = build_env()
+    if not check_no_comments(env):
+        return 1
+    if not check_no_skipped_tests(env):
+        return 1
+
+    steps = [
+        ("Structural boundary check", [str(ROOT_DIR / "xray"), "--check"]),
+        ("Lint", ["npm", "run", "lint"]),
+        ("Typecheck", ["npm", "run", "typecheck"]),
+        ("Build", ["npm", "run", "build"]),
+        ("Unit tests", ["npm", "run", "test:unit"]),
+        ("Integration tests", ["npm", "run", "test:integration"]),
+        ("System tests", ["npm", "run", "test:system"]),
+        ("Acceptance tests", ["npm", "run", "test:acceptance"]),
+    ]
+    for label, cmd in steps:
+        if not run_step(label, cmd, env):
+            return 1
+
+    print("All verification checks passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

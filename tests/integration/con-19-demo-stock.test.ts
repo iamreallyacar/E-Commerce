@@ -12,7 +12,6 @@ describe("CON-19 Demo → Stock", () => {
   });
 
   it("loading the starting stock replaces all stock and removes every hold, so the starting product has its starting stock and 0 held units", async () => {
-    // Committed before the reset starts, so a reset that only added would leave them in place.
     await database().stock.create({ data: { productId: EXTRA_PRODUCT, units: 4 } });
     await database().hold.createMany({
       data: [

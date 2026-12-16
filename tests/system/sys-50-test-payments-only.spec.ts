@@ -5,9 +5,6 @@ import { addToCart, checkOutToStripe, logIn } from "../support/store-pages";
 import { checkoutSessionOnPage, NOT_A_TEST_CARD, payOnStripePage } from "../support/stripe-payment-page";
 import { systemTestStoreSettings } from "../support/system-settings";
 
-// SYS-50's check is SYS-26's test-card checks and SYS-46's live key check. The live key check
-// lives with SYS-46, and the test card paying is the first step of the SYS-29 test.
-
 test.beforeEach(() => {
   setUpStore();
 });

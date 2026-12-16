@@ -63,7 +63,6 @@ describe("CON-3 Pages → Accounts", () => {
     expect(await accountForToken("no-such-token")).toBeNull();
   });
 
-  // Added in slice 3, since the cases above leave SYS-2's and SYS-3's rules unchecked until milestone 2's system tests.
   it("login with the demo customer's email in capitals and with spaces at both ends, and the right password, returns the demo customer", async () => {
     const outcome = await logIn(` ${DEMO_CUSTOMER.email.toUpperCase()} `, DEMO_CUSTOMER.password);
     expect(outcome.ok && outcome.account).toEqual(DEMO_CUSTOMER_VIEW);
@@ -76,7 +75,6 @@ describe("CON-3 Pages → Accounts", () => {
 
   it("looking up a token whose stored end has been moved into the past is refused as token unknown or ended", async () => {
     const token = await demoCustomerToken();
-    // The movable clock comes in milestone 2 (WRITING INTEGRATION TESTS in TESTING.md).
     await database().login.updateMany({ where: { accountId: DEMO_CUSTOMER.id }, data: { endsAt: new Date(Date.now() - 1000) } });
     expect(await accountForToken(token)).toBeNull();
   });

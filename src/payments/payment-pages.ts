@@ -18,7 +18,6 @@ function stripeUnavailable(error: unknown): StripeRefusal {
   return { ok: false, refusal: "stripe-unavailable", detail };
 }
 
-/** Opens a Stripe Checkout Session for an order in yen (CON-12, CON-14). */
 export async function openPaymentPage(
   request: PaymentPageRequest,
 ): Promise<{ ok: true; reference: string; address: string } | StripeRefusal> {
@@ -58,7 +57,6 @@ export async function openPaymentPage(
   }
 }
 
-/** Reads the status of a Stripe Checkout Session (CON-12, CON-14). */
 export async function readPaymentPageState(
   reference: string,
 ): Promise<{ ok: true; state: "open" | "complete" | "expired" } | StripeRefusal> {

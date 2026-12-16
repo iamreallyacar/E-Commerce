@@ -8,7 +8,6 @@ export function SiteHeader() {
       <Link href="/" className="font-semibold">
         Hoshizora Camp Supply
       </Link>
-      {/* Empty while loading, so a logged-in person never sees "Log in" flash first. */}
       <Suspense fallback={null}>
         <WhoIsLoggedIn />
       </Suspense>

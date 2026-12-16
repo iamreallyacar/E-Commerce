@@ -7,7 +7,6 @@ import { AddToCartButton } from "./add-to-cart-button";
 
 type ProductPageRefusal = Extract<ProductPageOutcome, { ok: false }>["refusal"];
 
-// SYS-13's messages.
 const REFUSAL_MESSAGES: Record<ProductPageRefusal, string> = {
   "product-not-found": "Product not found.",
   "product-off-sale": "This product is no longer available.",
@@ -17,7 +16,6 @@ export default function ProductPage({ params }: PageProps<"/products/[id]">) {
   return (
     <main className="mx-auto w-full max-w-3xl p-4 sm:p-8">
       <Suspense fallback={<p>Loading…</p>}>
-        {/* params is awaited inside the boundary, so no request data reaches the prerendered shell. */}
         <ProductDetails params={params} />
       </Suspense>
     </main>
