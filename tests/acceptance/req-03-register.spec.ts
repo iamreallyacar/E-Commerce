@@ -6,12 +6,12 @@ test.beforeEach(() => {
   setUpStore();
 });
 
-test.fail("REQ-3.1: visitor registers with name, email and password and is logged in", { annotation: { type: "expected to fail", description: "Milestone 2 slice 2 builds registration" } }, async ({ page }) => {
+test("REQ-3.1: visitor registers with name, email and password and is logged in", async ({ page }) => {
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
   await expect(page.getByText("Logged in as Jo Lee")).toBeVisible();
 });
 
-test.fail("REQ-3.2: registering with an email already in use (ignoring capitals) is refused", { annotation: { type: "expected to fail", description: "Milestone 2 slice 2 builds registration" } }, async ({ page }) => {
+test("REQ-3.2: registering with an email already in use (ignoring capitals) is refused", async ({ page }) => {
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
   await logOut(page);
 
@@ -25,7 +25,7 @@ test.fail("REQ-3.2: registering with an email already in use (ignoring capitals)
   await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
 });
 
-test.fail("REQ-3.3: registering with a 7-character password is refused", { annotation: { type: "expected to fail", description: "Milestone 2 slice 2 builds registration" } }, async ({ page }) => {
+test("REQ-3.3: registering with a 7-character password is refused", async ({ page }) => {
   await page.goto("/register");
   await page.getByLabel("Name").fill("Jo Lee");
   await page.getByLabel("Email").fill("jo@example.com");
@@ -36,7 +36,7 @@ test.fail("REQ-3.3: registering with a 7-character password is refused", { annot
   await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
 });
 
-test.fail("REQ-3.4: registering with an invalid email is refused", { annotation: { type: "expected to fail", description: "Milestone 2 slice 2 builds registration" } }, async ({ page }) => {
+test("REQ-3.4: registering with an invalid email is refused", async ({ page }) => {
   await page.goto("/register");
   await page.getByLabel("Name").fill("Jo Lee");
   await page.getByLabel("Email").fill("jo@");
@@ -47,7 +47,7 @@ test.fail("REQ-3.4: registering with an invalid email is refused", { annotation:
   await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
 });
 
-test.fail("REQ-3.5: registering with an empty name is refused", { annotation: { type: "expected to fail", description: "Milestone 2 slice 2 builds registration" } }, async ({ page }) => {
+test("REQ-3.5: registering with an empty name is refused", async ({ page }) => {
   await page.goto("/register");
   await page.getByLabel("Name").fill("");
   await page.getByLabel("Email").fill("jo@example.com");

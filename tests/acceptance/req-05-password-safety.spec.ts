@@ -13,7 +13,7 @@ test.afterEach(() => {
   resetStoreTime();
 });
 
-test.fail("REQ-5.2: 10 wrong passwords lock out the connection and show the minutes remaining", { annotation: { type: "expected to fail", description: "Milestone 2 slice 3 builds password-guessing lockout" } }, async ({ browser, page }) => {
+test("REQ-5.2: 10 wrong passwords lock out the connection and show the minutes remaining", async ({ browser, page }) => {
   setStoreTime(new Date());
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
   await logOut(page);
@@ -35,7 +35,7 @@ test.fail("REQ-5.2: 10 wrong passwords lock out the connection and show the minu
   }
 });
 
-test.fail("REQ-5.3: a lockout on one connection does not block logging in from another connection", { annotation: { type: "expected to fail", description: "Milestone 2 slice 3 builds password-guessing lockout" } }, async ({ browser, page }) => {
+test("REQ-5.3: a lockout on one connection does not block logging in from another connection", async ({ browser, page }) => {
   setStoreTime(new Date());
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
   await logOut(page);
@@ -60,7 +60,7 @@ test.fail("REQ-5.3: a lockout on one connection does not block logging in from a
   }
 });
 
-test.fail("REQ-5.4: 10 wrong passwords for an unknown email trigger the same lockout", { annotation: { type: "expected to fail", description: "Milestone 2 slice 3 builds password-guessing lockout" } }, async ({ browser }) => {
+test("REQ-5.4: 10 wrong passwords for an unknown email trigger the same lockout", async ({ browser }) => {
   setStoreTime(new Date());
   const context = await browser.newContext({ extraHTTPHeaders: { "x-real-ip": uniqueTestIp() } });
   try {

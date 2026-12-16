@@ -7,7 +7,7 @@ test.beforeEach(() => {
   setUpStore();
 });
 
-test.fail("REQ-7.1: profile shows name, email and a note when no address is saved", { annotation: { type: "expected to fail", description: "Milestone 2 slice 4 builds profile page" } }, async ({ page }) => {
+test("REQ-7.1: profile shows name, email and a note when no address is saved", async ({ page }) => {
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
 
   await page.goto("/profile");
@@ -16,7 +16,7 @@ test.fail("REQ-7.1: profile shows name, email and a note when no address is save
   await expect(page.getByText("No address saved yet.")).toBeVisible();
 });
 
-test.fail("REQ-7.2: saving a new name and address persists on later visits and prefills checkout", { annotation: { type: "expected to fail", description: "Milestone 2 slice 4 builds profile page" } }, async ({ page }) => {
+test("REQ-7.2: saving a new name and address persists on later visits and prefills checkout", async ({ page }) => {
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
 
   await page.goto("/profile");
@@ -26,6 +26,7 @@ test.fail("REQ-7.2: saving a new name and address persists on later visits and p
   await page.getByLabel("City").fill(FUNATSU_ADDRESS.city);
   await page.getByLabel("Street address").fill(FUNATSU_ADDRESS.street);
   await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText(FUNATSU_ADDRESS.shown)).toBeVisible();
 
   await page.reload();
   await expect(page.getByLabel("Name")).toHaveValue("Jo Park");
@@ -39,7 +40,7 @@ test.fail("REQ-7.2: saving a new name and address persists on later visits and p
   await expect(page.getByLabel("Street address")).toHaveValue(FUNATSU_ADDRESS.street);
 });
 
-test.fail("REQ-7.3: changing only the name when no address is saved keeps no saved address", { annotation: { type: "expected to fail", description: "Milestone 2 slice 4 builds profile page" } }, async ({ page }) => {
+test("REQ-7.3: changing only the name when no address is saved keeps no saved address", async ({ page }) => {
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
 
   await page.goto("/profile");
@@ -50,7 +51,7 @@ test.fail("REQ-7.3: changing only the name when no address is saved keeps no sav
   await expect(page.getByText("No address saved yet.")).toBeVisible();
 });
 
-test.fail("REQ-7.4: empty name or incomplete address saves nothing and tells which entry is missing", { annotation: { type: "expected to fail", description: "Milestone 2 slice 4 builds profile page" } }, async ({ page }) => {
+test("REQ-7.4: empty name or incomplete address saves nothing and tells which entry is missing", async ({ page }) => {
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
 
   await page.goto("/profile");

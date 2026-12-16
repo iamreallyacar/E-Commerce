@@ -13,8 +13,7 @@ test.afterEach(() => {
   resetStoreTime();
 });
 
-// Milestone 8 adds the 03:55/04:05 demo reset check once the daily reset exists.
-test.fail("SYS-5: 10 failed logins within 15 minutes lock out that email and address, counting down the minutes left", { annotation: { type: "expected to fail", description: "Milestone 2 slice 3 builds password-guessing lockout" } }, async ({ browser, page }) => {
+test("SYS-5: 10 failed logins within 15 minutes lock out that email and address, counting down the minutes left", async ({ browser, page }) => {
   setStoreTime(new Date());
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
   await logOut(page);
@@ -38,7 +37,7 @@ test.fail("SYS-5: 10 failed logins within 15 minutes lock out that email and add
   }
 });
 
-test.fail("SYS-5: a lockout on one address does not block another address, and ends after 15 minutes and 1 second", { annotation: { type: "expected to fail", description: "Milestone 2 slice 3 builds password-guessing lockout" } }, async ({ browser, page }) => {
+test("SYS-5: a lockout on one address does not block another address, and ends after 15 minutes and 1 second", async ({ browser, page }) => {
   setStoreTime(new Date());
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
   await logOut(page);
@@ -67,7 +66,7 @@ test.fail("SYS-5: a lockout on one address does not block another address, and e
   }
 });
 
-test.fail("SYS-5: a successful login clears the failed-login count", { annotation: { type: "expected to fail", description: "Milestone 2 slice 3 builds password-guessing lockout" } }, async ({ browser, page }) => {
+test("SYS-5: a successful login clears the failed-login count", async ({ browser, page }) => {
   setStoreTime(new Date());
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
   await logOut(page);
@@ -93,7 +92,7 @@ test.fail("SYS-5: a successful login clears the failed-login count", { annotatio
   }
 });
 
-test.fail("SYS-5: failed logins differing only in email capitals count toward the same lockout", { annotation: { type: "expected to fail", description: "Milestone 2 slice 3 builds password-guessing lockout" } }, async ({ browser, page }) => {
+test("SYS-5: failed logins differing only in email capitals count toward the same lockout", async ({ browser, page }) => {
   setStoreTime(new Date());
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
   await logOut(page);
@@ -117,7 +116,7 @@ test.fail("SYS-5: failed logins differing only in email capitals count toward th
   }
 });
 
-test.fail("SYS-5: 10 failed logins for an email with no account get the same lockout message", { annotation: { type: "expected to fail", description: "Milestone 2 slice 3 builds password-guessing lockout" } }, async ({ browser }) => {
+test("SYS-5: 10 failed logins for an email with no account get the same lockout message", async ({ browser }) => {
   setStoreTime(new Date());
   const contextA = await browser.newContext({ extraHTTPHeaders: { "x-real-ip": uniqueTestIp() } });
   try {

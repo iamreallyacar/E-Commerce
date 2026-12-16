@@ -15,7 +15,7 @@ test.afterEach(() => {
   resetStoreTime();
 });
 
-test.fail("SYS-3: a login is still active 6 days later in the same browser", { annotation: { type: "expected to fail", description: "Milestone 2 slice 4 builds profile page and 7-day login expiry" } }, async ({ page }) => {
+test("SYS-3: a login is still active 6 days later in the same browser", async ({ page }) => {
   setStoreTime(new Date());
   await logIn(page, DEMO_CUSTOMER.email, DEMO_CUSTOMER.password);
 
@@ -26,7 +26,7 @@ test.fail("SYS-3: a login is still active 6 days later in the same browser", { a
   await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
 });
 
-test.fail("SYS-3: a login ends 7 days and 1 minute after logging in even if used on day 6", { annotation: { type: "expected to fail", description: "Milestone 2 slice 4 builds profile page and 7-day login expiry" } }, async ({ page }) => {
+test("SYS-3: a login ends 7 days and 1 minute after logging in even if used on day 6", async ({ page }) => {
   setStoreTime(new Date());
   await logIn(page, DEMO_CUSTOMER.email, DEMO_CUSTOMER.password);
 

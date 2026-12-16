@@ -4,7 +4,6 @@ import { FUNATSU_ADDRESS } from "./starting-data";
 export async function logIn(page: Page, email: string, password: string): Promise<void> {
   await page.goto("/login");
   await submitLogin(page, email, password);
-  // Waiting for the header keeps the next page load from cancelling the login action.
   await expect(page.getByText(/^Logged in as /)).toBeVisible();
 }
 

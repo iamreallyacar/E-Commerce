@@ -24,6 +24,14 @@ export function startingData(publicAddress: string): StartingData {
         role: "customer",
         savedAddress: null,
       },
+      {
+        id: "acct-demo-staff",
+        name: "Hana Sato",
+        email: "staff@demo.hoshizora.example",
+        password: "campfire-demo-1",
+        role: "staff",
+        savedAddress: null,
+      },
     ],
     categories: [{ id: "cat-cooking", name: "Cooking" }],
     products: [

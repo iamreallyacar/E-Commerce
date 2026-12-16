@@ -13,7 +13,7 @@ test.afterEach(() => {
   resetStoreTime();
 });
 
-test.fail("REQ-4.1: logging in with email ignoring capitals shows the account name", { annotation: { type: "expected to fail", description: "Milestone 2 slice 2 builds registration and logout" } }, async ({ page }) => {
+test("REQ-4.1: logging in with email ignoring capitals shows the account name", async ({ page }) => {
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
   await logOut(page);
 
@@ -21,7 +21,7 @@ test.fail("REQ-4.1: logging in with email ignoring capitals shows the account na
   await expect(page.getByText("Logged in as Jo Lee")).toBeVisible();
 });
 
-test.fail("REQ-4.2: wrong password and unknown email show the same message", { annotation: { type: "expected to fail", description: "Milestone 2 slice 2 builds registration and logout" } }, async ({ page }) => {
+test("REQ-4.2: wrong password and unknown email show the same message", async ({ page }) => {
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
   await logOut(page);
 
@@ -35,7 +35,7 @@ test.fail("REQ-4.2: wrong password and unknown email show the same message", { a
   await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
 });
 
-test.fail("REQ-4.5: a customer who logged in 6 days ago is still logged in", { annotation: { type: "expected to fail", description: "Milestone 2 slice 4 builds profile page and 7-day login expiry" } }, async ({ page }) => {
+test("REQ-4.5: a customer who logged in 6 days ago is still logged in", async ({ page }) => {
   setStoreTime(new Date());
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
 
@@ -45,7 +45,7 @@ test.fail("REQ-4.5: a customer who logged in 6 days ago is still logged in", { a
   await expect(page.getByText("Logged in as Jo Lee")).toBeVisible();
 });
 
-test.fail("REQ-4.6: a customer who logged in 8 days ago is asked to log in again", { annotation: { type: "expected to fail", description: "Milestone 2 slice 4 builds profile page and 7-day login expiry" } }, async ({ page }) => {
+test("REQ-4.6: a customer who logged in 8 days ago is asked to log in again", async ({ page }) => {
   setStoreTime(new Date());
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
 

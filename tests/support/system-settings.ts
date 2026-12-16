@@ -1,11 +1,14 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 if (existsSync(".env")) {
   process.loadEnvFile(".env");
 }
 
 export const SYSTEM_TEST_PORT = 3100;
+export const SYSTEM_TEST_CLOCK_FILE = join(tmpdir(), "hcs-system-test-clock.txt");
 const DEFAULT_SYSTEM_TEST_DATABASE_URL = "postgresql://hcs:hcs-local-only@127.0.0.1:54329/hcs_system";
 
 function requireEnvironmentValue(name: string): string {
@@ -36,6 +39,7 @@ export interface StoreSettings {
   STRIPE_SECRET_KEY: string;
   STRIPE_WEBHOOK_SECRET: string;
   PUBLIC_ADDRESS: string;
+  TEST_CLOCK_FILE: string;
 }
 
 export function systemTestStoreSettings(): StoreSettings {
@@ -45,5 +49,6 @@ export function systemTestStoreSettings(): StoreSettings {
     STRIPE_SECRET_KEY: stripeSecretKey,
     STRIPE_WEBHOOK_SECRET: stripeNoticeSigningSecret(stripeSecretKey),
     PUBLIC_ADDRESS: `http://localhost:${String(SYSTEM_TEST_PORT)}`,
+    TEST_CLOCK_FILE: SYSTEM_TEST_CLOCK_FILE,
   };
 }

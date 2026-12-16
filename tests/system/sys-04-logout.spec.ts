@@ -7,8 +7,7 @@ test.beforeEach(() => {
   setUpStore();
 });
 
-// Milestone 6 adds the order history replay check once /orders exists.
-test.fail("SYS-4: logging out ends the login so the browser and a replayed cookie are treated as a visitor", { annotation: { type: "expected to fail", description: "Milestone 2 slice 4 builds profile page" } }, async ({ browser, context, page }) => {
+test("SYS-4: logging out ends the login so the browser and a replayed cookie are treated as a visitor", async ({ browser, context, page }) => {
   await logIn(page, DEMO_CUSTOMER.email, DEMO_CUSTOMER.password);
   const cookies = await context.cookies();
   const loginCookie = cookies.find((cookie) => cookie.name === "hcs_login");

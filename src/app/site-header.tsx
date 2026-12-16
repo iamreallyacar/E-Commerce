@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { logOutFromHeader } from "@/app/login/actions";
 import { whoIsAsking } from "@/pages-support/who-is-asking";
 
 export function SiteHeader() {
@@ -19,19 +20,34 @@ async function WhoIsLoggedIn() {
   const viewer = await whoIsAsking();
   if (viewer === null) {
     return (
-      <Link href="/login" className="underline">
-        Log in
-      </Link>
+      <div className="flex items-center gap-4">
+        <Link href="/login" className="underline">
+          Log in
+        </Link>
+        <Link href="/register" className="underline">
+          Register
+        </Link>
+      </div>
     );
   }
   return (
     <div className="flex items-center gap-4">
       {viewer.role === "customer" && (
-        <Link href="/cart" className="underline">
-          Cart
-        </Link>
+        <>
+          <Link href="/cart" className="underline">
+            Cart
+          </Link>
+          <Link href="/profile" className="underline">
+            Profile
+          </Link>
+        </>
       )}
       <span>Logged in as {viewer.name}</span>
+      <form action={logOutFromHeader}>
+        <button type="submit" className="underline">
+          Log out
+        </button>
+      </form>
     </div>
   );
 }

@@ -20,8 +20,12 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
 }
 
 async function LoginFormForVisitors({ searchParams }: LoginPageProps) {
-  if ((await whoIsAsking())?.role === "customer") {
+  const viewer = await whoIsAsking();
+  if (viewer?.role === "customer") {
     redirect("/");
+  }
+  if (viewer?.role === "staff") {
+    redirect("/staff");
   }
   const { next } = await searchParams;
   return <LoginForm nextPath={safeReturnPath(next)} />;

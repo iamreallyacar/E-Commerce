@@ -1,5 +1,5 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { database, disconnectDatabase, inTransaction, now, settings } from "@/environment";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { database, disconnectDatabase, inTransaction, now, resetTestClock, setTestClock, settings } from "@/environment";
 import { INTEGRATION_TEST_DATABASE_URL } from "../support/integration-database";
 
 const PROBE_TABLE = "con22_transaction_probe";
@@ -15,6 +15,10 @@ describe("CON-22 Any component → Environment", () => {
   beforeAll(async () => {
     await database().$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS ${PROBE_TABLE} (note text NOT NULL)`);
     await database().$executeRawUnsafe(`TRUNCATE ${PROBE_TABLE}`);
+  });
+
+  afterEach(() => {
+    resetTestClock();
   });
 
   afterAll(async () => {
@@ -67,6 +71,15 @@ describe("CON-22 Any component → Environment", () => {
     expect(time).toBeLessThanOrEqual(Date.now());
   });
 
-  // Added for milestone 2 (Accounts).
-  it.todo("moving the test clock makes now() return the moved time, and resetting it returns to the real clock");
+  it("moving the test clock makes now() return the moved time, and resetting it returns to the real clock", () => {
+    const target = new Date("2030-01-02T03:04:05.000Z");
+    setTestClock(target);
+    expect(now().toISOString()).toBe(target.toISOString());
+
+    resetTestClock();
+    const before = Date.now();
+    const current = now().getTime();
+    expect(current).toBeGreaterThanOrEqual(before);
+    expect(current).toBeLessThanOrEqual(Date.now());
+  });
 });

@@ -7,8 +7,7 @@ test.beforeEach(() => {
   setUpStore();
 });
 
-// Milestone 7 extends this check to every staff page once they exist.
-test.fail("SYS-7: the staff overview offers no way to create a staff account or change an account's role", { annotation: { type: "expected to fail", description: "Milestone 2 slice 1 builds the demo staff account and empty staff overview" } }, async ({ page }) => {
+test("SYS-7: the staff overview offers no way to create a staff account or change an account's role", async ({ page }) => {
   await logIn(page, DEMO_STAFF.email, DEMO_STAFF.password);
   await page.goto("/staff");
   await expect(page).toHaveURL(/\/staff$/);
@@ -18,7 +17,7 @@ test.fail("SYS-7: the staff overview offers no way to create a staff account or 
   await expect(page.getByLabel(/role/i)).toHaveCount(0);
 });
 
-test.fail("SYS-7: staff accounts cannot shop and are refused on customer-only pages", { annotation: { type: "expected to fail", description: "Milestone 2 slice 4 builds profile page" } }, async ({ page }) => {
+test("SYS-7: staff accounts cannot shop and are refused on customer-only pages", async ({ page }) => {
   await logIn(page, DEMO_STAFF.email, DEMO_STAFF.password);
 
   await page.goto(`/products/${TITANIUM_MUG.id}`);

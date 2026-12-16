@@ -7,8 +7,7 @@ test.beforeEach(() => {
   setUpStore();
 });
 
-// Milestone 7 extends this check to every staff page once they exist.
-test.fail("SYS-6: an account's password never appears in the staff overview or its responses", { annotation: { type: "expected to fail", description: "Milestone 2 slice 2 builds registration" } }, async ({ page }) => {
+test("SYS-6: an account's password never appears in the staff overview or its responses", async ({ page }) => {
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
   await logOut(page);
   await logIn(page, DEMO_STAFF.email, DEMO_STAFF.password);
@@ -21,7 +20,6 @@ test.fail("SYS-6: an account's password never appears in the staff overview or i
         responseBodies.push(await response.text());
       }
     } catch {
-      // Ignore responses whose body is unavailable after navigation.
     }
   });
 

@@ -26,3 +26,14 @@ model Login {
 
   @@map("login")
 }
+
+model LoginLockout {
+  email       String
+  connection  String
+  failedCount Int       @map("failed_count")
+  windowStart DateTime  @map("window_start") @db.Timestamptz
+  lockedUntil DateTime? @map("locked_until") @db.Timestamptz
+
+  @@id([email, connection])
+  @@map("login_lockout")
+}

@@ -10,7 +10,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
   return (
     <form action={formAction} noValidate className="flex max-w-sm flex-col gap-4">
       <input type="hidden" name="next" value={nextPath} />
-      {state.message !== null && (
+      {!pending && state.message !== null && (
         <p role="alert" className="text-red-700">
           {state.message}
         </p>

@@ -7,7 +7,7 @@ test.beforeEach(() => {
   setUpStore();
 });
 
-test.fail("SYS-8: profile shows name, read-only email and no saved address", { annotation: { type: "expected to fail", description: "Milestone 2 slice 4 builds profile page" } }, async ({ page }) => {
+test("SYS-8: profile shows name, read-only email and no saved address", async ({ page }) => {
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
 
   await page.goto("/profile");
@@ -17,7 +17,7 @@ test.fail("SYS-8: profile shows name, read-only email and no saved address", { a
   await expect(page.getByRole("textbox", { name: "Email" })).toHaveCount(0);
 });
 
-test.fail("SYS-8: saving name and address persists across logins and prefills checkout", { annotation: { type: "expected to fail", description: "Milestone 2 slice 4 builds profile page" } }, async ({ page }) => {
+test("SYS-8: saving name and address persists across logins and prefills checkout", async ({ page }) => {
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
 
   await page.goto("/profile");
@@ -43,7 +43,7 @@ test.fail("SYS-8: saving name and address persists across logins and prefills ch
   await expect(page.getByLabel("Street address")).toHaveValue(FUNATSU_ADDRESS.street);
 });
 
-test.fail("SYS-8: saving only the name keeps no saved address", { annotation: { type: "expected to fail", description: "Milestone 2 slice 4 builds profile page" } }, async ({ page }) => {
+test("SYS-8: saving only the name keeps no saved address", async ({ page }) => {
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
 
   await page.goto("/profile");
@@ -54,7 +54,7 @@ test.fail("SYS-8: saving only the name keeps no saved address", { annotation: { 
   await expect(page.getByText("No address saved yet.")).toBeVisible();
 });
 
-test.fail("SYS-8: empty name or incomplete address saves nothing and shows SYS-40 messages", { annotation: { type: "expected to fail", description: "Milestone 2 slice 4 builds profile page" } }, async ({ page }) => {
+test("SYS-8: empty name or incomplete address saves nothing and shows SYS-40 messages", async ({ page }) => {
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
 
   await page.goto("/profile");

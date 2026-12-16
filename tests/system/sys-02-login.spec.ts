@@ -7,7 +7,7 @@ test.beforeEach(() => {
   setUpStore();
 });
 
-test.fail("SYS-2: logging in with capitals in the email logs the customer in", { annotation: { type: "expected to fail", description: "Milestone 2 slice 2 builds registration and logout" } }, async ({ page }) => {
+test("SYS-2: logging in with capitals in the email logs the customer in", async ({ page }) => {
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
   await logOut(page);
 
@@ -15,7 +15,7 @@ test.fail("SYS-2: logging in with capitals in the email logs the customer in", {
   await expect(page.getByText("Logged in as Jo Lee")).toBeVisible();
 });
 
-test.fail("SYS-2: wrong password, unknown email and badly formed email all show the same refusal", { annotation: { type: "expected to fail", description: "Milestone 2 slice 2 builds registration and logout" } }, async ({ page }) => {
+test("SYS-2: wrong password, unknown email and badly formed email all show the same refusal", async ({ page }) => {
   await register(page, "Jo Lee", "jo@example.com", "kettle-tea-42");
   await logOut(page);
 
@@ -33,7 +33,7 @@ test.fail("SYS-2: wrong password, unknown email and badly formed email all show 
   await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
 });
 
-test.fail("SYS-2: logging in with the starting staff account opens the staff overview", { annotation: { type: "expected to fail", description: "Milestone 2 slice 1 builds the demo staff account and empty staff overview" } }, async ({ page }) => {
+test("SYS-2: logging in with the starting staff account opens the staff overview", async ({ page }) => {
   await logIn(page, DEMO_STAFF.email, DEMO_STAFF.password);
 
   await expect(page).toHaveURL(/\/staff$/);

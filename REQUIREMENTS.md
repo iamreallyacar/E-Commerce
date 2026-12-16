@@ -41,12 +41,12 @@ Build an online store for **Hoshizora Camp Supply**, a fictional small camping s
 
 ## Accounts
 
-- [ ] Register a customer account (name, unique case-insensitive email, password >= 8 chars, validation errors)
-- [ ] Log in (case-insensitive email, generic error on wrong email/password, 7-day session persistence) and log out
-- [ ] Require login for profile and order history
-- [ ] Password safety: never display passwords in staff tools; 15-minute lockout after 10 wrong attempts per email+connection (same behavior for non-existent emails)
-- [ ] Staff accounts: only staff can open staff tools; staff cannot shop (no cart/checkout/profile, visitor cart emptied on staff login); no UI to create/promote staff
-- [ ] Customer profile: view and edit name and optional saved shipping address with validation
+- [x] Register a customer account (name, unique case-insensitive email, password >= 8 chars, validation errors)
+- [x] Log in (case-insensitive email, generic error on wrong email/password, 7-day session persistence) and log out
+- [x] Require login for profile and order history
+- [x] Password safety: never display passwords in staff tools; 15-minute lockout after 10 wrong attempts per email+connection (same behavior for non-existent emails)
+- [x] Staff accounts: only staff can open staff tools; staff cannot shop (no cart/checkout/profile, visitor cart emptied on staff login); no UI to create/promote staff
+- [x] Customer profile: view and edit name and optional saved shipping address with validation
 
 ## Catalogue
 
