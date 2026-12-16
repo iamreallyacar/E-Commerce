@@ -5,6 +5,13 @@ export const DEMO_CUSTOMER = {
   password: "lakeside-demo-1",
 } as const;
 
+export const DEMO_STAFF = {
+  id: "acct-demo-staff",
+  name: "Hana Sato",
+  email: "staff@demo.hoshizora.example",
+  password: "campfire-demo-1",
+} as const;
+
 export const COOKING = { id: "cat-cooking", name: "Cooking" } as const;
 
 export const TITANIUM_MUG = {

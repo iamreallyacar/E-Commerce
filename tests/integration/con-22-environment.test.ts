@@ -66,4 +66,7 @@ describe("CON-22 Any component → Environment", () => {
     expect(time).toBeGreaterThanOrEqual(before);
     expect(time).toBeLessThanOrEqual(Date.now());
   });
+
+  // Added for milestone 2 (Accounts).
+  it.todo("moving the test clock makes now() return the moved time, and resetting it returns to the real clock");
 });

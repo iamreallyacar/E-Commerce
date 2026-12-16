@@ -26,4 +26,8 @@ describe("CON-17 Demo → Accounts", () => {
     const later = await logIn(DEMO_CUSTOMER.email, DEMO_CUSTOMER.password);
     expect(later.ok && later.account.id).toBe(DEMO_CUSTOMER.id);
   });
+
+  // Added for milestone 2 (Accounts).
+  it.todo("loading the starting accounts includes the demo staff account, which can log in with role staff");
+  it.todo("loading the starting accounts keeps failed-login counts, so a locked-out address stays locked out after a reset");
 });

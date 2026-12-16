@@ -3,10 +3,34 @@ import { FUNATSU_ADDRESS } from "./starting-data";
 
 export async function logIn(page: Page, email: string, password: string): Promise<void> {
   await page.goto("/login");
+  await submitLogin(page, email, password);
+  // Waiting for the header keeps the next page load from cancelling the login action.
+  await expect(page.getByText(/^Logged in as /)).toBeVisible();
+}
+
+export async function submitLogin(page: Page, email: string, password: string): Promise<void> {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Log in" }).click();
-  await expect(page.getByText(/^Logged in as /)).toBeVisible();
+}
+
+export async function register(page: Page, name: string, email: string, password: string): Promise<void> {
+  await page.goto("/register");
+  await page.getByLabel("Name").fill(name);
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Register" }).click();
+  await expect(page.getByText(`Logged in as ${name}`)).toBeVisible();
+}
+
+export async function logOut(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Log out" }).click();
+  await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
+}
+
+export function uniqueTestIp(): string {
+  const octet = (): number => Math.floor(Math.random() * 254) + 1;
+  return `10.${String(octet())}.${String(octet())}.${String(octet())}`;
 }
 
 export async function addToCart(page: Page, productName: string): Promise<void> {
