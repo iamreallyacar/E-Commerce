@@ -4,11 +4,11 @@ import { cartForPaying, type CheckedCart } from "@/cart";
 import { inTransaction, now, type DatabaseClient } from "@/environment";
 import { openPaymentPage } from "@/payments";
 import { holdUnits } from "@/stock";
+import { cancelPriorPendingOrders, expirePendingOrders, PAYMENT_HOLD_MS } from "./expiry";
 import { generateOrderNumber } from "./order-numbers";
 import type { ShippingAddress } from "./types";
 
 const PAYING_TIME_LIMIT_MS = 20_000;
-const PAYMENT_HOLD_MS = 30 * 60 * 1000;
 const PAYING_LOCK_KEY = 46_025n;
 const MAX_NUMBER_ATTEMPTS = 5;
 
@@ -64,10 +64,13 @@ async function insertOrderWithUniqueNumber(
 }
 
 export async function startPaying(request: StartPayingRequest): Promise<StartPayingOutcome> {
+  await expirePendingOrders();
   try {
     return await inTransaction(
       async (transaction) => {
         await transaction.$executeRaw`SELECT pg_advisory_xact_lock_shared(${PAYING_LOCK_KEY})`;
+
+        await cancelPriorPendingOrders(transaction, request.customerId);
 
         const cart = await cartForPaying(transaction, request.customerId);
         if (!cart.canCheckOut) {

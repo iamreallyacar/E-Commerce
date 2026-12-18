@@ -7,8 +7,8 @@ if (existsSync(".env")) {
   process.loadEnvFile(".env");
 }
 
-export const SYSTEM_TEST_PORT = 3100;
-export const SYSTEM_TEST_CLOCK_FILE = join(tmpdir(), "hcs-system-test-clock.txt");
+export const SYSTEM_TEST_PORT = Number(process.env.SYSTEM_TEST_PORT ?? "3100");
+export const SYSTEM_TEST_CLOCK_FILE = process.env.SYSTEM_TEST_CLOCK_FILE ?? join(tmpdir(), "hcs-system-test-clock.txt");
 const DEFAULT_SYSTEM_TEST_DATABASE_URL = "postgresql://hcs:hcs-local-only@127.0.0.1:54329/hcs_system";
 
 function requireEnvironmentValue(name: string): string {

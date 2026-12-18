@@ -33,13 +33,16 @@ flowchart LR
     demo --> environment
     demo --> orders
     demo --> stock
+    instrumentation --> demo
     instrumentation --> environment
+    instrumentation --> orders
     orders --> accounts
     orders --> cart
     orders --> environment
     orders --> payments
     orders --> stock
     pages_support --> accounts
+    pages_support --> cart
     pages_support --> orders
     payments --> environment
     stock --> environment

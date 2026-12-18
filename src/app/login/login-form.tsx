@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { logInFromForm, type LoginFormState } from "./actions";
 
@@ -26,6 +27,15 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
       <button type="submit" disabled={pending} className="rounded bg-stone-800 p-2 text-white disabled:opacity-60">
         Log in
       </button>
+      <p className="text-sm text-stone-600">
+        New customer?{" "}
+        <Link
+          href={nextPath !== "/" ? `/register?next=${encodeURIComponent(nextPath)}` : "/register"}
+          className="underline"
+        >
+          Create an account
+        </Link>
+      </p>
     </form>
   );
 }

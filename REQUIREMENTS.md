@@ -65,25 +65,25 @@ Build an online store for **Hoshizora Camp Supply**, a fictional small camping s
 
 ## Checkout & Orders
 
-- [ ] Require login and non-empty cart to check out (redirect to login/register and continue with merged cart)
-- [ ] Pre-fill checkout address from saved profile address without overwriting saved profile on one-off edits; validate postcode and Japanese prefecture
-- [ ] Review step showing items, quantities, prices, total (no shipping/tax), and address; allow going back to edit
-- [ ] Test payments only: declined test card keeps cart and shows failure; non-test card refused; unreachable payment service holds no stock and keeps cart
-- [ ] Stock holds: hold units for 30 minutes on Pay; cancel unpaid order and release holds after 30 minutes (unless payment already completed at minute 29); cancel prior pending order when starting a new payment
-- [ ] Confirmation page shows "payment being confirmed" before webhook arrives and "paid" once accepted
-- [ ] Customer order history (newest first, paid/shipped/delivered only, hides pending/cancelled, snapshots product name/price/address, blocks viewing others' orders)
-- [ ] Order status transitions: staff can only move `paid -> shipped -> delivered` one step at a time
+- [x] Require login and non-empty cart to check out (redirect to login/register and continue with merged cart)
+- [x] Pre-fill checkout address from saved profile address without overwriting saved profile on one-off edits; validate postcode and Japanese prefecture
+- [x] Review step showing items, quantities, prices, total (no shipping/tax), and address; allow going back to edit
+- [x] Test payments only: declined test card keeps cart and shows failure; non-test card refused; unreachable payment service holds no stock and keeps cart
+- [x] Stock holds: hold units for 30 minutes on Pay; cancel unpaid order and release holds after 30 minutes (unless payment already completed at minute 29); cancel prior pending order when starting a new payment
+- [x] Confirmation page shows "payment being confirmed" before webhook arrives and "paid" once accepted
+- [x] Customer order history (newest first, paid/shipped/delivered only, hides pending/cancelled, snapshots product name/price/address, blocks viewing others' orders)
+- [x] Order status transitions: staff can only move `paid -> shipped -> delivered` one step at a time
 
 ## Staff Tools
 
-- [ ] Manage products: add, edit (refuse stock below held count, min price ¥50, validation), take off sale / put back on sale
-- [ ] Manage categories: add (case-insensitive unique), rename, delete (refuse if any products belong to it, including off-sale)
-- [ ] Manage orders: list all orders newest first, filter by status, view full order + customer details, advance status
-- [ ] Staff overview: total revenue and order count (paid/shipped/delivered only) and low-stock list (on-sale products with <= 5 in stock)
+- [x] Manage products: add, edit (refuse stock below held count, min price ¥50, validation), take off sale / put back on sale
+- [x] Manage categories: add (case-insensitive unique), rename, delete (refuse if any products belong to it, including off-sale)
+- [x] Manage orders: list all orders newest first, filter by status, view full order + customer details, advance status
+- [x] Staff overview: total revenue and order count (paid/shipped/delivered only) and low-stock list (on-sale products with <= 5 in stock)
 
 ## Quality & Live Demo
 
-- [ ] Clear inline validation errors without losing user input
-- [ ] Responsive layout at 360px (phone) and 1366px (laptop) with no horizontal scrolling
+- [x] Clear inline validation errors without losing user input
+- [x] Responsive layout at 360px (phone) and 1366px (laptop) with no horizontal scrolling
 - [x] Full demo seed (>= 30 products in >= 5 categories, >= 2 low stock, >= 1 out of stock, demo customer & staff accounts)
-- [ ] Automatic 24-hour demo reset (restores starting data, clears new accounts/sessions/pending orders, preserves visitor browser cart and marks removed products unavailable)
+- [x] Automatic 24-hour demo reset (restores starting data, clears new accounts/sessions/pending orders, preserves visitor browser cart and marks removed products unavailable)

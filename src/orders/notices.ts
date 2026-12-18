@@ -1,7 +1,7 @@
 import { emptyCart } from "@/cart";
 import { inTransaction, now } from "@/environment";
 import { verifyNotice } from "@/payments";
-import { sellHeldUnits } from "@/stock";
+import { releaseHeldUnits, sellHeldUnits } from "@/stock";
 
 const NOTICE_TIME_LIMIT_MS = 5_000;
 
@@ -16,7 +16,7 @@ export async function acceptPaymentNotice(body: string, signature: string): Prom
     return { ok: true };
   }
 
-  const { orderNumber } = verified.notice;
+  const { kind, orderNumber } = verified.notice;
   await inTransaction(
     async (transaction) => {
       const rows = await transaction.$queryRaw<{ id: string; customer_id: string; status: string }[]>`
@@ -27,6 +27,15 @@ export async function acceptPaymentNotice(body: string, signature: string): Prom
       `;
       const row = rows[0];
       if (row === undefined || row.status !== "pending") {
+        return;
+      }
+
+      if (kind === "order-expired") {
+        await transaction.order.update({
+          where: { id: row.id },
+          data: { status: "cancelled" },
+        });
+        await releaseHeldUnits(transaction, row.id);
         return;
       }
 

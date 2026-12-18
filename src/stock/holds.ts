@@ -81,3 +81,7 @@ export async function sellHeldUnits(transaction: DatabaseClient, orderId: string
 
   await transaction.hold.deleteMany({ where: { orderId } });
 }
+
+export async function releaseHeldUnits(transaction: DatabaseClient, orderId: string): Promise<void> {
+  await transaction.hold.deleteMany({ where: { orderId } });
+}

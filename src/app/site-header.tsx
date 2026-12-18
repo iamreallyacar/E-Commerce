@@ -25,7 +25,7 @@ async function WhoIsLoggedIn() {
   const viewer = await whoIsAsking();
   if (viewer === null) {
     return (
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         <Link href="/cart" className="underline">
           Cart
         </Link>
@@ -39,16 +39,24 @@ async function WhoIsLoggedIn() {
     );
   }
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex flex-wrap items-center gap-4">
       {viewer.role === "customer" && (
         <>
           <Link href="/cart" className="underline">
             Cart
           </Link>
+          <Link href="/orders" className="underline">
+            Orders
+          </Link>
           <Link href="/profile" className="underline">
             Profile
           </Link>
         </>
+      )}
+      {viewer.role === "staff" && (
+        <Link href="/staff" className="underline">
+          Manage store
+        </Link>
       )}
       <span>Logged in as {viewer.name}</span>
       <form action={logOutFromHeader}>

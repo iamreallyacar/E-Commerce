@@ -49,7 +49,10 @@ function localStoreServers() {
   return [
     {
       name: "store",
-      command: `npm run build && npm run start -- --port ${String(SYSTEM_TEST_PORT)}`,
+      command:
+        process.env.PLAYWRIGHT_SKIP_BUILD === "1"
+          ? `npx prisma migrate deploy && npm run start -- --port ${String(SYSTEM_TEST_PORT)}`
+          : `npm run build && npm run start -- --port ${String(SYSTEM_TEST_PORT)}`,
       url: localStoreAddress,
       env: { ...storeSettings },
       reuseExistingServer: false,
