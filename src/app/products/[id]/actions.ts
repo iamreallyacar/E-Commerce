@@ -1,7 +1,15 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { addToCart } from "@/cart";
+import { addToCart, addToVisitorCart } from "@/cart";
+import { settings } from "@/environment";
+import {
+  parseVisitorCartCookie,
+  serializeVisitorCartCookie,
+  VISITOR_CART_COOKIE_NAME,
+  visitorCartCookieOptions,
+} from "@/pages-support/visitor-cart-cookie";
 import { whoIsAsking } from "@/pages-support/who-is-asking";
 
 export interface AddToCartState {
@@ -11,7 +19,21 @@ export interface AddToCartState {
 export async function addToCartFromProduct(productId: string): Promise<AddToCartState> {
   const viewer = await whoIsAsking();
   if (viewer === null) {
-    redirect("/login");
+    const cookieStore = await cookies();
+    const visitorLines = parseVisitorCartCookie(cookieStore.get(VISITOR_CART_COOKIE_NAME)?.value);
+    const outcome = await addToVisitorCart(visitorLines, productId, 1);
+    if (outcome.ok) {
+      cookieStore.set(
+        VISITOR_CART_COOKIE_NAME,
+        serializeVisitorCartCookie(outcome.lines),
+        visitorCartCookieOptions(settings().publicAddress),
+      );
+      redirect("/cart");
+    }
+    if (outcome.refusal === "only-available") {
+      return { message: `Only ${String(outcome.available)} available.` };
+    }
+    return { message: "This product is no longer available." };
   }
   if (viewer.role !== "customer") {
     return { message: "This page is for customer accounts." };

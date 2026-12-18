@@ -1,5 +1,15 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { addToCart, customerCart } from "@/cart";
+import {
+  addToCart,
+  addToVisitorCart,
+  customerCart,
+  mergeVisitorCart,
+  removeFromCart,
+  removeFromVisitorCart,
+  updateCartQuantity,
+  updateVisitorCartQuantity,
+  visitorCart,
+} from "@/cart";
 import { resetToStartingData } from "@/demo";
 import { database, disconnectDatabase } from "@/environment";
 import { DEMO_CUSTOMER, TITANIUM_MUG } from "../support/starting-data";
@@ -90,5 +100,76 @@ describe("CON-5 Pages → Cart", () => {
     await database().product.update({ where: { id: TITANIUM_MUG.id }, data: { onSale: false } });
     const offSaleOutcome = await addToCart(DEMO_CUSTOMER.id, TITANIUM_MUG.id, 1);
     expect(offSaleOutcome).toEqual({ ok: false, refusal: "no-longer-available" });
+  });
+
+  it("updating quantity accepts positive integers within available stock and rejects invalid or over-stock values", async () => {
+    await addToCart(DEMO_CUSTOMER.id, TITANIUM_MUG.id, 1);
+
+    const updated = await updateCartQuantity(DEMO_CUSTOMER.id, TITANIUM_MUG.id, 3);
+    expect(updated.ok).toBe(true);
+    if (updated.ok) {
+      expect(updated.cart.lines[0]?.quantity).toBe(3);
+      expect(updated.cart.subtotal).toBe(TITANIUM_MUG.priceYen * 3);
+    }
+
+    expect(await updateCartQuantity(DEMO_CUSTOMER.id, TITANIUM_MUG.id, 0)).toEqual({
+      ok: false,
+      refusal: "invalid-quantity",
+    });
+    expect(await updateCartQuantity(DEMO_CUSTOMER.id, TITANIUM_MUG.id, -2)).toEqual({
+      ok: false,
+      refusal: "invalid-quantity",
+    });
+    expect(await updateCartQuantity(DEMO_CUSTOMER.id, TITANIUM_MUG.id, 1.5)).toEqual({
+      ok: false,
+      refusal: "invalid-quantity",
+    });
+    expect(await updateCartQuantity(DEMO_CUSTOMER.id, TITANIUM_MUG.id, TITANIUM_MUG.stock + 1)).toEqual({
+      ok: false,
+      refusal: "only-available",
+      available: TITANIUM_MUG.stock,
+    });
+  });
+
+  it("removing an item deletes it from the customer's cart", async () => {
+    await addToCart(DEMO_CUSTOMER.id, TITANIUM_MUG.id, 2);
+    const afterRemove = await removeFromCart(DEMO_CUSTOMER.id, TITANIUM_MUG.id);
+    expect(afterRemove).toEqual({ lines: [], subtotal: 0, canCheckOut: false });
+  });
+
+  it("visitor cart operations enforce stock/on-sale limits and merge into customer cart on login", async () => {
+    const added = await addToVisitorCart([], TITANIUM_MUG.id, 2);
+    expect(added.ok).toBe(true);
+    if (!added.ok) return;
+    expect(added.cart.subtotal).toBe(TITANIUM_MUG.priceYen * 2);
+
+    const updated = await updateVisitorCartQuantity(added.lines, TITANIUM_MUG.id, 3);
+    expect(updated.ok).toBe(true);
+    if (!updated.ok) return;
+    expect(updated.cart.lines[0]?.quantity).toBe(3);
+
+    expect(await updateVisitorCartQuantity(updated.lines, TITANIUM_MUG.id, TITANIUM_MUG.stock + 1)).toEqual({
+      ok: false,
+      refusal: "only-available",
+      available: TITANIUM_MUG.stock,
+    });
+
+    await addToCart(DEMO_CUSTOMER.id, TITANIUM_MUG.id, 1);
+    const merged = await mergeVisitorCart(DEMO_CUSTOMER.id, updated.lines);
+    expect(merged.lines[0]?.quantity).toBe(4);
+
+    const afterVisitorRemove = removeFromVisitorCart(updated.lines, TITANIUM_MUG.id);
+    expect(await visitorCart(afterVisitorRemove)).toEqual({ lines: [], subtotal: 0, canCheckOut: false });
+  });
+
+  it("merging INT4-overflowing visitor cart quantities clamps safely instead of crashing", async () => {
+    await addToCart(DEMO_CUSTOMER.id, TITANIUM_MUG.id, 1);
+    const merged = await mergeVisitorCart(DEMO_CUSTOMER.id, [
+      { productId: TITANIUM_MUG.id, quantity: 2_147_483_647 },
+      { productId: TITANIUM_MUG.id, quantity: 10 },
+    ]);
+    expect(merged.lines[0]?.quantity).toBe(2_147_483_647);
+    expect(merged.lines[0]?.problem).toEqual({ kind: "only-available", available: TITANIUM_MUG.stock });
+    expect(merged.canCheckOut).toBe(false);
   });
 });

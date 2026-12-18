@@ -28,4 +28,17 @@ describe("starting data", () => {
     const stockProductIds = data.stock.map((entry) => entry.productId).sort();
     expect(stockProductIds).toEqual(productIds);
   });
+
+  it("meets the full demo seed counts: >= 30 products, >= 5 categories, >= 2 low stock, >= 1 out of stock, customer & staff accounts", () => {
+    const data = startingData(PUBLIC_ADDRESS);
+    expect(data.products.length).toBeGreaterThanOrEqual(30);
+    expect(data.categories.length).toBeGreaterThanOrEqual(5);
+    expect(data.stock.filter((entry) => entry.units > 0 && entry.units <= 5).length).toBeGreaterThanOrEqual(2);
+    expect(data.stock.filter((entry) => entry.units === 0).length).toBeGreaterThanOrEqual(1);
+    expect(data.accounts.some((account) => account.role === "customer")).toBe(true);
+    expect(data.accounts.some((account) => account.role === "staff")).toBe(true);
+    for (const product of data.products) {
+      expect(product.price).toBeGreaterThanOrEqual(50);
+    }
+  });
 });

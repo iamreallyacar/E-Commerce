@@ -1,9 +1,11 @@
-import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { customerCart, type LineProblem } from "@/cart";
+import { customerCart, visitorCart, type LineProblem } from "@/cart";
 import { yen } from "@/pages-support/showing";
+import { parseVisitorCartCookie, VISITOR_CART_COOKIE_NAME } from "@/pages-support/visitor-cart-cookie";
 import { whoIsAsking } from "@/pages-support/who-is-asking";
+import { CartLineControls } from "./cart-line-controls";
 
 function problemText(problem: LineProblem): string {
   switch (problem.kind) {
@@ -29,13 +31,15 @@ export default function CartPage() {
 async function CartContent() {
   await connection();
   const viewer = await whoIsAsking();
-  if (viewer === null) {
-    redirect("/login");
-  }
-  if (viewer.role !== "customer") {
+  if (viewer !== null && viewer.role !== "customer") {
     return <h1 className="text-2xl font-semibold">This page is for customer accounts.</h1>;
   }
-  const cart = await customerCart(viewer.id);
+
+  const cart =
+    viewer === null
+      ? await visitorCart(parseVisitorCartCookie((await cookies()).get(VISITOR_CART_COOKIE_NAME)?.value))
+      : await customerCart(viewer.id);
+
   return (
     <div>
       <h1 className="mb-4 text-2xl font-semibold">Cart</h1>
@@ -45,13 +49,18 @@ async function CartContent() {
         <div className="flex flex-col gap-4">
           <ul className="divide-y divide-stone-300 border-y border-stone-300">
             {cart.lines.map((line) => (
-              <li key={line.productId} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
+              <li key={line.productId} className="flex flex-wrap items-start justify-between gap-2 py-3">
                 <div>
                   <p className="font-medium">{line.name || line.productId}</p>
                   <p className="text-sm text-stone-600">
                     {yen(line.price)} × {String(line.quantity)}
                   </p>
                   {line.problem !== null && <p className="text-sm text-red-700">{problemText(line.problem)}</p>}
+                  <CartLineControls
+                    productId={line.productId}
+                    productName={line.name}
+                    quantity={line.quantity}
+                  />
                 </div>
                 <p className="font-medium">{yen(line.lineTotal)}</p>
               </li>

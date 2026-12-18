@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <rect width="400" height="400" fill="#e7e5e4"/>
+  <rect x="135" y="100" width="130" height="200" rx="55" fill="#44403c"/>
+  <rect x="155" y="125" width="90" height="55" rx="22" fill="#a8a29e"/>
+  <text x="200" y="355" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#44403c">Sleeping</text>
+</svg>

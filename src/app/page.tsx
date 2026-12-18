@@ -1,40 +1,36 @@
-import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { listProducts } from "@/catalogue";
-import { yen } from "@/pages-support/showing";
+import { browseProducts, listCategories, parseProductListQuery, type RawSearchParams } from "@/catalogue";
 import { viewerCustomerId, whoIsAsking } from "@/pages-support/who-is-asking";
+import { CatalogueView } from "./catalogue-view";
 
-export default function ProductListPage() {
+export default function ProductListPage({ searchParams }: PageProps<"/">) {
   return (
     <main className="mx-auto w-full max-w-5xl p-4 sm:p-8">
       <h1 className="mb-6 text-2xl font-semibold">Hoshizora Camp Supply</h1>
       <Suspense fallback={<p>Loading…</p>}>
-        <ProductList />
+        <ProductList searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function ProductList() {
+async function ProductList({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   await connection();
-  const products = await listProducts(viewerCustomerId(await whoIsAsking()));
+  const rawParams = await searchParams;
+  const query = parseProductListQuery(rawParams);
+  const viewer = await whoIsAsking();
+  const [result, categories] = await Promise.all([
+    browseProducts(query, viewerCustomerId(viewer)),
+    listCategories(),
+  ]);
   return (
-    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      {products.map((product) => (
-        <li key={product.id}>
-          <Link href={`/products/${product.id}`} className="block rounded-lg border border-stone-300 p-3 hover:border-stone-500">
-            {product.firstPicture !== null && (
-              <img src={product.firstPicture} alt="" className="aspect-square w-full rounded object-cover" />
-            )}
-            <span className="mt-2 block font-medium">{product.name}</span>
-            <span className="block">{yen(product.price)}</span>
-            <span className="block text-sm text-stone-600">
-              {product.available === 0 ? "Out of stock" : `${String(product.available)} available`}
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <CatalogueView
+      basePath="/"
+      query={query}
+      result={result}
+      categories={categories}
+      showCategoryFilter={true}
+    />
   );
 }

@@ -50,18 +50,18 @@ Build an online store for **Hoshizora Camp Supply**, a fictional small camping s
 
 ## Catalogue
 
-- [ ] Browse products on sale 20 per page; hide off-sale products (old product URL says no longer available); mark 0-available products as out of stock
-- [ ] Case-insensitive product name search with empty-state message
-- [ ] Filter by category and price range, sort by newest (default), price low-to-high, or price high-to-low, preserving filters/sort across pages
-- [ ] Product page shows all pictures (or "no picture available" note), description, price, stock status, and disables add-to-cart when out of stock
-- [ ] Category list and per-category product view
+- [x] Browse products on sale 20 per page; hide off-sale products (old product URL says no longer available); mark 0-available products as out of stock
+- [x] Case-insensitive product name search with empty-state message
+- [x] Filter by category and price range, sort by newest (default), price low-to-high, or price high-to-low, preserving filters/sort across pages
+- [x] Product page shows all pictures (or "no picture available" note), description, price, stock status, and disables add-to-cart when out of stock
+- [x] Category list and per-category product view
 
 ## Cart
 
-- [ ] Add, merge duplicate lines, update quantity (positive integers only), and remove items
-- [ ] Enforce available stock limits on add, cart view, and checkout start (including off-sale products and last-unit race at payment start)
-- [ ] Show current store prices and subtotal; lock prices once paying starts; ignore client-tampered prices
-- [ ] Persist cart across visits (account cart across devices, visitor cart in browser); merge visitor cart into account cart on login; clear browser cart on logout
+- [x] Add, merge duplicate lines, update quantity (positive integers only), and remove items
+- [x] Enforce available stock limits on add, cart view, and checkout start (including off-sale products and last-unit race at payment start)
+- [x] Show current store prices and subtotal; lock prices once paying starts; ignore client-tampered prices
+- [x] Persist cart across visits (account cart across devices, visitor cart in browser); merge visitor cart into account cart on login; clear browser cart on logout
 
 ## Checkout & Orders
 
@@ -85,5 +85,5 @@ Build an online store for **Hoshizora Camp Supply**, a fictional small camping s
 
 - [ ] Clear inline validation errors without losing user input
 - [ ] Responsive layout at 360px (phone) and 1366px (laptop) with no horizontal scrolling
-- [ ] Full demo seed (>= 30 products in >= 5 categories, >= 2 low stock, >= 1 out of stock, demo customer & staff accounts)
+- [x] Full demo seed (>= 30 products in >= 5 categories, >= 2 low stock, >= 1 out of stock, demo customer & staff accounts)
 - [ ] Automatic 24-hour demo reset (restores starting data, clears new accounts/sessions/pending orders, preserves visitor browser cart and marks removed products unavailable)

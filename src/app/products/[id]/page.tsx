@@ -34,20 +34,28 @@ async function ProductDetails({ params }: { params: PageProps<"/products/[id]">[
   return (
     <article>
       <h1 className="mb-4 text-2xl font-semibold">{product.name}</h1>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {product.pictures.map((picture, index) => (
-          <img
-            key={picture}
-            src={picture}
-            alt={product.pictures.length === 1 ? product.name : `${product.name}, picture ${String(index + 1)} of ${String(product.pictures.length)}`}
-            className="aspect-square w-full rounded object-cover"
-          />
-        ))}
-      </div>
+      {product.pictures.length === 0 ? (
+        <p className="rounded-lg border border-stone-200 bg-stone-100 p-8 text-center text-stone-600">
+          No picture available
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {product.pictures.map((picture, index) => (
+            <img
+              key={`${picture}-${String(index)}`}
+              src={picture}
+              alt={product.pictures.length === 1 ? product.name : `${product.name}, picture ${String(index + 1)} of ${String(product.pictures.length)}`}
+              className="aspect-square w-full rounded object-cover"
+            />
+          ))}
+        </div>
+      )}
       <p className="mt-4">{product.description}</p>
       <p className="mt-4 text-xl">{yen(product.price)}</p>
       <p className="text-stone-600">{product.available === 0 ? "Out of stock" : `${String(product.available)} available`}</p>
-      {viewer !== null && viewer.role === "customer" && product.available > 0 && <AddToCartButton productId={product.id} />}
+      {(viewer === null || viewer.role === "customer") && (
+        <AddToCartButton productId={product.id} disabled={product.available === 0} />
+      )}
     </article>
   );
 }

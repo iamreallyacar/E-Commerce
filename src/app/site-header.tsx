@@ -5,10 +5,15 @@ import { whoIsAsking } from "@/pages-support/who-is-asking";
 
 export function SiteHeader() {
   return (
-    <header className="flex items-center justify-between gap-4 border-b border-stone-300 px-4 py-3 sm:px-8">
-      <Link href="/" className="font-semibold">
-        Hoshizora Camp Supply
-      </Link>
+    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-300 px-4 py-3 sm:px-8">
+      <div className="flex items-center gap-4">
+        <Link href="/" className="font-semibold">
+          Hoshizora Camp Supply
+        </Link>
+        <Link href="/categories" className="underline">
+          Categories
+        </Link>
+      </div>
       <Suspense fallback={null}>
         <WhoIsLoggedIn />
       </Suspense>
@@ -21,6 +26,9 @@ async function WhoIsLoggedIn() {
   if (viewer === null) {
     return (
       <div className="flex items-center gap-4">
+        <Link href="/cart" className="underline">
+          Cart
+        </Link>
         <Link href="/login" className="underline">
           Log in
         </Link>

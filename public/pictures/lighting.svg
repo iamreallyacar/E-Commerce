@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <rect width="400" height="400" fill="#e7e5e4"/>
+  <rect x="155" y="120" width="90" height="150" rx="14" fill="#d97706"/>
+  <rect x="145" y="105" width="110" height="25" rx="6" fill="#44403c"/>
+  <rect x="145" y="260" width="110" height="25" rx="6" fill="#44403c"/>
+  <text x="200" y="355" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#44403c">Lighting</text>
+</svg>

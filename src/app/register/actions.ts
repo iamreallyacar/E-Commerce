@@ -3,9 +3,11 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { registerCustomer, type RegisterOutcome } from "@/accounts";
+import { mergeVisitorCart } from "@/cart";
 import { settings } from "@/environment";
 import { LOGIN_COOKIE_NAME, loginCookieOptions } from "@/pages-support/login-cookie";
 import { safeReturnPath } from "@/pages-support/return-to";
+import { parseVisitorCartCookie, VISITOR_CART_COOKIE_NAME } from "@/pages-support/visitor-cart-cookie";
 
 export interface RegisterFormState {
   name: string;
@@ -30,7 +32,13 @@ export async function registerFromForm(_previous: RegisterFormState, form: FormD
   if (!outcome.ok) {
     return { name, email, message: REFUSAL_MESSAGES[outcome.refusal] };
   }
-  (await cookies()).set(LOGIN_COOKIE_NAME, outcome.token, loginCookieOptions(settings().publicAddress, outcome.endsAt));
+  const cookieStore = await cookies();
+  cookieStore.set(LOGIN_COOKIE_NAME, outcome.token, loginCookieOptions(settings().publicAddress, outcome.endsAt));
+  const visitorLines = parseVisitorCartCookie(cookieStore.get(VISITOR_CART_COOKIE_NAME)?.value);
+  if (visitorLines.length > 0) {
+    await mergeVisitorCart(outcome.account.id, visitorLines);
+  }
+  cookieStore.delete(VISITOR_CART_COOKIE_NAME);
   redirect(safeReturnPath(textFrom(form, "next")));
 }
 

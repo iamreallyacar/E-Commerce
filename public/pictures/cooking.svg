@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <rect width="400" height="400" fill="#e7e5e4"/>
+  <rect x="115" y="130" width="170" height="150" rx="18" fill="#57534e"/>
+  <path d="M285 160 h35 a20 20 0 0 1 0 70 h-35" fill="none" stroke="#57534e" stroke-width="18"/>
+  <text x="200" y="355" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#44403c">Cooking</text>
+</svg>

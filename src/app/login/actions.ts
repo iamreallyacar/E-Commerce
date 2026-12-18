@@ -3,9 +3,11 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { logIn, logOut } from "@/accounts";
+import { mergeVisitorCart } from "@/cart";
 import { settings } from "@/environment";
 import { LOGIN_COOKIE_NAME, loginCookieOptions } from "@/pages-support/login-cookie";
 import { safeReturnPath } from "@/pages-support/return-to";
+import { parseVisitorCartCookie, VISITOR_CART_COOKIE_NAME } from "@/pages-support/visitor-cart-cookie";
 
 export interface LoginFormState {
   email: string;
@@ -25,7 +27,13 @@ export async function logInFromForm(_previous: LoginFormState, form: FormData): 
     }
     return { email, message: REFUSED_MESSAGE };
   }
-  (await cookies()).set(LOGIN_COOKIE_NAME, outcome.token, loginCookieOptions(settings().publicAddress, outcome.endsAt));
+  const cookieStore = await cookies();
+  cookieStore.set(LOGIN_COOKIE_NAME, outcome.token, loginCookieOptions(settings().publicAddress, outcome.endsAt));
+  const visitorLines = parseVisitorCartCookie(cookieStore.get(VISITOR_CART_COOKIE_NAME)?.value);
+  if (outcome.account.role === "customer" && visitorLines.length > 0) {
+    await mergeVisitorCart(outcome.account.id, visitorLines);
+  }
+  cookieStore.delete(VISITOR_CART_COOKIE_NAME);
   if (outcome.account.role === "staff") {
     redirect("/staff");
   }
@@ -39,6 +47,7 @@ export async function logOutFromHeader(): Promise<void> {
     await logOut(token);
   }
   cookieStore.delete(LOGIN_COOKIE_NAME);
+  cookieStore.delete(VISITOR_CART_COOKIE_NAME);
   redirect("/");
 }
 
