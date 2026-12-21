@@ -107,10 +107,10 @@ Build an online store for **Hoshizora Camp Supply**, a fictional small camping s
 
 ## V2 Slice 3: Transactional Outbox Emails, Password Reset & Demo Inbox
 
-- [ ] Transactional outbox: order confirmation, refund/cancellation, and password-reset emails are enqueued in the same database transaction as the triggering state change and drained asynchronously (`pending -> sent / failed` with retry tracking) through a pluggable email transport
-- [ ] In-App Demo Inbox: demo mailbox page listing delivered emails (recipient, subject, timestamp, rendered body/links) filterable by recipient email; cleared on 24-hour demo reset
-- [ ] Customer password reset: "Forgot password" form with generic response (no account enumeration), single-use 30-minute token stored as SHA-256 hash only, reset form enforcing password >= 8 chars, invalidating all active sessions on reset; blocked for staff accounts and seeded demo accounts
-- [ ] Staff outbox visibility: staff can inspect email delivery status and retries for orders
+- [x] Transactional outbox: order confirmation, refund/cancellation, and password-reset emails are enqueued in the same database transaction as the triggering state change and drained asynchronously (`pending -> sent / failed` with retry tracking) through a pluggable email transport
+- [x] In-App Demo Inbox: demo mailbox page listing delivered emails (recipient, subject, timestamp, rendered body/links) filterable by recipient email; cleared on 24-hour demo reset
+- [x] Customer password reset: "Forgot password" form with generic response (no account enumeration), single-use 30-minute token stored as SHA-256 hash only, reset form enforcing password >= 8 chars, invalidating all active sessions on reset; blocked for staff accounts and seeded demo accounts
+- [x] Staff outbox visibility: staff can inspect email delivery status and retries for orders
 
 ## V2 Slice 4: PostgreSQL Full-Text/Fuzzy Search & Japanese Postcode Auto-Fill
 

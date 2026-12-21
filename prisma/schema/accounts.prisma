@@ -7,14 +7,28 @@ model Account {
   email           String  @unique
   passwordHash    String  @map("password_hash")
   role            String
-  savedPostcode   String? @map("saved_postcode")
-  savedPrefecture String? @map("saved_prefecture")
-  savedCity       String? @map("saved_city")
-  savedStreet     String? @map("saved_street")
-  savedBuilding   String? @map("saved_building")
+  isSeededDemo    Boolean              @default(false) @map("is_seeded_demo")
+  savedPostcode   String?              @map("saved_postcode")
+  savedPrefecture String?              @map("saved_prefecture")
+  savedCity       String?              @map("saved_city")
+  savedStreet     String?              @map("saved_street")
+  savedBuilding   String?              @map("saved_building")
   logins          Login[]
+  passwordResets  PasswordResetToken[]
 
   @@map("account")
+}
+
+model PasswordResetToken {
+  tokenHash String    @id @map("token_hash")
+  accountId String    @map("account_id")
+  account   Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  usedAt    DateTime? @map("used_at") @db.Timestamptz
+  createdAt DateTime  @map("created_at") @db.Timestamptz
+
+  @@index([accountId])
+  @@map("password_reset_token")
 }
 
 model Login {

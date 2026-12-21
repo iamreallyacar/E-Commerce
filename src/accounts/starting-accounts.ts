@@ -13,6 +13,7 @@ export interface StartingAccount {
 }
 
 export async function replaceWithStartingAccounts(transaction: DatabaseClient, accounts: StartingAccount[]): Promise<void> {
+  await transaction.passwordResetToken.deleteMany();
   await transaction.login.deleteMany();
   await transaction.account.deleteMany();
   const rows = await Promise.all(
@@ -22,6 +23,7 @@ export async function replaceWithStartingAccounts(transaction: DatabaseClient, a
       email: comparableEmail(account.email),
       passwordHash: await hashPassword(account.password),
       role: account.role,
+      isSeededDemo: true,
       savedPostcode: account.savedAddress?.postcode ?? null,
       savedPrefecture: account.savedAddress?.prefecture ?? null,
       savedCity: account.savedAddress?.city ?? null,

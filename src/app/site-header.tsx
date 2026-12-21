@@ -13,6 +13,9 @@ export function SiteHeader() {
         <Link href="/categories" className="underline">
           Categories
         </Link>
+        <Link href="/demo/inbox" className="underline">
+          Demo inbox
+        </Link>
       </div>
       <Suspense fallback={null}>
         <WhoIsLoggedIn />

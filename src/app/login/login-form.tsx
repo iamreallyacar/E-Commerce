@@ -28,6 +28,11 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
         Log in
       </button>
       <p className="text-sm text-stone-600">
+        <Link href="/forgot-password" className="underline">
+          Forgot password?
+        </Link>
+      </p>
+      <p className="text-sm text-stone-600">
         New customer?{" "}
         <Link
           href={nextPath !== "/" ? `/register?next=${encodeURIComponent(nextPath)}` : "/register"}

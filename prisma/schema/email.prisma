@@ -1,0 +1,34 @@
+model OutboxEmail {
+  id             String    @id
+  kind           String
+  recipientEmail String    @map("recipient_email")
+  subject        String
+  bodyText       String    @map("body_text")
+  linksJson      String    @default("[]") @map("links_json")
+  orderNumber    String?   @map("order_number")
+  status         String
+  attempts       Int       @default(0)
+  maxAttempts    Int       @default(5) @map("max_attempts")
+  lastError      String?   @map("last_error")
+  createdAt      DateTime  @map("created_at") @db.Timestamptz
+  nextAttemptAt  DateTime  @map("next_attempt_at") @db.Timestamptz
+  sentAt         DateTime? @map("sent_at") @db.Timestamptz
+
+  @@index([status, nextAttemptAt])
+  @@index([orderNumber, createdAt(sort: Desc)])
+  @@map("outbox_email")
+}
+
+model DemoInboxMessage {
+  id             String   @id
+  outboxEmailId  String   @unique @map("outbox_email_id")
+  recipientEmail String   @map("recipient_email")
+  subject        String
+  bodyText       String   @map("body_text")
+  linksJson      String   @default("[]") @map("links_json")
+  deliveredAt    DateTime @map("delivered_at") @db.Timestamptz
+
+  @@index([deliveredAt(sort: Desc)])
+  @@index([recipientEmail, deliveredAt(sort: Desc)])
+  @@map("demo_inbox_message")
+}

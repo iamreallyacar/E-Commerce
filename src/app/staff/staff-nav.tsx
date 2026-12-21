@@ -18,6 +18,9 @@ export function StaffNav() {
       <Link href="/staff/webhooks" className="underline">
         Webhooks
       </Link>
+      <Link href="/staff/emails" className="underline">
+        Emails
+      </Link>
     </nav>
   );
 }

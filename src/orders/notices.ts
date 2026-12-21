@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { emptyCart } from "@/cart";
+import { drainOutbox, enqueueEmailInTransaction } from "@/email";
 import { database, inTransaction, now } from "@/environment";
 import { parseStoredStripeEvent, verifyStripeEvent, type VerifiedStripeEvent } from "@/payments";
 import { releaseHeldUnits, sellHeldUnits } from "@/stock";
@@ -44,20 +45,20 @@ async function applyVerifiedStripeEvent(
     return { status: "ignored", orderNumber: event.orderNumber };
   }
 
-  let resolvedOrderNumber: string | null = event.orderNumber;
-
-  await inTransaction(
+  const txResult = await inTransaction(
     async (transaction) => {
       if (detail.kind === "order-paid" || detail.kind === "order-expired") {
-        const rows = await transaction.$queryRaw<{ id: string; customer_id: string; status: string }[]>`
-          SELECT id, customer_id, status
+        const rows = await transaction.$queryRaw<
+          { id: string; customer_id: string; customer_name: string; total: number; status: string }[]
+        >`
+          SELECT id, customer_id, customer_name, total, status
           FROM orders
           WHERE number = ${detail.orderNumber}
           FOR UPDATE
         `;
         const row = rows[0];
         if (row === undefined || row.status !== "pending") {
-          return;
+          return { orderNumber: event.orderNumber, enqueuedEmail: false };
         }
 
         if (detail.kind === "order-expired") {
@@ -66,7 +67,7 @@ async function applyVerifiedStripeEvent(
             data: { status: "cancelled" },
           });
           await releaseHeldUnits(transaction, row.id);
-          return;
+          return { orderNumber: event.orderNumber, enqueuedEmail: false };
         }
 
         await transaction.order.update({
@@ -79,7 +80,30 @@ async function applyVerifiedStripeEvent(
         });
         await sellHeldUnits(transaction, row.id);
         await emptyCart(transaction, row.customer_id);
-        return;
+        const customer = await transaction.account.findUnique({
+          where: { id: row.customer_id },
+          select: { email: true },
+        });
+        let enqueued = false;
+        if (customer !== null) {
+          const formattedTotal = `¥${row.total.toLocaleString("en-US")}`;
+          await enqueueEmailInTransaction(transaction, {
+            kind: "order_confirmation",
+            recipientEmail: customer.email,
+            subject: `Order ${detail.orderNumber} confirmed — Hoshizora Camp Supply`,
+            bodyText: [
+              `Hello ${row.customer_name},`,
+              "",
+              `Thank you for your order ${detail.orderNumber}. Your payment of ${formattedTotal} has been confirmed.`,
+              "",
+              "You can view your order details and track its status using the link below.",
+            ].join("\n"),
+            links: [{ label: "View order", href: `/orders/${detail.orderNumber}` }],
+            orderNumber: detail.orderNumber,
+          });
+          enqueued = true;
+        }
+        return { orderNumber: event.orderNumber, enqueuedEmail: enqueued };
       }
 
       let rows: { id: string; number: string }[] = [];
@@ -100,19 +124,23 @@ async function applyVerifiedStripeEvent(
       }
       const row = rows[0];
       if (row === undefined) {
-        return;
+        return { orderNumber: event.orderNumber, enqueuedEmail: false };
       }
-      resolvedOrderNumber = row.number;
       if (detail.kind === "order-refund-failed") {
         await revertFailedRefundInTransaction(transaction, row.id);
-      } else {
-        await completeOrderRefundInTransaction(transaction, row.id, detail.refundId);
+        return { orderNumber: row.number, enqueuedEmail: false };
       }
+      const completed = await completeOrderRefundInTransaction(transaction, row.id, detail.refundId);
+      return { orderNumber: row.number, enqueuedEmail: completed };
     },
     { timeLimitMs: NOTICE_TIME_LIMIT_MS },
   );
 
-  return { status: "processed", orderNumber: resolvedOrderNumber };
+  if (txResult.enqueuedEmail) {
+    await drainOutbox().catch(() => {});
+  }
+
+  return { status: "processed", orderNumber: txResult.orderNumber };
 }
 
 export async function acceptPaymentNotice(body: string, signature: string): Promise<NoticeOutcome> {

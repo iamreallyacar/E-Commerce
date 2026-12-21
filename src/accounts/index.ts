@@ -10,4 +10,10 @@ export {
   type RegisterOutcome,
   type UpdateProfileOutcome,
 } from "./logins";
+export {
+  completePasswordReset,
+  requestPasswordReset,
+  type CompletePasswordResetOutcome,
+  type RequestPasswordResetOutcome,
+} from "./password-reset";
 export { replaceWithStartingAccounts, type StartingAccount } from "./starting-accounts";

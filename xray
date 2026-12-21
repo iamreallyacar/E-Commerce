@@ -21,6 +21,7 @@ DOMAIN_MODULES = {
     "accounts",
     "catalogue",
     "cart",
+    "email",
     "orders",
     "payments",
     "stock",

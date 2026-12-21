@@ -9,16 +9,19 @@ flowchart LR
     cart["cart"]
     catalogue["catalogue"]
     demo["demo"]
+    email["email"]
     environment["environment"]
     instrumentation["instrumentation"]
     orders["orders"]
     pages_support["pages-support"]
     payments["payments"]
     stock["stock"]
+    accounts --> email
     accounts --> environment
     app --> accounts
     app --> cart
     app --> catalogue
+    app --> email
     app --> environment
     app --> orders
     app --> pages_support
@@ -30,14 +33,18 @@ flowchart LR
     demo --> accounts
     demo --> cart
     demo --> catalogue
+    demo --> email
     demo --> environment
     demo --> orders
     demo --> stock
+    email --> environment
     instrumentation --> demo
+    instrumentation --> email
     instrumentation --> environment
     instrumentation --> orders
     orders --> accounts
     orders --> cart
+    orders --> email
     orders --> environment
     orders --> payments
     orders --> stock

@@ -1,6 +1,7 @@
 import { replaceWithStartingAccounts } from "@/accounts";
 import { replaceWithStartingCarts } from "@/cart";
 import { replaceWithStartingCatalogue } from "@/catalogue";
+import { clearEmailsAndInbox } from "@/email";
 import { inTransaction, settings } from "@/environment";
 import { replaceWithStartingOrders } from "@/orders";
 import { replaceWithStartingStock } from "@/stock";
@@ -15,6 +16,7 @@ export async function resetToStartingData(): Promise<void> {
     async (transaction) => {
       await transaction.$executeRaw`SELECT pg_advisory_xact_lock(${RESET_LOCK_KEY})`;
       await replaceWithStartingOrders(transaction, data.orders);
+      await clearEmailsAndInbox(transaction);
       await replaceWithStartingCarts(transaction, data.carts);
       await replaceWithStartingStock(transaction, data.stock);
       await replaceWithStartingCatalogue(transaction, data.categories, data.products, data.variants);

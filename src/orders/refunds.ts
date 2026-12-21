@@ -1,3 +1,4 @@
+import { drainOutbox, enqueueEmailInTransaction } from "@/email";
 import { inTransaction, now, type DatabaseClient } from "@/environment";
 import { createFullRefund, type RefundOutcome, type RefundRequest } from "@/payments";
 import { refundRestockUnits } from "@/stock";
@@ -29,8 +30,18 @@ export async function completeOrderRefundInTransaction(
   orderId: string,
   refundId: string | null,
 ): Promise<boolean> {
-  const rows = await transaction.$queryRaw<{ id: string; status: string; refund_id: string | null }[]>`
-    SELECT id, status, refund_id
+  const rows = await transaction.$queryRaw<
+    {
+      id: string;
+      number: string;
+      customer_id: string;
+      customer_name: string;
+      total: number;
+      status: string;
+      refund_id: string | null;
+    }[]
+  >`
+    SELECT id, number, customer_id, customer_name, total, status, refund_id
     FROM orders
     WHERE id = ${orderId}
     FOR UPDATE
@@ -67,6 +78,29 @@ export async function completeOrderRefundInTransaction(
     row.id,
     lines.map((line) => ({ variantId: line.variantId, units: line.quantity })),
   );
+
+  const customer = await transaction.account.findUnique({
+    where: { id: row.customer_id },
+    select: { email: true },
+  });
+  if (customer !== null) {
+    const formattedTotal = `¥${row.total.toLocaleString("en-US")}`;
+    await enqueueEmailInTransaction(transaction, {
+      kind: "order_refund",
+      recipientEmail: customer.email,
+      subject: `Order ${row.number} cancelled and refunded — Hoshizora Camp Supply`,
+      bodyText: [
+        `Hello ${row.customer_name},`,
+        "",
+        `Your order ${row.number} has been cancelled and a full refund of ${formattedTotal} has been processed.`,
+        "",
+        "You can review your order status using the link below.",
+      ].join("\n"),
+      links: [{ label: "View order", href: `/orders/${row.number}` }],
+      orderNumber: row.number,
+    });
+  }
+
   return true;
 }
 
@@ -191,6 +225,7 @@ export async function cancelAndRefundOrder(options: {
       },
       { timeLimitMs: REFUND_TIME_LIMIT_MS },
     );
+    await drainOutbox().catch(() => {});
     return { ok: true, status: "refunded", refundId: refundOutcome.refundId };
   }
 

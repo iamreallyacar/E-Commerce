@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { listOutboxEmailsForOrder, type OutboxEmailKind, type OutboxEmailStatus } from "@/email";
 import { orderForStaff, type OrderStatus } from "@/orders";
 import { shownAddress, yen } from "@/pages-support/showing";
 import { whoIsAsking } from "@/pages-support/who-is-asking";
 import { OrderLinesTable } from "../../../orders/order-lines-table";
+import { retryOutboxEmailAction } from "../../emails/actions";
 import { StaffNav } from "../../staff-nav";
 import { advanceOrderStatusAction } from "./actions";
 import { CancelStaffOrderButton } from "./cancel-order-button";
@@ -17,6 +19,18 @@ const STATUS_LABELS: Record<OrderStatus, string> = {
   shipped: "Shipped",
   delivered: "Delivered",
   cancelled: "Cancelled",
+};
+
+const EMAIL_KIND_LABELS: Record<OutboxEmailKind, string> = {
+  order_confirmation: "Order confirmation",
+  order_refund: "Order refund",
+  password_reset: "Password reset",
+};
+
+const EMAIL_STATUS_LABELS: Record<OutboxEmailStatus, string> = {
+  pending: "Pending",
+  sent: "Sent",
+  failed: "Failed",
 };
 
 interface StaffOrderDetailPageProps {
@@ -51,6 +65,7 @@ async function StaffOrderDetailContent({ params }: StaffOrderDetailPageProps) {
   }
 
   const { order } = outcome;
+  const orderEmails = await listOutboxEmailsForOrder(order.number);
 
   return (
     <div className="flex flex-col gap-6">
@@ -108,6 +123,53 @@ async function StaffOrderDetailContent({ params }: StaffOrderDetailPageProps) {
       <OrderLinesTable lines={order.lines} />
 
       <p className="text-xl font-semibold">Total {yen(order.total)}</p>
+
+      <section className="flex flex-col gap-3 rounded border border-stone-300 p-4">
+        <h2 className="text-base font-semibold">Order emails</h2>
+        {orderEmails.length === 0 ? (
+          <p className="text-sm text-stone-600">No emails queued for this order yet.</p>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {orderEmails.map((email) => (
+              <li
+                key={email.id}
+                className="flex flex-col gap-1 border-t border-stone-200 pt-3 first:border-t-0 first:pt-0 text-sm break-words"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded bg-stone-200 px-2 py-0.5 text-xs font-semibold">
+                      {EMAIL_STATUS_LABELS[email.status]}
+                    </span>
+                    <span className="font-medium">{EMAIL_KIND_LABELS[email.kind]}</span>
+                  </div>
+                  <span className="text-xs text-stone-500">
+                    Attempts: {email.attempts}/{email.maxAttempts}
+                  </span>
+                </div>
+                <p className="text-xs text-stone-600">
+                  To: {email.recipientEmail} · Created: {email.createdAt.toISOString()}
+                  {email.sentAt !== null ? ` · Sent: ${email.sentAt.toISOString()}` : ""}
+                </p>
+                {email.lastError !== null && (
+                  <p className="text-xs text-red-700">Last error: {email.lastError}</p>
+                )}
+                {email.status === "failed" && (
+                  <form action={retryOutboxEmailAction} className="pt-1">
+                    <input type="hidden" name="emailId" value={email.id} />
+                    <input type="hidden" name="orderNumber" value={order.number} />
+                    <button
+                      type="submit"
+                      className="rounded border border-stone-500 px-3 py-1 text-xs font-medium hover:bg-stone-100"
+                    >
+                      Retry delivery
+                    </button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <div>
         <Link href="/staff/orders" className="underline">
