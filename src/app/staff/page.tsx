@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { lowStockProductsForStaff } from "@/catalogue";
+import { lowStockVariantsForStaff } from "@/catalogue";
 import { salesOverview } from "@/orders";
 import { yen } from "@/pages-support/showing";
 import { whoIsAsking } from "@/pages-support/who-is-asking";
@@ -24,7 +24,7 @@ async function StaffOverviewContent() {
     return <h1 className="text-2xl font-semibold">You don&apos;t have access to this page.</h1>;
   }
 
-  const [sales, lowStock] = await Promise.all([salesOverview(), lowStockProductsForStaff(5)]);
+  const [sales, lowStock] = await Promise.all([salesOverview(), lowStockVariantsForStaff(5)]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -47,28 +47,41 @@ async function StaffOverviewContent() {
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold">Low stock (5 or fewer in stock)</h2>
         {lowStock.length === 0 ? (
-          <p className="text-stone-600">No on-sale products are low on stock.</p>
+          <p className="text-stone-600">No on-sale variants are low on stock.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-stone-300">
                   <th className="py-2 pr-4">Product</th>
+                  <th className="py-2 pr-4">Variant / SKU</th>
                   <th className="py-2 pr-4">Category</th>
                   <th className="py-2 pr-4">In stock</th>
                   <th className="py-2">Action</th>
                 </tr>
               </thead>
               <tbody>
-                {lowStock.map((product) => (
-                  <tr key={product.id} className="border-b border-stone-200">
-                    <td className="py-2 pr-4 font-medium">{product.name}</td>
-                    <td className="py-2 pr-4 text-stone-600">{product.categoryName}</td>
-                    <td className="py-2 pr-4">{String(product.inStock)}</td>
+                {lowStock.map((item) => (
+                  <tr key={item.variantId} className="border-b border-stone-200">
+                    <td className="py-2 pr-4 font-medium">{item.productName}</td>
+                    <td className="py-2 pr-4 text-stone-700">
+                      <div>{item.variantLabel}</div>
+                      <div className="text-xs text-stone-500">{item.sku}</div>
+                    </td>
+                    <td className="py-2 pr-4 text-stone-600">{item.categoryName}</td>
+                    <td className="py-2 pr-4">{String(item.inStock)}</td>
                     <td className="py-2">
-                      <Link href={`/staff/products/${product.id}`} className="underline">
-                        Edit
-                      </Link>
+                      <div className="flex flex-wrap gap-3">
+                        <Link href={`/staff/products/${item.productId}`} className="underline">
+                          Edit
+                        </Link>
+                        <Link
+                          href={`/staff/products/${item.productId}/variants/${item.variantId}/ledger`}
+                          className="underline"
+                        >
+                          Ledger
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 ))}

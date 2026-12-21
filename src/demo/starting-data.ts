@@ -1,6 +1,6 @@
 import type { StartingAccount } from "@/accounts";
 import type { StartingCart } from "@/cart";
-import type { StartingCategory, StartingProduct } from "@/catalogue";
+import type { StartingCategory, StartingProduct, StartingVariant } from "@/catalogue";
 import type { StartingOrder } from "@/orders";
 import type { StartingStock } from "@/stock";
 
@@ -8,9 +8,18 @@ export interface StartingData {
   accounts: StartingAccount[];
   categories: StartingCategory[];
   products: StartingProduct[];
+  variants: StartingVariant[];
   stock: StartingStock[];
   carts: StartingCart[];
   orders: StartingOrder[];
+}
+
+interface SeedVariantSpec {
+  id: string;
+  sku: string;
+  label: string;
+  price: number;
+  stock: number;
 }
 
 interface SeedProductSpec {
@@ -22,6 +31,7 @@ interface SeedProductSpec {
   pictures: string[];
   stock: number;
   day: number;
+  variants?: SeedVariantSpec[];
 }
 
 const SEED_PRODUCTS: SeedProductSpec[] = [
@@ -29,11 +39,15 @@ const SEED_PRODUCTS: SeedProductSpec[] = [
     id: "prod-titanium-mug",
     categoryId: "cat-cooking",
     name: "Titanium Mug",
-    description: "A 450 ml titanium mug that weighs 70 g and can go straight on a stove.",
+    description: "A lightweight titanium mug that can go straight on a stove.",
     price: 2400,
     pictures: ["/pictures/titanium-mug.jpg"],
     stock: 10,
     day: 32,
+    variants: [
+      { id: "prod-titanium-mug", sku: "HCS-MUG-450", label: "450ml / Raw Titanium", price: 2400, stock: 10 },
+      { id: "var-titanium-mug-600", sku: "HCS-MUG-600", label: "600ml / Raw Titanium", price: 2900, stock: 7 },
+    ],
   },
   {
     id: "prod-fuji-dome-tent",
@@ -44,6 +58,11 @@ const SEED_PRODUCTS: SeedProductSpec[] = [
     pictures: ["/pictures/shelter.svg", "/pictures/campfire-detail.svg"],
     stock: 6,
     day: 31,
+    variants: [
+      { id: "var-fuji-dome-2p-olive", sku: "HCS-TENT-2P-OLV", label: "2P / Olive", price: 38500, stock: 6 },
+      { id: "var-fuji-dome-2p-sand", sku: "HCS-TENT-2P-SND", label: "2P / Sand", price: 38500, stock: 2 },
+      { id: "var-fuji-dome-3p-olive", sku: "HCS-TENT-3P-OLV", label: "3P / Olive", price: 44500, stock: 4 },
+    ],
   },
   {
     id: "prod-motoko-tarp",
@@ -54,6 +73,10 @@ const SEED_PRODUCTS: SeedProductSpec[] = [
     pictures: ["/pictures/shelter.svg"],
     stock: 8,
     day: 30,
+    variants: [
+      { id: "var-motoko-tarp-m", sku: "HCS-TARP-M", label: "Medium (3.5m)", price: 16800, stock: 8 },
+      { id: "var-motoko-tarp-l", sku: "HCS-TARP-L", label: "Large (4.5m)", price: 21800, stock: 0 },
+    ],
   },
   {
     id: "prod-solo-bivy",
@@ -348,6 +371,37 @@ const SEED_PRODUCTS: SeedProductSpec[] = [
 ];
 
 export function startingData(publicAddress: string): StartingData {
+  const variants: StartingVariant[] = [];
+  const stock: StartingStock[] = [];
+
+  for (const item of SEED_PRODUCTS) {
+    if (item.variants && item.variants.length > 0) {
+      item.variants.forEach((v, position) => {
+        variants.push({
+          id: v.id,
+          productId: item.id,
+          sku: v.sku,
+          label: v.label,
+          price: v.price,
+          onSale: true,
+          position,
+        });
+        stock.push({ variantId: v.id, units: v.stock });
+      });
+    } else {
+      variants.push({
+        id: item.id,
+        productId: item.id,
+        sku: `HCS-${item.id.replace(/^prod-/, "").toUpperCase()}`,
+        label: "Standard",
+        price: item.price,
+        onSale: true,
+        position: 0,
+      });
+      stock.push({ variantId: item.id, units: item.stock });
+    }
+  }
+
   return {
     accounts: [
       {
@@ -379,14 +433,11 @@ export function startingData(publicAddress: string): StartingData {
       categoryId: item.categoryId,
       name: item.name,
       description: item.description,
-      price: item.price,
       pictures: item.pictures.map((path) => `${publicAddress}${path}`),
       addedAt: new Date(Date.UTC(2026, 9, item.day, 0, 0, 0)),
     })),
-    stock: SEED_PRODUCTS.map((item) => ({
-      productId: item.id,
-      units: item.stock,
-    })),
+    variants,
+    stock,
     carts: [],
     orders: [],
   };

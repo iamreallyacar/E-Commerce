@@ -22,24 +22,25 @@ describe("CON-4 Pages → Catalogue", () => {
     expect(products[0]).toEqual({
       id: TITANIUM_MUG.id,
       name: TITANIUM_MUG.name,
-      price: TITANIUM_MUG.priceYen,
+      minPrice: TITANIUM_MUG.priceYen,
+      hasMultiplePrices: true,
       firstPicture: MUG_PICTURE,
-      available: TITANIUM_MUG.stock,
+      available: 17,
+      variantCount: 2,
     });
   });
 
-  it("asking for the starting product by its id returns it", async () => {
-    expect(await productForPage(TITANIUM_MUG.id, null)).toEqual({
-      ok: true,
-      product: {
-        id: TITANIUM_MUG.id,
-        name: TITANIUM_MUG.name,
-        description: TITANIUM_MUG.description,
-        price: TITANIUM_MUG.priceYen,
-        pictures: [MUG_PICTURE],
-        available: TITANIUM_MUG.stock,
-      },
-    });
+  it("asking for the starting product by its id returns it with its on-sale variants", async () => {
+    const outcome = await productForPage(TITANIUM_MUG.id, null);
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok) return;
+    expect(outcome.product.id).toBe(TITANIUM_MUG.id);
+    expect(outcome.product.name).toBe(TITANIUM_MUG.name);
+    expect(outcome.product.pictures).toEqual([MUG_PICTURE]);
+    expect(outcome.product.variants).toEqual([
+      { id: TITANIUM_MUG.id, sku: "HCS-MUG-450", label: "450ml / Raw Titanium", price: 2400, available: 10 },
+      { id: "var-titanium-mug-600", sku: "HCS-MUG-600", label: "600ml / Raw Titanium", price: 2900, available: 7 },
+    ]);
   });
 
   it("asking for a product id that doesn't exist is refused as product not found", async () => {
@@ -68,7 +69,7 @@ describe("CON-4 Pages → Catalogue", () => {
     expect(searchDescriptionOnly.products).toEqual([]);
 
     const filtered = await browseProducts({ categoryId: COOKING.id, minPrice: 2000, maxPrice: 5000, sort: "price-asc" }, null);
-    const filteredPrices = filtered.products.map((product) => product.price);
+    const filteredPrices = filtered.products.map((product) => product.minPrice);
     expect(filteredPrices.length).toBeGreaterThanOrEqual(1);
     for (const price of filteredPrices) {
       expect(price).toBeGreaterThanOrEqual(2000);
@@ -77,7 +78,7 @@ describe("CON-4 Pages → Catalogue", () => {
     expect(filteredPrices).toEqual([...filteredPrices].sort((a, b) => a - b));
 
     const sortedDesc = await browseProducts({ sort: "price-desc" }, null);
-    const descPrices = sortedDesc.products.map((product) => product.price);
+    const descPrices = sortedDesc.products.map((product) => product.minPrice);
     expect(descPrices).toEqual([...descPrices].sort((a, b) => b - a));
 
     const hugeMin = await browseProducts(parseProductListQuery({ minPrice: "9999999999" }), null);

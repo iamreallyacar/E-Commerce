@@ -34,6 +34,8 @@ async function NewStaffProductContent() {
           name: "",
           description: "",
           categoryId: categories[0]?.id ?? "",
+          sku: "",
+          variantLabel: "Standard",
           price: "",
           stock: "0",
           pictures: "",

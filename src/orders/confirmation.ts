@@ -1,22 +1,9 @@
 import { database } from "@/environment";
 import { readPaymentPageState } from "@/payments";
 import { statusMessage } from "./status-messages";
-import type { OrderStatus, ShownOrder } from "./types";
+import { toOrderStatus, type ShownOrder } from "./types";
 
 export type OrderOutcome = { ok: true; order: ShownOrder } | { ok: false; refusal: "order-not-found" };
-
-function toOrderStatus(value: string): OrderStatus {
-  switch (value) {
-    case "pending":
-    case "paid":
-    case "shipped":
-    case "delivered":
-    case "cancelled":
-      return value;
-    default:
-      throw new Error(`Unexpected order status in database: ${value}`);
-  }
-}
 
 export async function orderForCustomer(
   customerId: string,
@@ -28,7 +15,7 @@ export async function orderForCustomer(
     include: {
       lines: {
         orderBy: { position: "asc" },
-        select: { name: true, quantity: true, price: true },
+        select: { name: true, variantLabel: true, sku: true, quantity: true, price: true },
       },
     },
   });

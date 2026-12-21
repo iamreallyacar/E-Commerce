@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { orderForCustomer } from "@/orders";
 import { shownAddress, yen } from "@/pages-support/showing";
 import { whoIsAsking } from "@/pages-support/who-is-asking";
+import { OrderLinesTable } from "../order-lines-table";
 
 interface OrderPageProps {
   params: Promise<{ number: string }>;
@@ -45,28 +46,7 @@ async function OrderContent({ params, searchParams }: OrderPageProps) {
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">{order.number}</h1>
       <p className="text-lg font-medium">{order.statusMessage}</p>
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left">
-          <thead>
-            <tr className="border-b border-stone-300">
-              <th className="py-2 pr-4">Product</th>
-              <th className="py-2 pr-4">Quantity</th>
-              <th className="py-2 pr-4">Price</th>
-              <th className="py-2">Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {order.lines.map((line, index) => (
-              <tr key={index} className="border-b border-stone-200">
-                <td className="py-2 pr-4">{line.name}</td>
-                <td className="py-2 pr-4">{String(line.quantity)}</td>
-                <td className="py-2 pr-4">{yen(line.price)}</td>
-                <td className="py-2">{yen(line.price * line.quantity)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <OrderLinesTable lines={order.lines} />
       <p className="text-xl font-semibold">Total {yen(order.total)}</p>
       <div>
         <h2 className="mb-1 text-sm font-semibold text-stone-600">Shipping address</h2>

@@ -4,50 +4,50 @@ import { parseVisitorCartCookie, serializeVisitorCartCookie, visitorCartCookieOp
 describe("visitor-cart-cookie", () => {
   it("parses valid lines, merges duplicates, and ignores tampered fields like price", () => {
     const raw = JSON.stringify([
-      { productId: "prod-1", quantity: 1, price: 1 },
-      { productId: "prod-1", quantity: 2, price: 0 },
-      { productId: "prod-2", quantity: 3 },
+      { variantId: "var-1", quantity: 1, price: 1 },
+      { variantId: "var-1", quantity: 2, price: 0 },
+      { variantId: "var-2", quantity: 3 },
     ]);
     expect(parseVisitorCartCookie(raw)).toEqual([
-      { productId: "prod-1", quantity: 3 },
-      { productId: "prod-2", quantity: 3 },
+      { variantId: "var-1", quantity: 3 },
+      { variantId: "var-2", quantity: 3 },
     ]);
   });
 
-  it("drops malformed JSON and invalid quantities or product ids", () => {
+  it("drops malformed JSON and invalid quantities or variant ids", () => {
     expect(parseVisitorCartCookie(undefined)).toEqual([]);
     expect(parseVisitorCartCookie("")).toEqual([]);
     expect(parseVisitorCartCookie("not-json")).toEqual([]);
-    expect(parseVisitorCartCookie('{"productId":"prod-1","quantity":1}')).toEqual([]);
+    expect(parseVisitorCartCookie('{"variantId":"var-1","quantity":1}')).toEqual([]);
     expect(
       parseVisitorCartCookie(
         JSON.stringify([
-          { productId: "", quantity: 1 },
-          { productId: "prod-zero", quantity: 0 },
-          { productId: "prod-neg", quantity: -2 },
-          { productId: "prod-float", quantity: 1.5 },
-          { productId: "prod-str", quantity: "2" },
-          { productId: "prod-ok", quantity: 2 },
+          { variantId: "", quantity: 1 },
+          { variantId: "var-zero", quantity: 0 },
+          { variantId: "var-neg", quantity: -2 },
+          { variantId: "var-float", quantity: 1.5 },
+          { variantId: "var-str", quantity: "2" },
+          { variantId: "var-ok", quantity: 2 },
         ]),
       ),
-    ).toEqual([{ productId: "prod-ok", quantity: 2 }]);
+    ).toEqual([{ variantId: "var-ok", quantity: 2 }]);
   });
 
-  it("serializes only productId and positive integer quantity", () => {
+  it("serializes only variantId and positive integer quantity", () => {
     const serialized = serializeVisitorCartCookie([
-      { productId: "prod-1", quantity: 2 },
-      { productId: "prod-bad", quantity: 0 },
+      { variantId: "var-1", quantity: 2 },
+      { variantId: "var-bad", quantity: 0 },
     ]);
-    expect(JSON.parse(serialized)).toEqual([{ productId: "prod-1", quantity: 2 }]);
+    expect(JSON.parse(serialized)).toEqual([{ variantId: "var-1", quantity: 2 }]);
   });
 
   it("drops quantities above INT4 max and clamps summed duplicates to INT4 max", () => {
     const raw = JSON.stringify([
-      { productId: "prod-huge", quantity: 2_147_483_648 },
-      { productId: "prod-sum", quantity: 2_000_000_000 },
-      { productId: "prod-sum", quantity: 2_000_000_000 },
+      { variantId: "var-huge", quantity: 2_147_483_648 },
+      { variantId: "var-sum", quantity: 2_000_000_000 },
+      { variantId: "var-sum", quantity: 2_000_000_000 },
     ]);
-    expect(parseVisitorCartCookie(raw)).toEqual([{ productId: "prod-sum", quantity: 2_147_483_647 }]);
+    expect(parseVisitorCartCookie(raw)).toEqual([{ variantId: "var-sum", quantity: 2_147_483_647 }]);
   });
 
   it("sets secure flag based on public address scheme", () => {

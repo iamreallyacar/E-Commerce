@@ -11,21 +11,23 @@ Build an online store for **Hoshizora Camp Supply**, a fictional small camping s
 - Shipping outside Japan, choosing a delivery date/time, sending an order to someone other than the customer, or changing an order's address after placement
 - Saved payment cards, shipping charges, tax, receipts, invoices, parcel tracking numbers
 - Sales reports by date range, ordering restocks from suppliers
-- Confirmation emails, email verification, changing account email/password, password reset by email, OAuth/social login, remembered devices
+- Real outbound email delivery (SMTP/external mail providers), email verification, changing account email, self-service password reset for staff or seeded demo accounts, OAuth/social login, remembered devices
 - More than one saved shipping address
-- Cancelling paid orders, refunds, or customers cancelling their own orders
-- Uploading product pictures (link by web address instead) or permanently deleting products (take off sale instead)
+- Partial refunds, cancelling or refunding shipped or delivered orders, or arbitrary webhook payload replay
+- Uploading product pictures (link by web address instead) or permanently deleting products/variants with order history (take off sale instead)
 - Creating staff accounts in the store, staff managing customer accounts, or customers deleting their own account
-- Searching product descriptions, nested categories, multi-category products, reviews/ratings, wishlists, discount codes/coupons, product variants, multiple currencies/languages, recommendations, or multi-vendor features
+- Multi-dimensional variant option matrices (e.g. separate Size × Color attribute builders), nested categories, multi-category products, reviews/ratings, wishlists, discount codes/coupons, multiple currencies/languages, recommendations, external postcode/search APIs, or multi-vendor features
 
 ## Users & Definitions
 
 - **Visitor:** Anyone using the store without being logged in.
 - **Customer:** Someone with a customer account who buys products and tracks orders.
 - **Staff member:** Someone with a staff account who manages products, categories, and orders.
-- **Stock:** Units of a product the shop has and hasn't sold yet.
-- **Available:** Stock minus units currently held for customers who are paying.
-- **Low stock:** 5 or fewer in stock (counting units held for paying customers).
+- **Variant (SKU):** A purchasable option of a product (e.g. `"2P / Olive"` with unique SKU and whole-yen price). Every product has at least one variant.
+- **Stock:** Units of a variant the shop has and hasn't sold yet.
+- **Available:** Variant stock minus units currently held for customers who are paying.
+- **Low stock:** 5 or fewer in stock for an on-sale variant (counting units held for paying customers).
+- **Inventory ledger:** An append-only record of every stock change (`seed`, `sale`, `refund_restock`, `staff_adjustment`) linked to its variant and order/reason.
 - **Prices:** Whole Japanese yen (e.g. `¥2,400`), minimum `¥50`.
 - **Shipping address:** 7-digit Japan postcode (`401-0301`), prefecture (47 Japanese prefectures), city, street address (all required), plus optional building/room.
 - **On sale:** Visible to customers; staff can take products off sale and put them back.
@@ -87,3 +89,30 @@ Build an online store for **Hoshizora Camp Supply**, a fictional small camping s
 - [x] Responsive layout at 360px (phone) and 1366px (laptop) with no horizontal scrolling
 - [x] Full demo seed (>= 30 products in >= 5 categories, >= 2 low stock, >= 1 out of stock, demo customer & staff accounts)
 - [x] Automatic 24-hour demo reset (restores starting data, clears new accounts/sessions/pending orders, preserves visitor browser cart and marks removed products unavailable)
+
+## V2 Slice 1: Product Variants (SKUs), Per-Variant Holds & Inventory Ledger
+
+- [x] Flat `1..N` variants per product (`sku` case-insensitive unique, `label`, price >= ¥50, `onSale`); single-option products have one default variant; demo seed includes multi-variant camping gear
+- [x] Storefront variant UX: product cards show price (or "from ¥X" when on-sale variants differ) and combined availability; product page lets customers select an on-sale variant, displays its SKU, price, and stock status, and disables add-to-cart when out of stock
+- [x] Per-variant cart, checkout, holds, and orders: cart lines, stock holds, 30-minute hold expiry, last-unit race protection, and order line snapshots operate per variant (snapshotting product name, variant label, SKU, and price)
+- [x] Immutable inventory ledger: every stock change (`seed`, `sale`, `refund_restock`, `staff_adjustment`) atomically appends a ledger entry alongside updating variant stock; stock never drops below held units
+- [x] Staff variant & ledger tools: manage variants per product (add, edit, take off/put back on sale, adjust stock with a reason), view read-only per-variant inventory ledger history, and list low-stock on-sale variants (`<= 5` in stock) on the staff overview
+
+## V2 Slice 2: Order Cancellations, Stripe Refunds & Webhook Event Inspector
+
+- [ ] Persist Stripe payment intent on payment completion and store verified incoming Stripe webhook events (`stripe_event_id` unique for idempotent handling, event type, linked order, processing status/error, received timestamp)
+- [ ] Full order cancellation & Stripe refund: customers (own `paid` orders) and staff (any `paid` order) can cancel before `shipped`, moving `paid -> refund_pending -> refunded` with idempotent Stripe refunds, preventing `shipped` vs `cancel` races, and atomically restocking variant units with a `refund_restock` ledger entry on refund completion
+- [ ] Customer order history displays `refund_pending` and `refunded` orders with clear status; staff overview revenue and order counts exclude `refunded` orders
+- [ ] Staff Webhook Event Inspector: read-only staff list of verified Stripe webhook events newest first (status, event type, linked order, summary, error) with safe retry for internally failed processing
+
+## V2 Slice 3: Transactional Outbox Emails, Password Reset & Demo Inbox
+
+- [ ] Transactional outbox: order confirmation, refund/cancellation, and password-reset emails are enqueued in the same database transaction as the triggering state change and drained asynchronously (`pending -> sent / failed` with retry tracking) through a pluggable email transport
+- [ ] In-App Demo Inbox: demo mailbox page listing delivered emails (recipient, subject, timestamp, rendered body/links) filterable by recipient email; cleared on 24-hour demo reset
+- [ ] Customer password reset: "Forgot password" form with generic response (no account enumeration), single-use 30-minute token stored as SHA-256 hash only, reset form enforcing password >= 8 chars, invalidating all active sessions on reset; blocked for staff accounts and seeded demo accounts
+- [ ] Staff outbox visibility: staff can inspect email delivery status and retries for orders
+
+## V2 Slice 4: PostgreSQL Full-Text/Fuzzy Search & Japanese Postcode Auto-Fill
+
+- [ ] PostgreSQL full-text and fuzzy search: searches product names, descriptions, category names, and variant labels/SKUs with relevance ranking (name/SKU weighted above description) and typo tolerance (`pg_trgm`), preserving category/price filters, sort order, and pagination
+- [ ] Japanese postcode auto-fill: local offline Japan Post lookup (no external runtime API, preserved across 24-hour demo reset) that auto-fills prefecture, city, and town/street prefix from a valid 7-digit postcode on profile and checkout forms while keeping fields editable and showing a clear non-blocking note when not found

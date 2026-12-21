@@ -81,7 +81,7 @@ test("REQ-9.4: tampered visitor cart cookie price is ignored and store price is 
   await context.addCookies([
     {
       name: "hcs_visitor_cart",
-      value: JSON.stringify([{ productId: TITANIUM_MUG.id, quantity: 2, price: 1 }]),
+      value: JSON.stringify([{ variantId: TITANIUM_MUG.id, quantity: 2, price: 1 }]),
       url: page.url(),
     },
   ]);

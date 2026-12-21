@@ -1,8 +1,8 @@
-// Stock's tables (MODULES/stock.md). Product, order and customer ids belong to other components, so
+// Stock's tables (MODULES/stock.md). Variant, order and customer ids belong to other components, so
 // they are kept without references. The migration adds the CHECK rules Prisma can't state.
 
 model Stock {
-  productId String @id @map("product_id")
+  variantId String @id @map("variant_id")
   units     Int
 
   @@map("stock")
@@ -10,11 +10,26 @@ model Stock {
 
 model Hold {
   orderId    String @map("order_id")
-  productId  String @map("product_id")
+  variantId  String @map("variant_id")
   customerId String @map("customer_id")
   units      Int
 
-  @@id([orderId, productId])
-  @@index([productId])
+  @@id([orderId, variantId])
+  @@index([variantId])
   @@map("hold")
+}
+
+model InventoryLedgerEntry {
+  id           String   @id
+  seq          Int      @default(autoincrement())
+  variantId    String   @map("variant_id")
+  change       Int
+  balanceAfter Int      @map("balance_after")
+  kind         String
+  orderId      String?  @map("order_id")
+  reason       String?
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([variantId, seq])
+  @@map("inventory_ledger")
 }

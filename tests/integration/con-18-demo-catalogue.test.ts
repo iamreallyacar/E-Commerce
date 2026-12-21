@@ -22,7 +22,6 @@ describe("CON-18 Demo → Catalogue", () => {
         categoryId: "cat-con18-extra",
         name: "Extra Lantern",
         description: "Not in the starting data.",
-        price: 900,
         pictures: [],
         onSale: true,
         addedAt: new Date(),

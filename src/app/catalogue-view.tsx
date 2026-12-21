@@ -178,7 +178,9 @@ export function CatalogueView({
                     </div>
                   )}
                   <span className="mt-2 block font-medium">{product.name}</span>
-                  <span className="block">{yen(product.price)}</span>
+                  <span className="block">
+                    {product.hasMultiplePrices ? `from ${yen(product.minPrice)}` : yen(product.minPrice)}
+                  </span>
                   <span className="block text-sm text-stone-600">
                     {product.available === 0 ? "Out of stock" : `${String(product.available)} available`}
                   </span>

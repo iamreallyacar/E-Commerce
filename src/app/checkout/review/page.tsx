@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { connection } from "next/server";
 import { Suspense } from "react";
-import { customerCart } from "@/cart";
 import { parseAddress, type AddressField } from "@/pages-support/address-entry";
 import { shownAddress, yen } from "@/pages-support/showing";
-import { whoIsAsking } from "@/pages-support/who-is-asking";
+import { requireCheckoutCustomer } from "../checkout-guard";
 import { PayForm } from "./pay-form";
 
 interface ReviewPageProps {
@@ -23,19 +21,11 @@ export default function ReviewPage({ searchParams }: ReviewPageProps) {
 }
 
 async function ReviewContent({ searchParams }: ReviewPageProps) {
-  await connection();
-  const viewer = await whoIsAsking();
-  if (viewer === null) {
-    redirect("/login?next=%2Fcheckout");
-  }
-  if (viewer.role !== "customer") {
+  const guard = await requireCheckoutCustomer();
+  if (!guard.ok) {
     return <h1 className="text-2xl font-semibold">This page is for customer accounts.</h1>;
   }
-
-  const cart = await customerCart(viewer.id);
-  if (!cart.canCheckOut) {
-    redirect("/cart");
-  }
+  const { cart } = guard;
 
   const parsed = parseAddress(await searchParams);
   if (!parsed.ok) {

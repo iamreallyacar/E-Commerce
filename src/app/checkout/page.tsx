@@ -1,10 +1,7 @@
-import { redirect } from "next/navigation";
-import { connection } from "next/server";
 import { Suspense } from "react";
-import { customerCart } from "@/cart";
 import type { AddressField, AddressFieldValues } from "@/pages-support/address-entry";
-import { whoIsAsking } from "@/pages-support/who-is-asking";
 import { AddressForm } from "./address-form";
+import { requireCheckoutCustomer } from "./checkout-guard";
 
 interface CheckoutPageProps {
   searchParams: Promise<Partial<Record<AddressField, string | string[]>>>;
@@ -25,18 +22,11 @@ export default function CheckoutPage({ searchParams }: CheckoutPageProps) {
 }
 
 async function CheckoutAddressContent({ searchParams }: CheckoutPageProps) {
-  await connection();
-  const viewer = await whoIsAsking();
-  if (viewer === null) {
-    redirect("/login?next=%2Fcheckout");
-  }
-  if (viewer.role !== "customer") {
+  const guard = await requireCheckoutCustomer();
+  if (!guard.ok) {
     return <h1 className="text-2xl font-semibold">This page is for customer accounts.</h1>;
   }
-  const cart = await customerCart(viewer.id);
-  if (!cart.canCheckOut) {
-    redirect("/cart");
-  }
+  const { viewer } = guard;
 
   const params = await searchParams;
   const postcode = singleParam(params.postcode);

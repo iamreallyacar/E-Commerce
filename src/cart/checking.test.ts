@@ -1,84 +1,206 @@
 import { describe, expect, it } from "vitest";
-import type { CartProduct } from "@/catalogue";
+import type { CartVariant } from "@/catalogue";
 import { checkCart } from "./checking";
 
 describe("checking", () => {
   it("Line totals and the subtotal are quantity times Catalogue's current price", () => {
-    const products = new Map<string, CartProduct>([
-      ["prod-mug", { exists: true, name: "Titanium Mug", price: 2400, onSale: true }],
-      ["prod-candle", { exists: true, name: "Candle Lantern", price: 1900, onSale: true }],
+    const variants = new Map<string, CartVariant>([
+      [
+        "var-mug-450",
+        {
+          exists: true,
+          productId: "prod-mug",
+          variantId: "var-mug-450",
+          productName: "Titanium Mug",
+          variantLabel: "450ml",
+          sku: "HCS-MUG-450",
+          price: 2400,
+          onSale: true,
+        },
+      ],
+      [
+        "var-candle",
+        {
+          exists: true,
+          productId: "prod-candle",
+          variantId: "var-candle",
+          productName: "Candle Lantern",
+          variantLabel: "Standard",
+          sku: "HCS-CANDLE",
+          price: 1900,
+          onSale: true,
+        },
+      ],
     ]);
     const available = new Map<string, number>([
-      ["prod-mug", 5],
-      ["prod-candle", 5],
+      ["var-mug-450", 5],
+      ["var-candle", 5],
     ]);
 
     const cart = checkCart(
       [
-        { productId: "prod-mug", quantity: 2 },
-        { productId: "prod-candle", quantity: 1 },
+        { variantId: "var-mug-450", quantity: 2 },
+        { variantId: "var-candle", quantity: 1 },
       ],
-      products,
+      variants,
       available,
     );
 
     expect(cart).toEqual({
       lines: [
-        { productId: "prod-mug", name: "Titanium Mug", price: 2400, quantity: 2, lineTotal: 4800, problem: null },
-        { productId: "prod-candle", name: "Candle Lantern", price: 1900, quantity: 1, lineTotal: 1900, problem: null },
+        {
+          productId: "prod-mug",
+          variantId: "var-mug-450",
+          name: "Titanium Mug",
+          variantLabel: "450ml",
+          sku: "HCS-MUG-450",
+          price: 2400,
+          quantity: 2,
+          lineTotal: 4800,
+          problem: null,
+        },
+        {
+          productId: "prod-candle",
+          variantId: "var-candle",
+          name: "Candle Lantern",
+          variantLabel: "Standard",
+          sku: "HCS-CANDLE",
+          price: 1900,
+          quantity: 1,
+          lineTotal: 1900,
+          problem: null,
+        },
       ],
       subtotal: 6700,
       canCheckOut: true,
     });
   });
 
-  it("A product that doesn't exist or is off sale is marked no longer available and left out of the subtotal", () => {
-    const products = new Map<string, CartProduct>([
-      ["prod-gone", { exists: false }],
-      ["prod-off", { exists: true, name: "Old Stove", price: 3200, onSale: false }],
-      ["prod-mug", { exists: true, name: "Titanium Mug", price: 2400, onSale: true }],
+  it("A variant that doesn't exist or is off sale is marked no longer available and left out of the subtotal", () => {
+    const variants = new Map<string, CartVariant>([
+      ["var-gone", { exists: false }],
+      [
+        "var-off",
+        {
+          exists: true,
+          productId: "prod-off",
+          variantId: "var-off",
+          productName: "Old Stove",
+          variantLabel: "Standard",
+          sku: "HCS-OFF",
+          price: 3200,
+          onSale: false,
+        },
+      ],
+      [
+        "var-mug",
+        {
+          exists: true,
+          productId: "prod-mug",
+          variantId: "var-mug",
+          productName: "Titanium Mug",
+          variantLabel: "450ml",
+          sku: "HCS-MUG-450",
+          price: 2400,
+          onSale: true,
+        },
+      ],
     ]);
     const available = new Map<string, number>([
-      ["prod-gone", 0],
-      ["prod-off", 3],
-      ["prod-mug", 5],
+      ["var-gone", 0],
+      ["var-off", 3],
+      ["var-mug", 5],
     ]);
 
     const cart = checkCart(
       [
-        { productId: "prod-gone", quantity: 1 },
-        { productId: "prod-off", quantity: 2 },
-        { productId: "prod-mug", quantity: 1 },
+        { variantId: "var-gone", quantity: 1 },
+        { variantId: "var-off", quantity: 2 },
+        { variantId: "var-mug", quantity: 1 },
       ],
-      products,
+      variants,
       available,
     );
 
     expect(cart.lines).toEqual([
-      { productId: "prod-gone", name: "", price: 0, quantity: 1, lineTotal: 0, problem: { kind: "no-longer-available" } },
-      { productId: "prod-off", name: "Old Stove", price: 3200, quantity: 2, lineTotal: 0, problem: { kind: "no-longer-available" } },
-      { productId: "prod-mug", name: "Titanium Mug", price: 2400, quantity: 1, lineTotal: 2400, problem: null },
+      {
+        productId: "",
+        variantId: "var-gone",
+        name: "",
+        variantLabel: "",
+        sku: "",
+        price: 0,
+        quantity: 1,
+        lineTotal: 0,
+        problem: { kind: "no-longer-available" },
+      },
+      {
+        productId: "prod-off",
+        variantId: "var-off",
+        name: "Old Stove",
+        variantLabel: "Standard",
+        sku: "HCS-OFF",
+        price: 3200,
+        quantity: 2,
+        lineTotal: 0,
+        problem: { kind: "no-longer-available" },
+      },
+      {
+        productId: "prod-mug",
+        variantId: "var-mug",
+        name: "Titanium Mug",
+        variantLabel: "450ml",
+        sku: "HCS-MUG-450",
+        price: 2400,
+        quantity: 1,
+        lineTotal: 2400,
+        problem: null,
+      },
     ]);
     expect(cart.subtotal).toBe(2400);
     expect(cart.canCheckOut).toBe(false);
   });
 
   it("A line over the available count is marked with the count, and a line at 0 available as out of stock", () => {
-    const products = new Map<string, CartProduct>([
-      ["prod-short", { exists: true, name: "Titanium Mug", price: 2400, onSale: true }],
-      ["prod-zero", { exists: true, name: "Candle Lantern", price: 1900, onSale: true }],
+    const variants = new Map<string, CartVariant>([
+      [
+        "var-short",
+        {
+          exists: true,
+          productId: "prod-short",
+          variantId: "var-short",
+          productName: "Titanium Mug",
+          variantLabel: "450ml",
+          sku: "HCS-SHORT",
+          price: 2400,
+          onSale: true,
+        },
+      ],
+      [
+        "var-zero",
+        {
+          exists: true,
+          productId: "prod-zero",
+          variantId: "var-zero",
+          productName: "Candle Lantern",
+          variantLabel: "Standard",
+          sku: "HCS-ZERO",
+          price: 1900,
+          onSale: true,
+        },
+      ],
     ]);
     const available = new Map<string, number>([
-      ["prod-short", 1],
-      ["prod-zero", 0],
+      ["var-short", 1],
+      ["var-zero", 0],
     ]);
 
     const cart = checkCart(
       [
-        { productId: "prod-short", quantity: 2 },
-        { productId: "prod-zero", quantity: 1 },
+        { variantId: "var-short", quantity: 2 },
+        { variantId: "var-zero", quantity: 1 },
       ],
-      products,
+      variants,
       available,
     );
 
@@ -90,26 +212,62 @@ describe("checking", () => {
   it("An empty cart, a cart with a problem, and a subtotal of ¥100,000,000 can't check out; ¥99,999,999 can", () => {
     expect(checkCart([], new Map(), new Map())).toEqual({ lines: [], subtotal: 0, canCheckOut: false });
 
-    const maxProducts = new Map<string, CartProduct>([
-      ["prod-max", { exists: true, name: "Expedition Tent", price: 99_999_999, onSale: true }],
+    const maxVariants = new Map<string, CartVariant>([
+      [
+        "var-max",
+        {
+          exists: true,
+          productId: "prod-max",
+          variantId: "var-max",
+          productName: "Expedition Tent",
+          variantLabel: "Standard",
+          sku: "HCS-MAX",
+          price: 99_999_999,
+          onSale: true,
+        },
+      ],
     ]);
-    const overProducts = new Map<string, CartProduct>([
-      ["prod-over", { exists: true, name: "Expedition Tent", price: 100_000_000, onSale: true }],
+    const overVariants = new Map<string, CartVariant>([
+      [
+        "var-over",
+        {
+          exists: true,
+          productId: "prod-over",
+          variantId: "var-over",
+          productName: "Expedition Tent",
+          variantLabel: "Standard",
+          sku: "HCS-OVER",
+          price: 100_000_000,
+          onSale: true,
+        },
+      ],
     ]);
     const available = new Map<string, number>([
-      ["prod-max", 1],
-      ["prod-over", 1],
+      ["var-max", 1],
+      ["var-over", 1],
     ]);
 
-    expect(checkCart([{ productId: "prod-max", quantity: 1 }], maxProducts, available).canCheckOut).toBe(true);
-    expect(checkCart([{ productId: "prod-over", quantity: 1 }], overProducts, available).canCheckOut).toBe(false);
+    expect(checkCart([{ variantId: "var-max", quantity: 1 }], maxVariants, available).canCheckOut).toBe(true);
+    expect(checkCart([{ variantId: "var-over", quantity: 1 }], overVariants, available).canCheckOut).toBe(false);
   });
 
-  it("Throws when products or available is missing a line's product id", () => {
-    const products = new Map<string, CartProduct>([
-      ["prod-mug", { exists: true, name: "Titanium Mug", price: 2400, onSale: true }],
+  it("Throws when variants or available is missing a line's variant id", () => {
+    const variants = new Map<string, CartVariant>([
+      [
+        "var-mug",
+        {
+          exists: true,
+          productId: "prod-mug",
+          variantId: "var-mug",
+          productName: "Titanium Mug",
+          variantLabel: "450ml",
+          sku: "HCS-MUG",
+          price: 2400,
+          onSale: true,
+        },
+      ],
     ]);
-    expect(() => checkCart([{ productId: "prod-mug", quantity: 1 }], new Map(), new Map([["prod-mug", 1]]))).toThrow();
-    expect(() => checkCart([{ productId: "prod-mug", quantity: 1 }], products, new Map())).toThrow();
+    expect(() => checkCart([{ variantId: "var-mug", quantity: 1 }], new Map(), new Map([["var-mug", 1]]))).toThrow();
+    expect(() => checkCart([{ variantId: "var-mug", quantity: 1 }], variants, new Map())).toThrow();
   });
 });

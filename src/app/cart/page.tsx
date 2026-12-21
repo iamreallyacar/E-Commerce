@@ -49,16 +49,22 @@ async function CartContent() {
         <div className="flex flex-col gap-4">
           <ul className="divide-y divide-stone-300 border-y border-stone-300">
             {cart.lines.map((line) => (
-              <li key={line.productId} className="flex flex-wrap items-start justify-between gap-2 py-3">
+              <li key={line.variantId} className="flex flex-wrap items-start justify-between gap-2 py-3">
                 <div>
-                  <p className="font-medium">{line.name || line.productId}</p>
+                  <p className="font-medium">{line.name || line.variantId}</p>
+                  {(line.variantLabel || line.sku) && (
+                    <p className="text-sm text-stone-600">
+                      {line.variantLabel}
+                      {line.sku ? ` · SKU: ${line.sku}` : ""}
+                    </p>
+                  )}
                   <p className="text-sm text-stone-600">
                     {yen(line.price)} × {String(line.quantity)}
                   </p>
                   {line.problem !== null && <p className="text-sm text-red-700">{problemText(line.problem)}</p>}
                   <CartLineControls
-                    productId={line.productId}
-                    productName={line.name}
+                    variantId={line.variantId}
+                    label={line.name ? `${line.name} (${line.variantLabel})` : line.variantId}
                     quantity={line.quantity}
                   />
                 </div>

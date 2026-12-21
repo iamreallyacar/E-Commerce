@@ -45,6 +45,7 @@ async function StaffProductsContent() {
               <th className="py-2 pr-4">Product</th>
               <th className="py-2 pr-4">Category</th>
               <th className="py-2 pr-4">Price</th>
+              <th className="py-2 pr-4">Variants</th>
               <th className="py-2 pr-4">Stock</th>
               <th className="py-2 pr-4">Status</th>
               <th className="py-2">Actions</th>
@@ -55,7 +56,10 @@ async function StaffProductsContent() {
               <tr key={product.id} className="border-b border-stone-200">
                 <td className="py-2 pr-4 font-medium">{product.name}</td>
                 <td className="py-2 pr-4 text-stone-600">{product.categoryName}</td>
-                <td className="py-2 pr-4">{yen(product.price)}</td>
+                <td className="py-2 pr-4">
+                  {product.hasMultiplePrices ? `from ${yen(product.minPrice)}` : yen(product.minPrice)}
+                </td>
+                <td className="py-2 pr-4">{String(product.variantCount)}</td>
                 <td className="py-2 pr-4">
                   {String(product.inStock)}
                   {product.held > 0 ? ` (${String(product.held)} held)` : ""}

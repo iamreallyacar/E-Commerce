@@ -1,5 +1,5 @@
-// Orders' tables (MODULES/orders.md). Customer and product ids belong to other components, so
-// they are kept without references. The migration adds the CHECK rules Prisma can't state.
+// Orders' tables (MODULES/orders.md). Customer, product and variant ids belong to other components,
+// so they are kept without references. The migration adds the CHECK rules Prisma can't state.
 
 model Order {
   id                   String      @id
@@ -22,13 +22,16 @@ model Order {
 }
 
 model OrderLine {
-  orderId   String @map("order_id")
-  order     Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  position  Int
-  productId String @map("product_id")
-  name      String
-  quantity  Int
-  price     Int
+  orderId      String @map("order_id")
+  order        Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  position     Int
+  productId    String @map("product_id")
+  variantId    String @map("variant_id")
+  name         String
+  variantLabel String @map("variant_label")
+  sku          String
+  quantity     Int
+  price        Int
 
   @@id([orderId, position])
   @@map("order_line")

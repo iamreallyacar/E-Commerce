@@ -37,17 +37,17 @@ export function parseVisitorCartCookie(raw: string | undefined): CartLineInput[]
         continue;
       }
       const record = item as Record<string, unknown>;
-      const productId = record.productId;
+      const variantId = record.variantId;
       const quantity = record.quantity;
-      if (typeof productId !== "string" || productId.trim() === "") {
+      if (typeof variantId !== "string" || variantId.trim() === "") {
         continue;
       }
       if (typeof quantity !== "number" || !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_CART_QUANTITY) {
         continue;
       }
-      merged.set(productId, Math.min(MAX_CART_QUANTITY, (merged.get(productId) ?? 0) + quantity));
+      merged.set(variantId, Math.min(MAX_CART_QUANTITY, (merged.get(variantId) ?? 0) + quantity));
     }
-    return [...merged.entries()].map(([productId, quantity]) => ({ productId, quantity }));
+    return [...merged.entries()].map(([variantId, quantity]) => ({ variantId, quantity }));
   } catch {
     return [];
   }
@@ -55,7 +55,7 @@ export function parseVisitorCartCookie(raw: string | undefined): CartLineInput[]
 
 export function serializeVisitorCartCookie(lines: CartLineInput[]): string {
   const safe = lines
-    .filter((line) => line.productId.trim() !== "" && Number.isInteger(line.quantity) && line.quantity >= 1)
-    .map((line) => ({ productId: line.productId, quantity: line.quantity }));
+    .filter((line) => line.variantId.trim() !== "" && Number.isInteger(line.quantity) && line.quantity >= 1)
+    .map((line) => ({ variantId: line.variantId, quantity: line.quantity }));
   return JSON.stringify(safe);
 }

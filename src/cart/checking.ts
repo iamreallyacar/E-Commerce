@@ -1,4 +1,4 @@
-import type { CartProduct } from "@/catalogue";
+import type { CartVariant } from "@/catalogue";
 
 export const MAX_CHECKOUT_SUBTOTAL_YEN = 99_999_999;
 
@@ -9,7 +9,10 @@ export type LineProblem =
 
 export interface CheckedLine {
   productId: string;
+  variantId: string;
   name: string;
+  variantLabel: string;
+  sku: string;
   price: number;
   quantity: number;
   lineTotal: number;
@@ -23,8 +26,8 @@ export interface CheckedCart {
 }
 
 export function checkCart(
-  lines: { productId: string; quantity: number }[],
-  products: Map<string, CartProduct>,
+  lines: { variantId: string; quantity: number }[],
+  variants: Map<string, CartVariant>,
   available: Map<string, number>,
 ): CheckedCart {
   const checkedLines: CheckedLine[] = [];
@@ -32,20 +35,23 @@ export function checkCart(
   let hasProblem = false;
 
   for (const line of lines) {
-    const product = products.get(line.productId);
-    if (product === undefined) {
-      throw new Error(`Missing product details for ${line.productId}`);
+    const variant = variants.get(line.variantId);
+    if (variant === undefined) {
+      throw new Error(`Missing variant details for ${line.variantId}`);
     }
-    const availableCount = available.get(line.productId);
+    const availableCount = available.get(line.variantId);
     if (availableCount === undefined) {
-      throw new Error(`Missing available count for ${line.productId}`);
+      throw new Error(`Missing available count for ${line.variantId}`);
     }
 
-    if (!product.exists) {
+    if (!variant.exists) {
       hasProblem = true;
       checkedLines.push({
-        productId: line.productId,
+        productId: "",
+        variantId: line.variantId,
         name: "",
+        variantLabel: "",
+        sku: "",
         price: 0,
         quantity: line.quantity,
         lineTotal: 0,
@@ -54,12 +60,15 @@ export function checkCart(
       continue;
     }
 
-    if (!product.onSale) {
+    if (!variant.onSale) {
       hasProblem = true;
       checkedLines.push({
-        productId: line.productId,
-        name: product.name,
-        price: product.price,
+        productId: variant.productId,
+        variantId: line.variantId,
+        name: variant.productName,
+        variantLabel: variant.variantLabel,
+        sku: variant.sku,
+        price: variant.price,
         quantity: line.quantity,
         lineTotal: 0,
         problem: { kind: "no-longer-available" },
@@ -67,7 +76,7 @@ export function checkCart(
       continue;
     }
 
-    const lineTotal = product.price * line.quantity;
+    const lineTotal = variant.price * line.quantity;
     subtotal += lineTotal;
     let problem: LineProblem | null = null;
     if (availableCount === 0) {
@@ -79,9 +88,12 @@ export function checkCart(
     }
 
     checkedLines.push({
-      productId: line.productId,
-      name: product.name,
-      price: product.price,
+      productId: variant.productId,
+      variantId: line.variantId,
+      name: variant.productName,
+      variantLabel: variant.variantLabel,
+      sku: variant.sku,
+      price: variant.price,
       quantity: line.quantity,
       lineTotal,
       problem,

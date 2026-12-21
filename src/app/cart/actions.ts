@@ -52,7 +52,7 @@ function refusalMessage(outcome: Exclude<UpdateQuantityOutcome | VisitorUpdateOu
 }
 
 export async function updateCartLineAction(
-  productId: string,
+  variantId: string,
   _previous: UpdateLineState,
   form: FormData,
 ): Promise<UpdateLineState> {
@@ -67,7 +67,7 @@ export async function updateCartLineAction(
   if (viewer === null) {
     const cookieStore = await cookies();
     const visitorLines = parseVisitorCartCookie(cookieStore.get(VISITOR_CART_COOKIE_NAME)?.value);
-    const outcome = await updateVisitorCartQuantity(visitorLines, productId, quantity);
+    const outcome = await updateVisitorCartQuantity(visitorLines, variantId, quantity);
     if (!outcome.ok) {
       return { quantity: quantityText, message: refusalMessage(outcome) };
     }
@@ -84,7 +84,7 @@ export async function updateCartLineAction(
     return { quantity: quantityText, message: "This page is for customer accounts." };
   }
 
-  const outcome = await updateCartQuantity(viewer.id, productId, quantity);
+  const outcome = await updateCartQuantity(viewer.id, variantId, quantity);
   if (!outcome.ok) {
     return { quantity: quantityText, message: refusalMessage(outcome) };
   }
@@ -92,12 +92,12 @@ export async function updateCartLineAction(
   return { quantity: String(quantity), message: null };
 }
 
-export async function removeCartLineAction(productId: string): Promise<void> {
+export async function removeCartLineAction(variantId: string): Promise<void> {
   const viewer = await whoIsAsking();
   if (viewer === null) {
     const cookieStore = await cookies();
     const visitorLines = parseVisitorCartCookie(cookieStore.get(VISITOR_CART_COOKIE_NAME)?.value);
-    const nextLines = removeFromVisitorCart(visitorLines, productId);
+    const nextLines = removeFromVisitorCart(visitorLines, variantId);
     if (nextLines.length === 0) {
       cookieStore.delete(VISITOR_CART_COOKIE_NAME);
     } else {
@@ -115,6 +115,6 @@ export async function removeCartLineAction(productId: string): Promise<void> {
     return;
   }
 
-  await removeFromCart(viewer.id, productId);
+  await removeFromCart(viewer.id, variantId);
   revalidatePath("/cart");
 }

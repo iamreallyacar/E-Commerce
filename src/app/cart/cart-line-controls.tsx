@@ -4,18 +4,17 @@ import { useActionState } from "react";
 import { removeCartLineAction, updateCartLineAction, type UpdateLineState } from "./actions";
 
 interface CartLineControlsProps {
-  productId: string;
-  productName: string;
+  variantId: string;
+  label: string;
   quantity: number;
 }
 
-export function CartLineControls({ productId, productName, quantity }: CartLineControlsProps) {
+export function CartLineControls({ variantId, label, quantity }: CartLineControlsProps) {
   const initialState: UpdateLineState = { quantity: String(quantity), message: null };
   const [state, updateAction, updatePending] = useActionState(
-    updateCartLineAction.bind(null, productId),
+    updateCartLineAction.bind(null, variantId),
     initialState,
   );
-  const label = productName || productId;
 
   return (
     <div className="mt-2 flex flex-col gap-1">
@@ -41,7 +40,7 @@ export function CartLineControls({ productId, productName, quantity }: CartLineC
             Update
           </button>
         </form>
-        <form action={removeCartLineAction.bind(null, productId)}>
+        <form action={removeCartLineAction.bind(null, variantId)}>
           <button
             type="submit"
             className="rounded border border-stone-300 px-2.5 py-1 text-sm text-stone-700 hover:bg-stone-100"

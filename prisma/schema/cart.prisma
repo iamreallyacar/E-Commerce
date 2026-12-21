@@ -1,12 +1,12 @@
-// Cart's table (MODULES/cart.md). Customer and product ids belong to other components, so they are
+// Cart's table (MODULES/cart.md). Customer and variant ids belong to other components, so they are
 // kept without references. The migration adds the CHECK rule Prisma can't state.
 
 model CartLine {
   customerId String   @map("customer_id")
-  productId  String   @map("product_id")
+  variantId  String   @map("variant_id")
   quantity   Int
   addedAt    DateTime @map("added_at") @db.Timestamptz
 
-  @@id([customerId, productId])
+  @@id([customerId, variantId])
   @@map("cart_line")
 }

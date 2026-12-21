@@ -2,23 +2,56 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { createProduct, setProductOnSale, updateProduct, type ProductFieldError } from "@/catalogue";
+import {
+  addVariant,
+  adjustVariantStockForStaff,
+  createProduct,
+  setProductOnSale,
+  setVariantOnSale,
+  updateProduct,
+  updateVariant,
+  type ProductFieldError,
+  type VariantFieldError,
+} from "@/catalogue";
 import { whoIsAsking } from "@/pages-support/who-is-asking";
 
 export interface ProductFormValues {
   name: string;
   description: string;
   categoryId: string;
-  price: string;
-  stock: string;
   pictures: string;
   onSale: boolean;
+  sku?: string;
+  variantLabel?: string;
+  price?: string;
+  stock?: string;
 }
 
 export interface ProductFormState {
   values: ProductFormValues;
   errors: Partial<Record<ProductFieldError, string>>;
   message: string | null;
+}
+
+export interface VariantFormValues {
+  sku: string;
+  label: string;
+  price: string;
+  stock?: string;
+  onSale: boolean;
+}
+
+export interface VariantFormState {
+  values: VariantFormValues;
+  errors: Partial<Record<VariantFieldError, string>>;
+  message: string | null;
+  ok?: boolean;
+}
+
+export interface StockAdjustState {
+  values: { stock: string; reason: string };
+  message: string | null;
+  ok?: boolean;
 }
 
 function textFrom(form: FormData, field: string): string {
@@ -46,51 +79,58 @@ export async function saveProductFromForm(
   form: FormData,
 ): Promise<ProductFormState> {
   const viewer = await whoIsAsking();
+  const productId = textFrom(form, "productId");
+  const isNew = productId.length === 0;
+
   const values: ProductFormValues = {
     name: textFrom(form, "name"),
     description: textFrom(form, "description"),
     categoryId: textFrom(form, "categoryId"),
-    price: textFrom(form, "price"),
-    stock: textFrom(form, "stock"),
     pictures: textFrom(form, "pictures"),
     onSale: form.get("onSale") === "on",
+    ...(isNew
+      ? {
+          sku: textFrom(form, "sku"),
+          variantLabel: textFrom(form, "variantLabel"),
+          price: textFrom(form, "price"),
+          stock: textFrom(form, "stock"),
+        }
+      : {}),
   };
 
   if (viewer === null || viewer.role !== "staff") {
     return { values, errors: {}, message: "You don't have access to this action." };
   }
 
-  const productId = textFrom(form, "productId");
-  const input = {
-    name: values.name,
-    description: values.description,
-    categoryId: values.categoryId,
-    price: parseWholeNumber(values.price),
-    stock: parseWholeNumber(values.stock),
-    pictures: parsePictures(values.pictures),
-    onSale: values.onSale,
-  };
-
-  const outcome =
-    productId.length > 0 ? await updateProduct(productId, input) : await createProduct(input);
+  const outcome = isNew
+    ? await createProduct({
+        name: values.name,
+        description: values.description,
+        categoryId: values.categoryId,
+        pictures: parsePictures(values.pictures),
+        onSale: values.onSale,
+        sku: values.sku ?? "",
+        variantLabel: values.variantLabel ?? "",
+        price: parseWholeNumber(values.price ?? ""),
+        stock: parseWholeNumber(values.stock ?? ""),
+      })
+    : await updateProduct(productId, {
+        name: values.name,
+        description: values.description,
+        categoryId: values.categoryId,
+        pictures: parsePictures(values.pictures),
+        onSale: values.onSale,
+      });
 
   if (!outcome.ok) {
     if (outcome.refusal === "validation") {
       return { values, errors: outcome.errors, message: "Please fix the highlighted fields." };
     }
-    if (outcome.refusal === "below-held") {
-      return {
-        values,
-        errors: {
-          stock: `Stock cannot be lower than the ${String(outcome.heldCount)} unit(s) currently held for paying customers.`,
-        },
-        message: "Please fix the highlighted fields.",
-      };
-    }
     return { values, errors: {}, message: "Product not found." };
   }
 
   revalidatePath("/staff/products");
+  revalidatePath(`/staff/products/${outcome.productId}`);
   revalidatePath("/staff");
   revalidatePath("/");
   redirect("/staff/products");
@@ -108,6 +148,149 @@ export async function toggleProductOnSaleAction(form: FormData): Promise<void> {
   }
   await setProductOnSale(productId, nextOnSale);
   revalidatePath("/staff/products");
+  revalidatePath(`/staff/products/${productId}`);
   revalidatePath("/staff");
   revalidatePath("/");
+}
+
+export async function addVariantFromForm(
+  productId: string,
+  _previous: VariantFormState,
+  form: FormData,
+): Promise<VariantFormState> {
+  const values: VariantFormValues = {
+    sku: textFrom(form, "sku"),
+    label: textFrom(form, "label"),
+    price: textFrom(form, "price"),
+    stock: textFrom(form, "stock"),
+    onSale: form.get("onSale") === "on",
+  };
+  const viewer = await whoIsAsking();
+  if (viewer === null || viewer.role !== "staff") {
+    return { values, errors: {}, message: "You don't have access to this action." };
+  }
+
+  const outcome = await addVariant(productId, {
+    sku: values.sku,
+    label: values.label,
+    price: parseWholeNumber(values.price),
+    stock: parseWholeNumber(values.stock ?? ""),
+    onSale: values.onSale,
+  });
+
+  if (!outcome.ok) {
+    if (outcome.refusal === "validation") {
+      return { values, errors: outcome.errors, message: "Please fix the highlighted fields." };
+    }
+    return { values, errors: {}, message: "Product not found." };
+  }
+
+  revalidatePath(`/staff/products/${productId}`);
+  revalidatePath("/staff/products");
+  revalidatePath("/staff");
+  revalidatePath("/");
+  return {
+    values: { sku: "", label: "", price: "", stock: "0", onSale: true },
+    errors: {},
+    message: "Variant added.",
+    ok: true,
+  };
+}
+
+export async function updateVariantFromForm(
+  variantId: string,
+  productId: string,
+  _previous: VariantFormState,
+  form: FormData,
+): Promise<VariantFormState> {
+  const values: VariantFormValues = {
+    sku: textFrom(form, "sku"),
+    label: textFrom(form, "label"),
+    price: textFrom(form, "price"),
+    onSale: form.get("onSale") === "on",
+  };
+  const viewer = await whoIsAsking();
+  if (viewer === null || viewer.role !== "staff") {
+    return { values, errors: {}, message: "You don't have access to this action." };
+  }
+
+  const outcome = await updateVariant(variantId, {
+    sku: values.sku,
+    label: values.label,
+    price: parseWholeNumber(values.price),
+    onSale: values.onSale,
+  });
+
+  if (!outcome.ok) {
+    if (outcome.refusal === "validation") {
+      return { values, errors: outcome.errors, message: "Please fix the highlighted fields." };
+    }
+    return { values, errors: {}, message: "Variant not found." };
+  }
+
+  revalidatePath(`/staff/products/${productId}`);
+  revalidatePath("/staff/products");
+  revalidatePath("/staff");
+  revalidatePath("/");
+  return { values, errors: {}, message: "Variant saved.", ok: true };
+}
+
+export async function toggleVariantOnSaleAction(form: FormData): Promise<void> {
+  const viewer = await whoIsAsking();
+  if (viewer === null || viewer.role !== "staff") {
+    return;
+  }
+  const variantId = textFrom(form, "variantId");
+  const productId = textFrom(form, "productId");
+  const nextOnSale = textFrom(form, "onSale") === "true";
+  if (variantId.length === 0) {
+    return;
+  }
+  await setVariantOnSale(variantId, nextOnSale);
+  if (productId.length > 0) {
+    revalidatePath(`/staff/products/${productId}`);
+  }
+  revalidatePath("/staff/products");
+  revalidatePath("/staff");
+  revalidatePath("/");
+}
+
+export async function adjustVariantStockAction(
+  variantId: string,
+  productId: string,
+  _previous: StockAdjustState,
+  form: FormData,
+): Promise<StockAdjustState> {
+  const rawStock = textFrom(form, "stock");
+  const reason = textFrom(form, "reason");
+  const values = { stock: rawStock, reason };
+  const viewer = await whoIsAsking();
+  if (viewer === null || viewer.role !== "staff") {
+    return { values, message: "You don't have access to this action." };
+  }
+
+  const newStock = parseWholeNumber(rawStock);
+  const outcome = await adjustVariantStockForStaff(variantId, newStock, reason);
+  if (!outcome.ok) {
+    if (outcome.refusal === "below-held") {
+      return {
+        values,
+        message: `Stock cannot be lower than the ${String(outcome.heldCount)} unit(s) currently held for paying customers.`,
+      };
+    }
+    if (outcome.refusal === "reason-required") {
+      return { values, message: "Enter a reason for the stock adjustment." };
+    }
+    if (outcome.refusal === "invalid-stock") {
+      return { values, message: "Stock must be a whole number of 0 or more." };
+    }
+    return { values, message: "Variant not found." };
+  }
+
+  revalidatePath(`/staff/products/${productId}`);
+  revalidatePath(`/staff/products/${productId}/variants/${variantId}/ledger`);
+  revalidatePath("/staff/products");
+  revalidatePath("/staff");
+  revalidatePath("/");
+  return { values: { stock: String(newStock), reason: "" }, message: "Stock adjusted.", ok: true };
 }

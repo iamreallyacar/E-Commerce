@@ -17,7 +17,7 @@ export async function resetToStartingData(): Promise<void> {
       await replaceWithStartingOrders(transaction, data.orders);
       await replaceWithStartingCarts(transaction, data.carts);
       await replaceWithStartingStock(transaction, data.stock);
-      await replaceWithStartingCatalogue(transaction, data.categories, data.products);
+      await replaceWithStartingCatalogue(transaction, data.categories, data.products, data.variants);
       await replaceWithStartingAccounts(transaction, data.accounts);
     },
     { timeLimitMs: RESET_TIME_LIMIT_MS },

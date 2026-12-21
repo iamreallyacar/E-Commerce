@@ -1,28 +1,41 @@
-export { productsForCart, type CartProduct } from "./cart-products";
+export { variantsForCart, type CartVariant } from "./cart-products";
 export { categoryById, listCategories, type ListedCategory } from "./categories";
 export {
+  addVariant,
+  adjustVariantStockForStaff,
   createCategory,
   createProduct,
   deleteCategory,
   listAllProductsForStaff,
   listCategoriesForStaff,
-  lowStockProductsForStaff,
+  lowStockVariantsForStaff,
   MIN_PRODUCT_PRICE,
   productForStaffEdit,
   renameCategory,
   setProductOnSale,
+  setVariantOnSale,
   updateProduct,
+  updateVariant,
+  variantLedgerForStaff,
+  type AddVariantInput,
+  type AdjustStockOutcome,
   type CategoryMutationOutcome,
-  type LowStockProduct,
+  type CreateProductInput,
+  type LowStockVariant,
   type ProductFieldError,
-  type ProductInput,
   type SaveProductOutcome,
+  type SaveVariantOutcome,
   type StaffCategoryRow,
   type StaffProductDetail,
   type StaffProductRow,
+  type StaffVariantLedger,
+  type StaffVariantRow,
+  type UpdateProductInput,
+  type UpdateVariantInput,
+  type VariantFieldError,
 } from "./manage";
 export { browseProducts, listProducts, type ListedProduct, type ProductListPage } from "./product-list";
-export { productForPage, type ProductPageOutcome, type ShownProduct } from "./product-page";
+export { productForPage, type ProductPageOutcome, type ShownProduct, type ShownVariant } from "./product-page";
 export {
   buildCatalogueHref,
   PAGE_SIZE,
@@ -31,4 +44,9 @@ export {
   type ProductSort,
   type RawSearchParams,
 } from "./query";
-export { replaceWithStartingCatalogue, type StartingCategory, type StartingProduct } from "./starting-catalogue";
+export {
+  replaceWithStartingCatalogue,
+  type StartingCategory,
+  type StartingProduct,
+  type StartingVariant,
+} from "./starting-catalogue";

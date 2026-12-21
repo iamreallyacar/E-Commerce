@@ -16,12 +16,21 @@ export interface AddToCartState {
   message: string | null;
 }
 
-export async function addToCartFromProduct(productId: string): Promise<AddToCartState> {
+export async function addToCartFromProduct(
+  _previous: AddToCartState,
+  form: FormData,
+): Promise<AddToCartState> {
+  const rawVariantId = form.get("variantId");
+  const variantId = typeof rawVariantId === "string" ? rawVariantId.trim() : "";
+  if (variantId === "") {
+    return { message: "Choose a variant." };
+  }
+
   const viewer = await whoIsAsking();
   if (viewer === null) {
     const cookieStore = await cookies();
     const visitorLines = parseVisitorCartCookie(cookieStore.get(VISITOR_CART_COOKIE_NAME)?.value);
-    const outcome = await addToVisitorCart(visitorLines, productId, 1);
+    const outcome = await addToVisitorCart(visitorLines, variantId, 1);
     if (outcome.ok) {
       cookieStore.set(
         VISITOR_CART_COOKIE_NAME,
@@ -38,7 +47,7 @@ export async function addToCartFromProduct(productId: string): Promise<AddToCart
   if (viewer.role !== "customer") {
     return { message: "This page is for customer accounts." };
   }
-  const outcome = await addToCart(viewer.id, productId, 1);
+  const outcome = await addToCart(viewer.id, variantId, 1);
   if (outcome.ok) {
     redirect("/cart");
   }

@@ -1,12 +1,14 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import {
+  addVariant,
+  adjustVariantStockForStaff,
   createCategory,
   createProduct,
   deleteCategory,
-  lowStockProductsForStaff,
+  lowStockVariantsForStaff,
   renameCategory,
   setProductOnSale,
-  updateProduct,
+  variantLedgerForStaff,
 } from "@/catalogue";
 import { resetToStartingData } from "@/demo";
 import { database, disconnectDatabase, inTransaction } from "@/environment";
@@ -38,6 +40,8 @@ describe("Staff Tools integration", () => {
       name: "Mini Burner",
       description: "Compact stove",
       categoryId: created.categoryId,
+      sku: "HCS-MINI-BURNER",
+      variantLabel: "Standard",
       price: 3200,
       stock: 4,
       pictures: [],
@@ -65,6 +69,8 @@ describe("Staff Tools integration", () => {
       name: "Cheap Peg",
       description: "Too cheap",
       categoryId,
+      sku: "HCS-CHEAP-PEG",
+      variantLabel: "Standard",
       price: 49,
       stock: 10,
       pictures: [],
@@ -79,6 +85,8 @@ describe("Staff Tools integration", () => {
       name: "Overflow Tent",
       description: "Exceeds INT4",
       categoryId,
+      sku: "HCS-OVERFLOW-TENT",
+      variantLabel: "Standard",
       price: 9_999_999_999,
       stock: 9_999_999_999,
       pictures: [],
@@ -91,20 +99,35 @@ describe("Staff Tools integration", () => {
     }
 
     await inTransaction(
-      (tx) => holdUnits(tx, "hold-test-order", DEMO_CUSTOMER.id, [{ productId: TITANIUM_MUG.id, units: 2 }]),
+      (tx) => holdUnits(tx, "hold-test-order", DEMO_CUSTOMER.id, [{ variantId: TITANIUM_MUG.id, units: 2 }]),
       { timeLimitMs: 5_000 },
     );
 
-    const belowHeld = await updateProduct(TITANIUM_MUG.id, {
-      name: TITANIUM_MUG.name,
-      description: "Updated",
-      categoryId,
+    const belowHeld = await adjustVariantStockForStaff(TITANIUM_MUG.id, 1, "Cycle count");
+    expect(belowHeld).toEqual({ ok: false, refusal: "below-held", heldCount: 2 });
+
+    const missingReason = await adjustVariantStockForStaff(TITANIUM_MUG.id, 5, "   ");
+    expect(missingReason).toEqual({ ok: false, refusal: "reason-required" });
+
+    const adjusted = await adjustVariantStockForStaff(TITANIUM_MUG.id, 5, "Received restock");
+    expect(adjusted).toEqual({ ok: true });
+
+    const ledger = await variantLedgerForStaff(TITANIUM_MUG.id);
+    expect(ledger?.entries[0]?.kind).toBe("staff_adjustment");
+    expect(ledger?.entries[0]?.reason).toBe("Received restock");
+    expect(ledger?.entries[0]?.balanceAfter).toBe(5);
+
+    const dupSku = await addVariant(TITANIUM_MUG.id, {
+      sku: "hcs-mug-450",
+      label: "Duplicate SKU",
       price: 2400,
-      stock: 1,
-      pictures: [],
+      stock: 3,
       onSale: true,
     });
-    expect(belowHeld).toEqual({ ok: false, refusal: "below-held", heldCount: 2 });
+    expect(dupSku.ok).toBe(false);
+    if (!dupSku.ok && dupSku.refusal === "validation") {
+      expect(dupSku.errors.sku).toBeDefined();
+    }
 
     const offSale = await setProductOnSale(TITANIUM_MUG.id, false);
     expect(offSale).toEqual({ ok: true });
@@ -158,10 +181,35 @@ describe("Staff Tools integration", () => {
     expect(overview.orderCount).toBeGreaterThanOrEqual(1);
     expect(overview.totalRevenue).toBeGreaterThanOrEqual(4800);
 
-    const lowStock = await lowStockProductsForStaff(5);
+    const lowStock = await lowStockVariantsForStaff(5);
     expect(lowStock.length).toBeGreaterThanOrEqual(2);
     for (const item of lowStock) {
       expect(item.inStock).toBeLessThanOrEqual(5);
     }
+  });
+
+  it("rejects concurrent duplicate case-insensitive category creation and rename", async () => {
+    const createResults = await Promise.all([
+      createCategory("Tarps"),
+      createCategory("tarps"),
+    ]);
+    const createOk = createResults.filter((result) => result.ok);
+    const createRefused = createResults.filter((result) => !result.ok);
+    expect(createOk).toHaveLength(1);
+    expect(createRefused).toEqual([{ ok: false, refusal: "name-in-use" }]);
+
+    const first = await createCategory("Alpha Gear");
+    const second = await createCategory("Beta Gear");
+    expect(first.ok && second.ok).toBe(true);
+    if (!first.ok || !second.ok) return;
+
+    const renameResults = await Promise.all([
+      renameCategory(first.categoryId, "Gamma Gear"),
+      renameCategory(second.categoryId, "gamma gear"),
+    ]);
+    const renameOk = renameResults.filter((result) => result.ok);
+    const renameRefused = renameResults.filter((result) => !result.ok);
+    expect(renameOk).toHaveLength(1);
+    expect(renameRefused).toEqual([{ ok: false, refusal: "name-in-use" }]);
   });
 });

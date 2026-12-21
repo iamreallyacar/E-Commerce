@@ -31,7 +31,10 @@ describe("CON-5 Pages → Cart", () => {
         lines: [
           {
             productId: TITANIUM_MUG.id,
+            variantId: TITANIUM_MUG.id,
             name: TITANIUM_MUG.name,
+            variantLabel: "450ml / Raw Titanium",
+            sku: "HCS-MUG-450",
             price: TITANIUM_MUG.priceYen,
             quantity: 1,
             lineTotal: TITANIUM_MUG.priceYen,
@@ -53,7 +56,10 @@ describe("CON-5 Pages → Cart", () => {
         lines: [
           {
             productId: TITANIUM_MUG.id,
+            variantId: TITANIUM_MUG.id,
             name: TITANIUM_MUG.name,
+            variantLabel: "450ml / Raw Titanium",
+            sku: "HCS-MUG-450",
             price: TITANIUM_MUG.priceYen,
             quantity: 2,
             lineTotal: TITANIUM_MUG.priceYen * 2,
@@ -73,7 +79,10 @@ describe("CON-5 Pages → Cart", () => {
       lines: [
         {
           productId: TITANIUM_MUG.id,
+          variantId: TITANIUM_MUG.id,
           name: TITANIUM_MUG.name,
+          variantLabel: "450ml / Raw Titanium",
+          sku: "HCS-MUG-450",
           price: TITANIUM_MUG.priceYen,
           quantity: 1,
           lineTotal: TITANIUM_MUG.priceYen,
@@ -165,8 +174,8 @@ describe("CON-5 Pages → Cart", () => {
   it("merging INT4-overflowing visitor cart quantities clamps safely instead of crashing", async () => {
     await addToCart(DEMO_CUSTOMER.id, TITANIUM_MUG.id, 1);
     const merged = await mergeVisitorCart(DEMO_CUSTOMER.id, [
-      { productId: TITANIUM_MUG.id, quantity: 2_147_483_647 },
-      { productId: TITANIUM_MUG.id, quantity: 10 },
+      { variantId: TITANIUM_MUG.id, quantity: 2_147_483_647 },
+      { variantId: TITANIUM_MUG.id, quantity: 10 },
     ]);
     expect(merged.lines[0]?.quantity).toBe(2_147_483_647);
     expect(merged.lines[0]?.problem).toEqual({ kind: "only-available", available: TITANIUM_MUG.stock });

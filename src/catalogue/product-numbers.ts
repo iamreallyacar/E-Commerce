@@ -1,9 +1,9 @@
-import type { ProductNumbers } from "@/stock";
+import type { VariantNumbers } from "@/stock";
 
-export function numbersFor(numbers: Map<string, ProductNumbers>, productId: string): ProductNumbers {
-  const productNumbers = numbers.get(productId);
-  if (productNumbers === undefined) {
-    throw new Error(`Stock gave no numbers for product ${productId}`);
+export function numbersFor(numbers: Map<string, VariantNumbers>, variantId: string): VariantNumbers {
+  const variantNumbers = numbers.get(variantId);
+  if (variantNumbers === undefined) {
+    throw new Error(`Stock gave no numbers for variant ${variantId}`);
   }
-  return productNumbers;
+  return variantNumbers;
 }

@@ -59,7 +59,10 @@ describe("CON-10 Orders → Cart", () => {
       lines: [
         {
           productId: TITANIUM_MUG.id,
+          variantId: TITANIUM_MUG.id,
           name: TITANIUM_MUG.name,
+          variantLabel: "450ml / Raw Titanium",
+          sku: "HCS-MUG-450",
           price: TITANIUM_MUG.priceYen,
           quantity: 1,
           lineTotal: TITANIUM_MUG.priceYen,
@@ -80,7 +83,7 @@ describe("CON-10 Orders → Cart", () => {
   });
 
   it("last-unit race at payment start: two customers racing for the last unit results in exactly one hold and one refusal", async () => {
-    await database().stock.update({ where: { productId: TITANIUM_MUG.id }, data: { units: 1 } });
+    await database().stock.update({ where: { variantId: TITANIUM_MUG.id }, data: { units: 1 } });
     const second = await registerCustomer("Second Shopper", "second-racer@example.com", "password123");
     if (!second.ok) {
       throw new Error("Expected second customer registration to succeed");
@@ -100,7 +103,7 @@ describe("CON-10 Orders → Cart", () => {
             tx,
             orderId,
             customerId,
-            cart.lines.map((line) => ({ productId: line.productId, units: line.quantity })),
+            cart.lines.map((line) => ({ variantId: line.variantId, units: line.quantity })),
           );
           return held.ok ? ("held" as const) : ("refused" as const);
         },
@@ -117,7 +120,7 @@ describe("CON-10 Orders → Cart", () => {
 
   it("cart reflects updated store price before paying starts", async () => {
     await addToCart(DEMO_CUSTOMER.id, TITANIUM_MUG.id, 2);
-    await database().product.update({ where: { id: TITANIUM_MUG.id }, data: { price: 3100 } });
+    await database().productVariant.update({ where: { id: TITANIUM_MUG.id }, data: { price: 3100 } });
 
     const cart = await customerCart(DEMO_CUSTOMER.id);
     expect(cart.lines[0]?.price).toBe(3100);

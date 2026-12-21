@@ -1,4 +1,4 @@
-// Catalogue's tables (MODULES/catalogue.md). A product's stock is Stock's, so no column holds it.
+// Catalogue's tables (MODULES/catalogue.md). A variant's stock is Stock's, so no column holds it.
 
 model Category {
   id       String    @id
@@ -9,16 +9,30 @@ model Category {
 }
 
 model Product {
-  id          String   @id
-  categoryId  String   @map("category_id")
-  category    Category @relation(fields: [categoryId], references: [id])
+  id          String           @id
+  categoryId  String           @map("category_id")
+  category    Category         @relation(fields: [categoryId], references: [id])
   name        String
   description String
-  price       Int
   // In the order they are shown.
   pictures    String[]
-  onSale      Boolean  @map("on_sale")
-  addedAt     DateTime @map("added_at") @db.Timestamptz
+  onSale      Boolean          @map("on_sale")
+  addedAt     DateTime         @map("added_at") @db.Timestamptz
+  variants    ProductVariant[]
 
   @@map("product")
+}
+
+model ProductVariant {
+  id        String  @id
+  productId String  @map("product_id")
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku       String
+  label     String
+  price     Int
+  onSale    Boolean @map("on_sale")
+  position  Int
+
+  @@index([productId])
+  @@map("product_variant")
 }

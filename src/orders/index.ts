@@ -17,4 +17,4 @@ export {
 export { acceptPaymentNotice, type NoticeOutcome } from "./notices";
 export { startPaying, type StartPayingOutcome, type StartPayingRequest } from "./paying";
 export { replaceWithStartingOrders, type StartingOrder } from "./starting-orders";
-export type { OrderStatus, ShippingAddress, ShownOrder } from "./types";
+export type { OrderStatus, ShippingAddress, ShownOrder, ShownOrderLine } from "./types";

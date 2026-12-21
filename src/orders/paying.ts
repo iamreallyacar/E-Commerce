@@ -98,7 +98,10 @@ export async function startPaying(request: StartPayingRequest): Promise<StartPay
             orderId,
             position,
             productId: line.productId,
+            variantId: line.variantId,
             name: line.name,
+            variantLabel: line.variantLabel,
+            sku: line.sku,
             quantity: line.quantity,
             price: line.price,
           })),
@@ -108,16 +111,20 @@ export async function startPaying(request: StartPayingRequest): Promise<StartPay
           transaction,
           orderId,
           request.customerId,
-          cart.lines.map((line) => ({ productId: line.productId, units: line.quantity })),
+          cart.lines.map((line) => ({ variantId: line.variantId, units: line.quantity })),
         );
         if (!hold.ok) {
-          throw new Error(`Unexpected hold refusal under CON-10 lock for product ${hold.productId}`);
+          throw new Error(`Unexpected hold refusal under CON-10 lock for variant ${hold.variantId}`);
         }
 
         const endsAt = new Date(startedAt.getTime() + PAYMENT_HOLD_MS);
         const page = await openPaymentPage({
           orderNumber,
-          lines: cart.lines.map((line) => ({ name: line.name, quantity: line.quantity, price: line.price })),
+          lines: cart.lines.map((line) => ({
+            name: `${line.name} (${line.variantLabel})`,
+            quantity: line.quantity,
+            price: line.price,
+          })),
           total: cart.subtotal,
           endsAt,
           successAddress: request.successAddress.replace("{ORDER_NUMBER}", orderNumber),

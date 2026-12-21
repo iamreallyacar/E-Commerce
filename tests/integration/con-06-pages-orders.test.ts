@@ -4,7 +4,7 @@ import { addToCart, customerCart } from "@/cart";
 import { resetToStartingData } from "@/demo";
 import { database, disconnectDatabase } from "@/environment";
 import { acceptPaymentNotice, orderForCustomer, startPaying } from "@/orders";
-import { productNumbers } from "@/stock";
+import { variantNumbers as productNumbers } from "@/stock";
 import { INTEGRATION_TEST_PUBLIC_ADDRESS, INTEGRATION_TEST_WEBHOOK_SECRET } from "../support/integration-settings";
 import { DEMO_CUSTOMER, FUNATSU_ADDRESS, TITANIUM_MUG } from "../support/starting-data";
 

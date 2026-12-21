@@ -1,7 +1,7 @@
 import { now, type DatabaseClient } from "@/environment";
 
 export interface StartingCartLine {
-  productId: string;
+  variantId: string;
   quantity: number;
 }
 
@@ -16,7 +16,7 @@ export async function replaceWithStartingCarts(transaction: DatabaseClient, cart
   const rows = carts.flatMap((cart) =>
     cart.lines.map((line) => ({
       customerId: cart.customerId,
-      productId: line.productId,
+      variantId: line.variantId,
       quantity: line.quantity,
       addedAt,
     })),

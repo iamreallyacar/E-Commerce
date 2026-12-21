@@ -1,6 +1,6 @@
 import { customerContact } from "@/accounts";
 import { database, inTransaction } from "@/environment";
-import type { OrderStatus, ShippingAddress } from "./types";
+import { toOrderStatus, type OrderStatus, type ShippingAddress, type ShownOrderLine } from "./types";
 
 const TRANSITION_TIME_LIMIT_MS = 5_000;
 const CUSTOMER_VISIBLE_STATUSES: OrderStatus[] = ["paid", "shipped", "delivered"];
@@ -28,7 +28,7 @@ export interface StaffOrderDetail {
   customerName: string;
   customerEmail: string | null;
   status: OrderStatus;
-  lines: { name: string; quantity: number; price: number }[];
+  lines: ShownOrderLine[];
   total: number;
   shippingAddress: ShippingAddress;
   startedAt: Date;
@@ -46,19 +46,6 @@ export type AdvanceOrderStatusOutcome =
 export interface SalesOverview {
   totalRevenue: number;
   orderCount: number;
-}
-
-function toOrderStatus(value: string): OrderStatus {
-  switch (value) {
-    case "pending":
-    case "paid":
-    case "shipped":
-    case "delivered":
-    case "cancelled":
-      return value;
-    default:
-      throw new Error(`Unexpected order status in database: ${value}`);
-  }
 }
 
 export async function ordersForCustomer(customerId: string): Promise<CustomerOrderSummary[]> {
@@ -116,7 +103,7 @@ export async function orderForStaff(orderNumber: string): Promise<StaffOrderOutc
     include: {
       lines: {
         orderBy: { position: "asc" },
-        select: { name: true, quantity: true, price: true },
+        select: { name: true, variantLabel: true, sku: true, quantity: true, price: true },
       },
     },
   });

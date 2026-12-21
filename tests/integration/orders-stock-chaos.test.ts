@@ -9,7 +9,7 @@ import {
   PAYMENT_HOLD_MS,
   salesOverview,
 } from "@/orders";
-import { holdUnits, releaseHeldUnits, sellHeldUnits, setProductStock } from "@/stock";
+import { holdUnits, ledgerForVariant, refundRestockUnits, releaseHeldUnits, sellHeldUnits, setVariantStock } from "@/stock";
 import { DEMO_CUSTOMER, TITANIUM_MUG } from "../support/starting-data";
 
 function mulberry32(seed: number): () => number {
@@ -75,8 +75,8 @@ describe("Orders & Stock deterministic-seed chaos/fuzz invariants", () => {
             },
           ],
         });
-        await holdUnits(tx, paidOrderId, DEMO_CUSTOMER.id, [{ productId: TITANIUM_MUG.id, units: 1 }]);
-        await holdUnits(tx, unpaidOrderId, DEMO_CUSTOMER.id, [{ productId: TITANIUM_MUG.id, units: 2 }]);
+        await holdUnits(tx, paidOrderId, DEMO_CUSTOMER.id, [{ variantId: TITANIUM_MUG.id, units: 1 }]);
+        await holdUnits(tx, unpaidOrderId, DEMO_CUSTOMER.id, [{ variantId: TITANIUM_MUG.id, units: 2 }]);
       },
       { timeLimitMs: 5_000 },
     );
@@ -100,14 +100,14 @@ describe("Orders & Stock deterministic-seed chaos/fuzz invariants", () => {
     expect(paidRow.status).toBe("paid");
     expect(unpaidRow.status).toBe("cancelled");
 
-    const remainingHolds = await db.hold.findMany({ where: { productId: TITANIUM_MUG.id } });
+    const remainingHolds = await db.hold.findMany({ where: { variantId: TITANIUM_MUG.id } });
     expect(remainingHolds).toHaveLength(0);
   });
 
   it("maintains all stock, hold, status, and revenue invariants under seeded chaos operations", async () => {
     const rand = mulberry32(20261218);
     const db = database();
-    const productId = TITANIUM_MUG.id;
+    const variantId = TITANIUM_MUG.id;
     let clockMs = Date.parse("2026-06-01T12:00:00.000Z");
     const orderNumbers: string[] = [];
 
@@ -121,7 +121,7 @@ describe("Orders & Stock deterministic-seed chaos/fuzz invariants", () => {
         const orderNumber = `HCS-FUZZ-${String(step)}`;
         await inTransaction(
           async (tx) => {
-            const hold = await holdUnits(tx, orderId, DEMO_CUSTOMER.id, [{ productId, units: qty }]);
+            const hold = await holdUnits(tx, orderId, DEMO_CUSTOMER.id, [{ variantId, units: qty }]);
             if (!hold.ok) {
               return;
             }
@@ -170,11 +170,11 @@ describe("Orders & Stock deterministic-seed chaos/fuzz invariants", () => {
         await inTransaction(
           async (tx) => {
             const holdAgg = await tx.hold.aggregate({
-              where: { productId },
+              where: { variantId },
               _sum: { units: true },
             });
             const held = holdAgg._sum.units ?? 0;
-            const outcome = await setProductStock(tx, productId, targetStock);
+            const outcome = await setVariantStock(tx, variantId, targetStock, `Fuzz adjust ${String(step)}`);
             if (targetStock < held) {
               expect(outcome).toEqual({ ok: false, refusal: "below-held", heldCount: held });
             } else {
@@ -195,11 +195,16 @@ describe("Orders & Stock deterministic-seed chaos/fuzz invariants", () => {
         expect(outcome.ok).toBe(expectedAllowed);
       }
 
-      const stockRow = await db.stock.findUniqueOrThrow({ where: { productId } });
-      const holds = await db.hold.findMany({ where: { productId } });
+      const stockRow = await db.stock.findUniqueOrThrow({ where: { variantId } });
+      const holds = await db.hold.findMany({ where: { variantId } });
       const totalHeld = holds.reduce((sum, h) => sum + h.units, 0);
       expect(stockRow.units).toBeGreaterThanOrEqual(0);
       expect(totalHeld).toBeLessThanOrEqual(stockRow.units);
+
+      const ledgerEntries = await ledgerForVariant(variantId, db);
+      const ledgerSum = ledgerEntries.reduce((sum, entry) => sum + entry.change, 0);
+      expect(ledgerSum).toBe(stockRow.units);
+      expect(ledgerEntries[0]?.balanceAfter).toBe(stockRow.units);
 
       const allOrders = await db.order.findMany();
       const nonPendingIds = new Set(allOrders.filter((o) => o.status !== "pending").map((o) => o.id));
@@ -207,6 +212,14 @@ describe("Orders & Stock deterministic-seed chaos/fuzz invariants", () => {
         expect(nonPendingIds.has(h.orderId)).toBe(false);
       }
     }
+
+    await inTransaction((tx) => refundRestockUnits(tx, "order-refund-check", [{ variantId, units: 2 }]), {
+      timeLimitMs: 5_000,
+    });
+    const finalStock = await db.stock.findUniqueOrThrow({ where: { variantId } });
+    const finalLedger = await ledgerForVariant(variantId, db);
+    expect(finalLedger.reduce((sum, e) => sum + e.change, 0)).toBe(finalStock.units);
+    expect(finalLedger[0]?.kind).toBe("refund_restock");
 
     const customerHistory = await ordersForCustomer(DEMO_CUSTOMER.id);
     for (const order of customerHistory) {

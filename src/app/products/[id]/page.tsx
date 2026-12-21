@@ -1,9 +1,8 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { productForPage, type ProductPageOutcome } from "@/catalogue";
-import { yen } from "@/pages-support/showing";
 import { viewerCustomerId, whoIsAsking } from "@/pages-support/who-is-asking";
-import { AddToCartButton } from "./add-to-cart-button";
+import { VariantPurchasePanel } from "./add-to-cart-button";
 
 type ProductPageRefusal = Extract<ProductPageOutcome, { ok: false }>["refusal"];
 
@@ -44,18 +43,21 @@ async function ProductDetails({ params }: { params: PageProps<"/products/[id]">[
             <img
               key={`${picture}-${String(index)}`}
               src={picture}
-              alt={product.pictures.length === 1 ? product.name : `${product.name}, picture ${String(index + 1)} of ${String(product.pictures.length)}`}
+              alt={
+                product.pictures.length === 1
+                  ? product.name
+                  : `${product.name}, picture ${String(index + 1)} of ${String(product.pictures.length)}`
+              }
               className="aspect-square w-full rounded object-cover"
             />
           ))}
         </div>
       )}
       <p className="mt-4">{product.description}</p>
-      <p className="mt-4 text-xl">{yen(product.price)}</p>
-      <p className="text-stone-600">{product.available === 0 ? "Out of stock" : `${String(product.available)} available`}</p>
-      {(viewer === null || viewer.role === "customer") && (
-        <AddToCartButton productId={product.id} disabled={product.available === 0} />
-      )}
+      <VariantPurchasePanel
+        variants={product.variants}
+        canShop={viewer === null || viewer.role === "customer"}
+      />
     </article>
   );
 }
