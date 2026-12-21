@@ -8,6 +8,10 @@ export function statusMessage(
   switch (status) {
     case "paid":
       return "Paid";
+    case "refund_pending":
+      return "Refund in progress";
+    case "refunded":
+      return "Refunded";
     case "shipped":
       return "Shipped";
     case "delivered":

@@ -14,11 +14,30 @@ model Order {
   total                Int
   status               String
   paymentPageReference String?     @map("payment_page_reference")
+  paymentIntentId      String?     @map("payment_intent_id")
+  refundId             String?     @map("refund_id")
   startedAt            DateTime    @map("started_at") @db.Timestamptz
   paidAt               DateTime?   @map("paid_at") @db.Timestamptz
+  refundedAt           DateTime?   @map("refunded_at") @db.Timestamptz
   lines                OrderLine[]
 
   @@map("orders")
+}
+
+model StripeWebhookEvent {
+  id            String    @id
+  stripeEventId String    @unique @map("stripe_event_id")
+  eventType     String    @map("event_type")
+  orderNumber   String?   @map("order_number")
+  summary       String
+  payload       String
+  status        String
+  error         String?
+  receivedAt    DateTime  @map("received_at") @db.Timestamptz
+  processedAt   DateTime? @map("processed_at") @db.Timestamptz
+
+  @@index([receivedAt(sort: Desc)])
+  @@map("stripe_webhook_events")
 }
 
 model OrderLine {

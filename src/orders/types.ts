@@ -1,9 +1,20 @@
-export type OrderStatus = "pending" | "paid" | "shipped" | "delivered" | "cancelled";
+export type OrderStatus =
+  | "pending"
+  | "paid"
+  | "refund_pending"
+  | "refunded"
+  | "shipped"
+  | "delivered"
+  | "cancelled";
+
+export type CustomerVisibleOrderStatus = "paid" | "refund_pending" | "refunded" | "shipped" | "delivered";
 
 export function toOrderStatus(value: string): OrderStatus {
   switch (value) {
     case "pending":
     case "paid":
+    case "refund_pending":
+    case "refunded":
     case "shipped":
     case "delivered":
     case "cancelled":

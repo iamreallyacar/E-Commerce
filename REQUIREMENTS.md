@@ -100,10 +100,10 @@ Build an online store for **Hoshizora Camp Supply**, a fictional small camping s
 
 ## V2 Slice 2: Order Cancellations, Stripe Refunds & Webhook Event Inspector
 
-- [ ] Persist Stripe payment intent on payment completion and store verified incoming Stripe webhook events (`stripe_event_id` unique for idempotent handling, event type, linked order, processing status/error, received timestamp)
-- [ ] Full order cancellation & Stripe refund: customers (own `paid` orders) and staff (any `paid` order) can cancel before `shipped`, moving `paid -> refund_pending -> refunded` with idempotent Stripe refunds, preventing `shipped` vs `cancel` races, and atomically restocking variant units with a `refund_restock` ledger entry on refund completion
-- [ ] Customer order history displays `refund_pending` and `refunded` orders with clear status; staff overview revenue and order counts exclude `refunded` orders
-- [ ] Staff Webhook Event Inspector: read-only staff list of verified Stripe webhook events newest first (status, event type, linked order, summary, error) with safe retry for internally failed processing
+- [x] Persist Stripe payment intent on payment completion and store verified incoming Stripe webhook events (`stripe_event_id` unique for idempotent handling, event type, linked order, processing status/error, received timestamp)
+- [x] Full order cancellation & Stripe refund: customers (own `paid` orders) and staff (any `paid` order) can cancel before `shipped`, moving `paid -> refund_pending -> refunded` with idempotent Stripe refunds, preventing `shipped` vs `cancel` races, and atomically restocking variant units with a `refund_restock` ledger entry on refund completion
+- [x] Customer order history displays `refund_pending` and `refunded` orders with clear status; staff overview revenue and order counts exclude `refunded` orders
+- [x] Staff Webhook Event Inspector: read-only staff list of verified Stripe webhook events newest first (status, event type, linked order, summary, error) with safe retry for internally failed processing
 
 ## V2 Slice 3: Transactional Outbox Emails, Password Reset & Demo Inbox
 

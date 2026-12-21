@@ -2,12 +2,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ordersForCustomer } from "@/orders";
+import { ordersForCustomer, type CustomerVisibleOrderStatus } from "@/orders";
 import { yen } from "@/pages-support/showing";
 import { whoIsAsking } from "@/pages-support/who-is-asking";
 
-const STATUS_LABELS: Record<"paid" | "shipped" | "delivered", string> = {
+const STATUS_LABELS: Record<CustomerVisibleOrderStatus, string> = {
   paid: "Paid",
+  refund_pending: "Refund in progress",
+  refunded: "Refunded",
   shipped: "Shipped",
   delivered: "Delivered",
 };

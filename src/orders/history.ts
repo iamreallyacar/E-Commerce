@@ -1,13 +1,26 @@
 import { customerContact } from "@/accounts";
 import { database, inTransaction } from "@/environment";
-import { toOrderStatus, type OrderStatus, type ShippingAddress, type ShownOrderLine } from "./types";
+import {
+  toOrderStatus,
+  type CustomerVisibleOrderStatus,
+  type OrderStatus,
+  type ShippingAddress,
+  type ShownOrderLine,
+} from "./types";
 
 const TRANSITION_TIME_LIMIT_MS = 5_000;
-const CUSTOMER_VISIBLE_STATUSES: OrderStatus[] = ["paid", "shipped", "delivered"];
+const CUSTOMER_VISIBLE_STATUSES: CustomerVisibleOrderStatus[] = [
+  "paid",
+  "refund_pending",
+  "refunded",
+  "shipped",
+  "delivered",
+];
+const REVENUE_STATUSES: OrderStatus[] = ["paid", "shipped", "delivered"];
 
 export interface CustomerOrderSummary {
   number: string;
-  status: "paid" | "shipped" | "delivered";
+  status: CustomerVisibleOrderStatus;
   total: number;
   startedAt: Date;
   paidAt: Date | null;
@@ -33,6 +46,9 @@ export interface StaffOrderDetail {
   shippingAddress: ShippingAddress;
   startedAt: Date;
   paidAt: Date | null;
+  paymentIntentId: string | null;
+  refundId: string | null;
+  refundedAt: Date | null;
 }
 
 export type StaffOrderOutcome =
@@ -64,7 +80,7 @@ export async function ordersForCustomer(customerId: string): Promise<CustomerOrd
 
   return rows.map((row) => ({
     number: row.number,
-    status: toOrderStatus(row.status) as "paid" | "shipped" | "delivered",
+    status: toOrderStatus(row.status) as CustomerVisibleOrderStatus,
     total: row.total,
     startedAt: row.startedAt,
     paidAt: row.paidAt,
@@ -130,6 +146,9 @@ export async function orderForStaff(orderNumber: string): Promise<StaffOrderOutc
       },
       startedAt: row.startedAt,
       paidAt: row.paidAt,
+      paymentIntentId: row.paymentIntentId,
+      refundId: row.refundId,
+      refundedAt: row.refundedAt,
     },
   };
 }
@@ -172,7 +191,7 @@ export async function advanceOrderStatus(
 
 export async function salesOverview(): Promise<SalesOverview> {
   const aggregate = await database().order.aggregate({
-    where: { status: { in: CUSTOMER_VISIBLE_STATUSES } },
+    where: { status: { in: REVENUE_STATUSES } },
     _sum: { total: true },
     _count: { _all: true },
   });

@@ -10,10 +10,22 @@ const STATUS_OPTIONS: { value: OrderStatus | "all"; label: string }[] = [
   { value: "all", label: "All" },
   { value: "pending", label: "Pending" },
   { value: "paid", label: "Paid" },
+  { value: "refund_pending", label: "Refund pending" },
+  { value: "refunded", label: "Refunded" },
   { value: "shipped", label: "Shipped" },
   { value: "delivered", label: "Delivered" },
   { value: "cancelled", label: "Cancelled" },
 ];
+
+const STATUS_LABELS: Record<OrderStatus, string> = {
+  pending: "Pending",
+  paid: "Paid",
+  refund_pending: "Refund pending",
+  refunded: "Refunded",
+  shipped: "Shipped",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+};
 
 function parseStatusFilter(raw: string | string[] | undefined): OrderStatus | undefined {
   if (typeof raw !== "string") {
@@ -22,6 +34,8 @@ function parseStatusFilter(raw: string | string[] | undefined): OrderStatus | un
   switch (raw) {
     case "pending":
     case "paid":
+    case "refund_pending":
+    case "refunded":
     case "shipped":
     case "delivered":
     case "cancelled":
@@ -106,7 +120,7 @@ async function StaffOrdersContent({ searchParams }: StaffOrdersPageProps) {
                   </td>
                   <td className="py-2 pr-4">{order.customerName}</td>
                   <td className="py-2 pr-4 text-stone-600">{order.startedAt.toISOString().slice(0, 10)}</td>
-                  <td className="py-2 pr-4 capitalize">{order.status}</td>
+                  <td className="py-2 pr-4">{STATUS_LABELS[order.status]}</td>
                   <td className="py-2">{yen(order.total)}</td>
                 </tr>
               ))}

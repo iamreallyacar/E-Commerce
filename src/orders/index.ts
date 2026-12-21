@@ -14,7 +14,26 @@ export {
   type StaffOrderOutcome,
   type StaffOrderSummary,
 } from "./history";
-export { acceptPaymentNotice, type NoticeOutcome } from "./notices";
+export {
+  acceptPaymentNotice,
+  listWebhookEvents,
+  retryWebhookEvent,
+  type NoticeOutcome,
+  type RetryWebhookOutcome,
+  type StoredWebhookEvent,
+  type WebhookEventStatus,
+} from "./notices";
 export { startPaying, type StartPayingOutcome, type StartPayingRequest } from "./paying";
+export {
+  cancelAndRefundOrder,
+  type CancelOrderActor,
+  type CancelOrderOutcome,
+} from "./refunds";
 export { replaceWithStartingOrders, type StartingOrder } from "./starting-orders";
-export type { OrderStatus, ShippingAddress, ShownOrder, ShownOrderLine } from "./types";
+export type {
+  CustomerVisibleOrderStatus,
+  OrderStatus,
+  ShippingAddress,
+  ShownOrder,
+  ShownOrderLine,
+} from "./types";

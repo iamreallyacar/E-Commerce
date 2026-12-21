@@ -1,12 +1,23 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { orderForStaff } from "@/orders";
+import { orderForStaff, type OrderStatus } from "@/orders";
 import { shownAddress, yen } from "@/pages-support/showing";
 import { whoIsAsking } from "@/pages-support/who-is-asking";
 import { OrderLinesTable } from "../../../orders/order-lines-table";
 import { StaffNav } from "../../staff-nav";
 import { advanceOrderStatusAction } from "./actions";
+import { CancelStaffOrderButton } from "./cancel-order-button";
+
+const STATUS_LABELS: Record<OrderStatus, string> = {
+  pending: "Pending",
+  paid: "Paid",
+  refund_pending: "Refund pending",
+  refunded: "Refunded",
+  shipped: "Shipped",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+};
 
 interface StaffOrderDetailPageProps {
   params: Promise<{ number: string }>;
@@ -51,16 +62,25 @@ async function StaffOrderDetailContent({ params }: StaffOrderDetailPageProps) {
       <div className="flex flex-wrap items-center justify-between gap-4 rounded border border-stone-300 p-4">
         <div>
           <p className="text-sm text-stone-600">Status</p>
-          <p className="text-lg font-semibold capitalize">{order.status}</p>
+          <p className="text-lg font-semibold">{STATUS_LABELS[order.status]}</p>
+          {order.paymentIntentId !== null && (
+            <p className="text-xs text-stone-500">Payment intent: {order.paymentIntentId}</p>
+          )}
+          {order.refundId !== null && (
+            <p className="text-xs text-stone-500">Refund: {order.refundId}</p>
+          )}
         </div>
         {order.status === "paid" && (
-          <form action={advanceOrderStatusAction}>
-            <input type="hidden" name="orderNumber" value={order.number} />
-            <input type="hidden" name="nextStatus" value="shipped" />
-            <button type="submit" className="rounded bg-stone-800 px-4 py-2 text-white">
-              Mark as shipped
-            </button>
-          </form>
+          <div className="flex flex-wrap items-start gap-3">
+            <form action={advanceOrderStatusAction}>
+              <input type="hidden" name="orderNumber" value={order.number} />
+              <input type="hidden" name="nextStatus" value="shipped" />
+              <button type="submit" className="rounded bg-stone-800 px-4 py-2 text-white">
+                Mark as shipped
+              </button>
+            </form>
+            <CancelStaffOrderButton orderNumber={order.number} />
+          </div>
         )}
         {order.status === "shipped" && (
           <form action={advanceOrderStatusAction}>

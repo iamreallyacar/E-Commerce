@@ -1,0 +1,217 @@
+import { inTransaction, now, type DatabaseClient } from "@/environment";
+import { createFullRefund, type RefundOutcome, type RefundRequest } from "@/payments";
+import { refundRestockUnits } from "@/stock";
+import { toOrderStatus } from "./types";
+
+const REFUND_TIME_LIMIT_MS = 5_000;
+
+export type CancelOrderActor =
+  | { role: "customer"; customerId: string }
+  | { role: "staff" };
+
+export type CancelOrderOutcome =
+  | { ok: true; status: "refunded" | "refund_pending"; refundId: string }
+  | {
+      ok: false;
+      refusal:
+        | "order-not-found"
+        | "not-cancellable"
+        | "already-refunded"
+        | "refund-in-progress"
+        | "no-payment-intent"
+        | "stripe-unavailable"
+        | "refund-failed";
+      detail?: string;
+    };
+
+export async function completeOrderRefundInTransaction(
+  transaction: DatabaseClient,
+  orderId: string,
+  refundId: string | null,
+): Promise<boolean> {
+  const rows = await transaction.$queryRaw<{ id: string; status: string; refund_id: string | null }[]>`
+    SELECT id, status, refund_id
+    FROM orders
+    WHERE id = ${orderId}
+    FOR UPDATE
+  `;
+  const row = rows[0];
+  if (row === undefined) {
+    return false;
+  }
+  const currentStatus = toOrderStatus(row.status);
+  if (currentStatus === "refunded") {
+    return false;
+  }
+  if (currentStatus !== "refund_pending" && currentStatus !== "paid") {
+    return false;
+  }
+
+  const lines = await transaction.orderLine.findMany({
+    where: { orderId: row.id },
+    orderBy: { position: "asc" },
+    select: { variantId: true, quantity: true },
+  });
+
+  await transaction.order.update({
+    where: { id: row.id },
+    data: {
+      status: "refunded",
+      refundId: refundId ?? row.refund_id,
+      refundedAt: now(),
+    },
+  });
+
+  await refundRestockUnits(
+    transaction,
+    row.id,
+    lines.map((line) => ({ variantId: line.variantId, units: line.quantity })),
+  );
+  return true;
+}
+
+export async function revertFailedRefundInTransaction(
+  transaction: DatabaseClient,
+  orderId: string,
+): Promise<boolean> {
+  const rows = await transaction.$queryRaw<{ id: string; status: string }[]>`
+    SELECT id, status
+    FROM orders
+    WHERE id = ${orderId}
+    FOR UPDATE
+  `;
+  const row = rows[0];
+  if (row === undefined || toOrderStatus(row.status) !== "refund_pending") {
+    return false;
+  }
+  await transaction.order.update({
+    where: { id: row.id },
+    data: {
+      status: "paid",
+      refundId: null,
+    },
+  });
+  return true;
+}
+
+export async function cancelAndRefundOrder(options: {
+  orderNumber: string;
+  actor: CancelOrderActor;
+  refundExecutor?: (request: RefundRequest) => Promise<RefundOutcome>;
+}): Promise<CancelOrderOutcome> {
+  const { orderNumber, actor } = options;
+  const executor = options.refundExecutor ?? createFullRefund;
+
+  const startOutcome = await inTransaction(
+    async (transaction) => {
+      const rows = await transaction.$queryRaw<
+        { id: string; customer_id: string; status: string; payment_intent_id: string | null }[]
+      >`
+        SELECT id, customer_id, status, payment_intent_id
+        FROM orders
+        WHERE number = ${orderNumber}
+        FOR UPDATE
+      `;
+      const row = rows[0];
+      if (row === undefined) {
+        return { ok: false as const, refusal: "order-not-found" as const };
+      }
+      if (actor.role === "customer" && row.customer_id !== actor.customerId) {
+        return { ok: false as const, refusal: "order-not-found" as const };
+      }
+
+      const currentStatus = toOrderStatus(row.status);
+      if (currentStatus === "refunded") {
+        return { ok: false as const, refusal: "already-refunded" as const };
+      }
+      if (currentStatus === "refund_pending") {
+        return { ok: false as const, refusal: "refund-in-progress" as const };
+      }
+      if (currentStatus !== "paid") {
+        return { ok: false as const, refusal: "not-cancellable" as const };
+      }
+      if (row.payment_intent_id === null || row.payment_intent_id.length === 0) {
+        return { ok: false as const, refusal: "no-payment-intent" as const };
+      }
+
+      await transaction.order.update({
+        where: { id: row.id },
+        data: { status: "refund_pending" },
+      });
+
+      return {
+        ok: true as const,
+        orderId: row.id,
+        paymentIntentId: row.payment_intent_id,
+      };
+    },
+    { timeLimitMs: REFUND_TIME_LIMIT_MS },
+  );
+
+  if (!startOutcome.ok) {
+    return startOutcome;
+  }
+
+  const refundOutcome = await executor({
+    paymentIntentId: startOutcome.paymentIntentId,
+    orderNumber,
+    idempotencyKey: `refund-${startOutcome.orderId}`,
+  });
+
+  if (!refundOutcome.ok) {
+    await inTransaction(
+      async (transaction) => {
+        const rows = await transaction.$queryRaw<{ id: string; status: string; refund_id: string | null }[]>`
+          SELECT id, status, refund_id
+          FROM orders
+          WHERE id = ${startOutcome.orderId}
+          FOR UPDATE
+        `;
+        const row = rows[0];
+        if (row !== undefined && row.status === "refund_pending" && row.refund_id === null) {
+          await transaction.order.update({
+            where: { id: row.id },
+            data: { status: "paid" },
+          });
+        }
+      },
+      { timeLimitMs: REFUND_TIME_LIMIT_MS },
+    );
+    return {
+      ok: false,
+      refusal: refundOutcome.refusal,
+      detail: refundOutcome.detail,
+    };
+  }
+
+  if (refundOutcome.status === "succeeded") {
+    await inTransaction(
+      async (transaction) => {
+        await completeOrderRefundInTransaction(transaction, startOutcome.orderId, refundOutcome.refundId);
+      },
+      { timeLimitMs: REFUND_TIME_LIMIT_MS },
+    );
+    return { ok: true, status: "refunded", refundId: refundOutcome.refundId };
+  }
+
+  await inTransaction(
+    async (transaction) => {
+      const rows = await transaction.$queryRaw<{ id: string; status: string }[]>`
+        SELECT id, status
+        FROM orders
+        WHERE id = ${startOutcome.orderId}
+        FOR UPDATE
+      `;
+      const row = rows[0];
+      if (row !== undefined && row.status === "refund_pending") {
+        await transaction.order.update({
+          where: { id: row.id },
+          data: { refundId: refundOutcome.refundId },
+        });
+      }
+    },
+    { timeLimitMs: REFUND_TIME_LIMIT_MS },
+  );
+
+  return { ok: true, status: "refund_pending", refundId: refundOutcome.refundId };
+}

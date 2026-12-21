@@ -5,6 +5,7 @@ import { orderForCustomer } from "@/orders";
 import { shownAddress, yen } from "@/pages-support/showing";
 import { whoIsAsking } from "@/pages-support/who-is-asking";
 import { OrderLinesTable } from "../order-lines-table";
+import { CancelCustomerOrderButton } from "./cancel-order-button";
 
 interface OrderPageProps {
   params: Promise<{ number: string }>;
@@ -46,6 +47,7 @@ async function OrderContent({ params, searchParams }: OrderPageProps) {
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">{order.number}</h1>
       <p className="text-lg font-medium">{order.statusMessage}</p>
+      {order.status === "paid" && <CancelCustomerOrderButton orderNumber={order.number} />}
       <OrderLinesTable lines={order.lines} />
       <p className="text-xl font-semibold">Total {yen(order.total)}</p>
       <div>
