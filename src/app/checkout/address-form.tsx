@@ -1,13 +1,38 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef, useState } from "react";
 import type { AddressFieldValues } from "@/pages-support/address-entry";
+import { lookupJapanesePostcode } from "@/pages-support/postcodes";
 import { PREFECTURES } from "@/pages-support/prefectures";
 import { continueToReview, type AddressFormState } from "./actions";
 
 export function AddressForm({ initialValues }: { initialValues: AddressFieldValues }) {
   const initialState: AddressFormState = { values: initialValues, errors: {}, accessMessage: null };
   const [state, formAction, pending] = useActionState(continueToReview, initialState);
+  const [postcodeNote, setPostcodeNote] = useState<string | null>(null);
+  const prefectureRef = useRef<HTMLSelectElement>(null);
+  const cityRef = useRef<HTMLInputElement>(null);
+  const streetRef = useRef<HTMLInputElement>(null);
+
+  function handlePostcodeChange(value: string) {
+    const result = lookupJapanesePostcode(value);
+    if (result.status === "found") {
+      if (prefectureRef.current !== null) {
+        prefectureRef.current.value = result.prefecture;
+      }
+      if (cityRef.current !== null) {
+        cityRef.current.value = result.city;
+      }
+      if (streetRef.current !== null) {
+        streetRef.current.value = result.streetPrefix;
+      }
+      setPostcodeNote("Address auto-filled from postcode. You can edit any field.");
+    } else if (result.status === "not_found") {
+      setPostcodeNote("Postcode not found in local directory. You can still enter your address manually.");
+    } else {
+      setPostcodeNote(null);
+    }
+  }
 
   return (
     <form action={formAction} noValidate className="flex max-w-md flex-col gap-4">
@@ -19,13 +44,20 @@ export function AddressForm({ initialValues }: { initialValues: AddressFieldValu
           type="text"
           autoComplete="postal-code"
           defaultValue={state.values.postcode}
+          onChange={(event) => { handlePostcodeChange(event.target.value); }}
           className="rounded border border-stone-400 p-2"
         />
+        {postcodeNote !== null && (
+          <span role="status" className="text-sm text-stone-600">
+            {postcodeNote}
+          </span>
+        )}
         {state.errors.postcode !== undefined && <span className="text-sm text-red-700">{state.errors.postcode}</span>}
       </label>
       <label className="flex flex-col gap-1">
         Prefecture
         <select
+          ref={prefectureRef}
           key={state.values.prefecture}
           name="prefecture"
           defaultValue={state.values.prefecture}
@@ -45,6 +77,7 @@ export function AddressForm({ initialValues }: { initialValues: AddressFieldValu
       <label className="flex flex-col gap-1">
         City
         <input
+          ref={cityRef}
           name="city"
           type="text"
           autoComplete="address-level2"
@@ -56,6 +89,7 @@ export function AddressForm({ initialValues }: { initialValues: AddressFieldValu
       <label className="flex flex-col gap-1">
         Street address
         <input
+          ref={streetRef}
           name="street"
           type="text"
           autoComplete="street-address"

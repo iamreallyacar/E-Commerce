@@ -114,5 +114,5 @@ Build an online store for **Hoshizora Camp Supply**, a fictional small camping s
 
 ## V2 Slice 4: PostgreSQL Full-Text/Fuzzy Search & Japanese Postcode Auto-Fill
 
-- [ ] PostgreSQL full-text and fuzzy search: searches product names, descriptions, category names, and variant labels/SKUs with relevance ranking (name/SKU weighted above description) and typo tolerance (`pg_trgm`), preserving category/price filters, sort order, and pagination
-- [ ] Japanese postcode auto-fill: local offline Japan Post lookup (no external runtime API, preserved across 24-hour demo reset) that auto-fills prefecture, city, and town/street prefix from a valid 7-digit postcode on profile and checkout forms while keeping fields editable and showing a clear non-blocking note when not found
+- [x] PostgreSQL full-text and fuzzy search: searches product names, descriptions, category names, and variant labels/SKUs with relevance ranking (name/SKU weighted above description) and typo tolerance (`pg_trgm`), preserving category/price filters, sort order, and pagination
+- [x] Japanese postcode auto-fill: local offline Japan Post lookup (no external runtime API, preserved across 24-hour demo reset) that auto-fills prefecture, city, and town/street prefix from a valid 7-digit postcode on profile and checkout forms while keeping fields editable and showing a clear non-blocking note when not found

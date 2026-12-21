@@ -66,7 +66,7 @@ describe("CON-4 Pages → Catalogue", () => {
     expect(searchByName.products.every((product) => product.name.toLowerCase().includes("titanium"))).toBe(true);
 
     const searchDescriptionOnly = await browseProducts({ search: "borosilicate" }, null);
-    expect(searchDescriptionOnly.products).toEqual([]);
+    expect(searchDescriptionOnly.products.map((product) => product.id)).toContain("prod-candle-lantern");
 
     const filtered = await browseProducts({ categoryId: COOKING.id, minPrice: 2000, maxPrice: 5000, sort: "price-asc" }, null);
     const filteredPrices = filtered.products.map((product) => product.minPrice);

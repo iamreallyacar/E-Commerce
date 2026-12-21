@@ -66,7 +66,7 @@ export function CatalogueView({
             name="q"
             type="search"
             defaultValue={query.search}
-            placeholder="Search products by name"
+            placeholder="Search products, descriptions, categories, or SKUs"
             className="rounded border border-stone-300 px-3 py-1.5"
           />
         </div>
