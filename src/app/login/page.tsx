@@ -10,11 +10,13 @@ interface LoginPageProps {
 
 export default function LoginPage({ searchParams }: LoginPageProps) {
   return (
-    <main className="mx-auto w-full max-w-3xl p-4 sm:p-8">
-      <h1 className="mb-6 text-2xl font-semibold">Log in</h1>
-      <Suspense fallback={<p>Loading…</p>}>
-        <LoginFormForVisitors searchParams={searchParams} />
-      </Suspense>
+    <main className="mx-auto w-full max-w-md px-4 py-8 sm:px-8 sm:py-12">
+      <div className="brand-card p-6 sm:p-8">
+        <h1 className="mb-6 text-2xl font-semibold">Log in</h1>
+        <Suspense fallback={<p className="text-sm text-ink-muted">Loading…</p>}>
+          <LoginFormForVisitors searchParams={searchParams} />
+        </Suspense>
+      </div>
     </main>
   );
 }

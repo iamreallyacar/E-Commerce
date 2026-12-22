@@ -57,7 +57,12 @@ async function requestConnection(): Promise<string> {
   if (realIp !== undefined && realIp !== "") {
     return realIp;
   }
-  const forwarded = requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const forwardedParts = requestHeaders
+    .get("x-forwarded-for")
+    ?.split(",")
+    .map((part) => part.trim())
+    .filter((part) => part !== "");
+  const forwarded = forwardedParts?.[forwardedParts.length - 1];
   if (forwarded !== undefined && forwarded !== "") {
     return forwarded;
   }

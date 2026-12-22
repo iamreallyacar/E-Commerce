@@ -36,32 +36,36 @@ export function AddressForm({ initialValues }: { initialValues: AddressFieldValu
 
   return (
     <form action={formAction} noValidate className="flex max-w-md flex-col gap-4">
-      {state.accessMessage !== null && <p className="text-red-700">{state.accessMessage}</p>}
-      <label className="flex flex-col gap-1">
+      {state.accessMessage !== null && <p className="brand-alert-error">{state.accessMessage}</p>}
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
         Postcode
         <input
           name="postcode"
           type="text"
           autoComplete="postal-code"
           defaultValue={state.values.postcode}
-          onChange={(event) => { handlePostcodeChange(event.target.value); }}
-          className="rounded border border-stone-400 p-2"
+          onChange={(event) => {
+            handlePostcodeChange(event.target.value);
+          }}
+          className="brand-input"
         />
         {postcodeNote !== null && (
-          <span role="status" className="text-sm text-stone-600">
+          <span role="status" className="text-xs font-normal text-ink-muted">
             {postcodeNote}
           </span>
         )}
-        {state.errors.postcode !== undefined && <span className="text-sm text-red-700">{state.errors.postcode}</span>}
+        {state.errors.postcode !== undefined && (
+          <span className="text-xs font-medium text-danger">{state.errors.postcode}</span>
+        )}
       </label>
-      <label className="flex flex-col gap-1">
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
         Prefecture
         <select
           ref={prefectureRef}
           key={state.values.prefecture}
           name="prefecture"
           defaultValue={state.values.prefecture}
-          className="rounded border border-stone-400 p-2"
+          className="brand-input"
         >
           <option value="">Choose a prefecture</option>
           {PREFECTURES.map((prefecture) => (
@@ -71,10 +75,10 @@ export function AddressForm({ initialValues }: { initialValues: AddressFieldValu
           ))}
         </select>
         {state.errors.prefecture !== undefined && (
-          <span className="text-sm text-red-700">{state.errors.prefecture}</span>
+          <span className="text-xs font-medium text-danger">{state.errors.prefecture}</span>
         )}
       </label>
-      <label className="flex flex-col gap-1">
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
         City
         <input
           ref={cityRef}
@@ -82,11 +86,13 @@ export function AddressForm({ initialValues }: { initialValues: AddressFieldValu
           type="text"
           autoComplete="address-level2"
           defaultValue={state.values.city}
-          className="rounded border border-stone-400 p-2"
+          className="brand-input"
         />
-        {state.errors.city !== undefined && <span className="text-sm text-red-700">{state.errors.city}</span>}
+        {state.errors.city !== undefined && (
+          <span className="text-xs font-medium text-danger">{state.errors.city}</span>
+        )}
       </label>
-      <label className="flex flex-col gap-1">
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
         Street address
         <input
           ref={streetRef}
@@ -94,23 +100,29 @@ export function AddressForm({ initialValues }: { initialValues: AddressFieldValu
           type="text"
           autoComplete="street-address"
           defaultValue={state.values.street}
-          className="rounded border border-stone-400 p-2"
+          className="brand-input"
         />
-        {state.errors.street !== undefined && <span className="text-sm text-red-700">{state.errors.street}</span>}
+        {state.errors.street !== undefined && (
+          <span className="text-xs font-medium text-danger">{state.errors.street}</span>
+        )}
       </label>
-      <label className="flex flex-col gap-1">
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
         Building and room
         <input
           name="building"
           type="text"
           defaultValue={state.values.building}
-          className="rounded border border-stone-400 p-2"
+          className="brand-input"
         />
-        {state.errors.building !== undefined && <span className="text-sm text-red-700">{state.errors.building}</span>}
+        {state.errors.building !== undefined && (
+          <span className="text-xs font-medium text-danger">{state.errors.building}</span>
+        )}
       </label>
-      <button type="submit" disabled={pending} className="rounded bg-stone-800 px-4 py-2 text-white disabled:opacity-60">
-        Continue
-      </button>
+      <div className="pt-2">
+        <button type="submit" disabled={pending} className="brand-btn-primary px-6 py-2.5">
+          Continue
+        </button>
+      </div>
     </form>
   );
 }

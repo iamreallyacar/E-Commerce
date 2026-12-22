@@ -33,14 +33,20 @@ const EMAIL_STATUS_LABELS: Record<OutboxEmailStatus, string> = {
   failed: "Failed",
 };
 
+const EMAIL_STATUS_BADGE: Record<OutboxEmailStatus, string> = {
+  pending: "brand-badge brand-badge-amber",
+  sent: "brand-badge brand-badge-forest",
+  failed: "brand-badge brand-badge-danger",
+};
+
 interface StaffOrderDetailPageProps {
   params: Promise<{ number: string }>;
 }
 
 export default function StaffOrderDetailPage({ params }: StaffOrderDetailPageProps) {
   return (
-    <main className="mx-auto w-full max-w-4xl p-4 sm:p-8">
-      <Suspense fallback={<p>Loading…</p>}>
+    <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
+      <Suspense fallback={<p className="text-sm text-ink-muted">Loading…</p>}>
         <StaffOrderDetailContent params={params} />
       </Suspense>
     </main>
@@ -51,7 +57,11 @@ async function StaffOrderDetailContent({ params }: StaffOrderDetailPageProps) {
   await connection();
   const [{ number }, viewer] = await Promise.all([params, whoIsAsking()]);
   if (viewer === null || viewer.role !== "staff") {
-    return <h1 className="text-2xl font-semibold">You don&apos;t have access to this page.</h1>;
+    return (
+      <div className="brand-card p-8">
+        <h1 className="text-2xl font-semibold">You don&apos;t have access to this page.</h1>
+      </div>
+    );
   }
 
   const outcome = await orderForStaff(number);
@@ -59,7 +69,9 @@ async function StaffOrderDetailContent({ params }: StaffOrderDetailPageProps) {
     return (
       <div>
         <StaffNav />
-        <h1 className="text-2xl font-semibold">Order not found.</h1>
+        <div className="brand-card p-8">
+          <h1 className="text-2xl font-semibold">Order not found.</h1>
+        </div>
       </div>
     );
   }
@@ -68,21 +80,21 @@ async function StaffOrderDetailContent({ params }: StaffOrderDetailPageProps) {
   const orderEmails = await listOutboxEmailsForOrder(order.number);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="space-y-6">
       <div>
-        <h1 className="mb-4 text-2xl font-semibold">Order {order.number}</h1>
+        <h1 className="mb-4 font-mono text-2xl font-semibold sm:text-3xl">Order {order.number}</h1>
         <StaffNav />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded border border-stone-300 p-4">
-        <div>
-          <p className="text-sm text-stone-600">Status</p>
-          <p className="text-lg font-semibold">{STATUS_LABELS[order.status]}</p>
+      <div className="brand-card flex flex-wrap items-center justify-between gap-4 p-5">
+        <div className="space-y-1">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Status</p>
+          <p className="text-lg font-semibold text-foreground">{STATUS_LABELS[order.status]}</p>
           {order.paymentIntentId !== null && (
-            <p className="text-xs text-stone-500">Payment intent: {order.paymentIntentId}</p>
+            <p className="font-mono text-xs text-ink-subtle">Payment intent: {order.paymentIntentId}</p>
           )}
           {order.refundId !== null && (
-            <p className="text-xs text-stone-500">Refund: {order.refundId}</p>
+            <p className="font-mono text-xs text-ink-subtle">Refund: {order.refundId}</p>
           )}
         </div>
         {order.status === "paid" && (
@@ -90,7 +102,7 @@ async function StaffOrderDetailContent({ params }: StaffOrderDetailPageProps) {
             <form action={advanceOrderStatusAction}>
               <input type="hidden" name="orderNumber" value={order.number} />
               <input type="hidden" name="nextStatus" value="shipped" />
-              <button type="submit" className="rounded bg-stone-800 px-4 py-2 text-white">
+              <button type="submit" className="brand-btn-primary">
                 Mark as shipped
               </button>
             </form>
@@ -101,7 +113,7 @@ async function StaffOrderDetailContent({ params }: StaffOrderDetailPageProps) {
           <form action={advanceOrderStatusAction}>
             <input type="hidden" name="orderNumber" value={order.number} />
             <input type="hidden" name="nextStatus" value="delivered" />
-            <button type="submit" className="rounded bg-stone-800 px-4 py-2 text-white">
+            <button type="submit" className="brand-btn-primary">
               Mark as delivered
             </button>
           </form>
@@ -109,58 +121,56 @@ async function StaffOrderDetailContent({ params }: StaffOrderDetailPageProps) {
       </div>
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="rounded border border-stone-300 p-4">
-          <h2 className="mb-1 text-sm font-semibold text-stone-600">Customer</h2>
-          <p className="font-medium">{order.customerName}</p>
-          {order.customerEmail !== null && <p className="text-sm text-stone-600">{order.customerEmail}</p>}
+        <div className="brand-card p-5">
+          <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">Customer</h2>
+          <p className="font-semibold text-foreground">{order.customerName}</p>
+          {order.customerEmail !== null && (
+            <p className="text-sm text-ink-muted">{order.customerEmail}</p>
+          )}
         </div>
-        <div className="rounded border border-stone-300 p-4">
-          <h2 className="mb-1 text-sm font-semibold text-stone-600">Shipping address</h2>
-          <p>{shownAddress(order.shippingAddress)}</p>
+        <div className="brand-card p-5">
+          <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+            Shipping address
+          </h2>
+          <p className="text-sm text-foreground">{shownAddress(order.shippingAddress)}</p>
         </div>
       </section>
 
       <OrderLinesTable lines={order.lines} />
 
-      <p className="text-xl font-semibold">Total {yen(order.total)}</p>
+      <p className="tabular-nums text-xl font-semibold text-foreground">Total {yen(order.total)}</p>
 
-      <section className="flex flex-col gap-3 rounded border border-stone-300 p-4">
-        <h2 className="text-base font-semibold">Order emails</h2>
+      <section className="brand-card space-y-3 p-5">
+        <h2 className="text-base font-semibold text-foreground">Order emails</h2>
         {orderEmails.length === 0 ? (
-          <p className="text-sm text-stone-600">No emails queued for this order yet.</p>
+          <p className="text-sm text-ink-muted">No emails queued for this order yet.</p>
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="divide-y divide-border-subtle">
             {orderEmails.map((email) => (
-              <li
-                key={email.id}
-                className="flex flex-col gap-1 border-t border-stone-200 pt-3 first:border-t-0 first:pt-0 text-sm break-words"
-              >
+              <li key={email.id} className="flex flex-col gap-1.5 py-3 text-sm break-words first:pt-0 last:pb-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded bg-stone-200 px-2 py-0.5 text-xs font-semibold">
+                    <span className={EMAIL_STATUS_BADGE[email.status]}>
                       {EMAIL_STATUS_LABELS[email.status]}
                     </span>
-                    <span className="font-medium">{EMAIL_KIND_LABELS[email.kind]}</span>
+                    <span className="font-medium text-foreground">{EMAIL_KIND_LABELS[email.kind]}</span>
                   </div>
-                  <span className="text-xs text-stone-500">
+                  <span className="tabular-nums text-xs text-ink-subtle">
                     Attempts: {email.attempts}/{email.maxAttempts}
                   </span>
                 </div>
-                <p className="text-xs text-stone-600">
+                <p className="text-xs text-ink-muted">
                   To: {email.recipientEmail} · Created: {email.createdAt.toISOString()}
                   {email.sentAt !== null ? ` · Sent: ${email.sentAt.toISOString()}` : ""}
                 </p>
                 {email.lastError !== null && (
-                  <p className="text-xs text-red-700">Last error: {email.lastError}</p>
+                  <p className="text-xs font-medium text-danger">Last error: {email.lastError}</p>
                 )}
                 {email.status === "failed" && (
                   <form action={retryOutboxEmailAction} className="pt-1">
                     <input type="hidden" name="emailId" value={email.id} />
                     <input type="hidden" name="orderNumber" value={order.number} />
-                    <button
-                      type="submit"
-                      className="rounded border border-stone-500 px-3 py-1 text-xs font-medium hover:bg-stone-100"
-                    >
+                    <button type="submit" className="brand-btn-secondary py-1 text-xs">
                       Retry delivery
                     </button>
                   </form>
@@ -172,7 +182,7 @@ async function StaffOrderDetailContent({ params }: StaffOrderDetailPageProps) {
       </section>
 
       <div>
-        <Link href="/staff/orders" className="underline">
+        <Link href="/staff/orders" className="brand-link text-sm font-medium">
           Back to orders
         </Link>
       </div>

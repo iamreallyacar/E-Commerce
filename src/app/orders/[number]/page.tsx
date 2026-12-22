@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -14,8 +15,8 @@ interface OrderPageProps {
 
 export default function OrderPage({ params, searchParams }: OrderPageProps) {
   return (
-    <main className="mx-auto w-full max-w-3xl p-4 sm:p-8">
-      <Suspense fallback={<p>Loading…</p>}>
+    <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-8 sm:py-8">
+      <Suspense fallback={<p className="text-sm text-ink-muted">Loading…</p>}>
         <OrderContent params={params} searchParams={searchParams} />
       </Suspense>
     </main>
@@ -28,31 +29,61 @@ async function OrderContent({ params, searchParams }: OrderPageProps) {
   const sessionId = typeof rawSessionId === "string" ? rawSessionId : undefined;
 
   if (viewer === null) {
-    const returnPath = sessionId !== undefined && sessionId.length > 0
-      ? `/orders/${number}?session_id=${encodeURIComponent(sessionId)}`
-      : `/orders/${number}`;
+    const returnPath =
+      sessionId !== undefined && sessionId.length > 0
+        ? `/orders/${number}?session_id=${encodeURIComponent(sessionId)}`
+        : `/orders/${number}`;
     redirect(`/login?next=${encodeURIComponent(returnPath)}`);
   }
   if (viewer.role !== "customer") {
-    return <h1 className="text-2xl font-semibold">This page is for customer accounts.</h1>;
+    return (
+      <div className="brand-card p-8">
+        <h1 className="text-2xl font-semibold">This page is for customer accounts.</h1>
+      </div>
+    );
   }
 
   const outcome = await orderForCustomer(viewer.id, number, sessionId ?? null);
   if (!outcome.ok) {
-    return <h1 className="text-2xl font-semibold">Order not found.</h1>;
+    return (
+      <div className="brand-card p-8">
+        <h1 className="text-2xl font-semibold">Order not found.</h1>
+        <p className="mt-4">
+          <Link href="/orders" className="brand-link text-sm">
+            Back to orders
+          </Link>
+        </p>
+      </div>
+    );
   }
 
   const { order } = outcome;
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">{order.number}</h1>
-      <p className="text-lg font-medium">{order.statusMessage}</p>
-      {order.status === "paid" && <CancelCustomerOrderButton orderNumber={order.number} />}
-      <OrderLinesTable lines={order.lines} />
-      <p className="text-xl font-semibold">Total {yen(order.total)}</p>
+    <div className="space-y-6">
       <div>
-        <h2 className="mb-1 text-sm font-semibold text-stone-600">Shipping address</h2>
-        <p>{shownAddress(order.shippingAddress)}</p>
+        <p className="mb-1 text-sm text-ink-muted">
+          <Link href="/orders" className="brand-link">
+            Orders
+          </Link>
+        </p>
+        <h1 className="font-mono text-2xl font-semibold sm:text-3xl">{order.number}</h1>
+      </div>
+
+      <div className="brand-alert-info flex flex-wrap items-center justify-between gap-3">
+        <p className="text-base font-medium">{order.statusMessage}</p>
+        {order.status === "paid" && <CancelCustomerOrderButton orderNumber={order.number} />}
+      </div>
+
+      <OrderLinesTable lines={order.lines} />
+
+      <div className="brand-card space-y-4 p-5">
+        <p className="tabular-nums text-xl font-semibold text-foreground">Total {yen(order.total)}</p>
+        <div className="border-t border-border-subtle pt-4">
+          <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+            Shipping address
+          </h2>
+          <p className="text-sm text-foreground">{shownAddress(order.shippingAddress)}</p>
+        </div>
       </div>
     </div>
   );

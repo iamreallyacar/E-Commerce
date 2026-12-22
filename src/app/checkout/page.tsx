@@ -13,8 +13,8 @@ function singleParam(value: string | string[] | undefined): string | undefined {
 
 export default function CheckoutPage({ searchParams }: CheckoutPageProps) {
   return (
-    <main className="mx-auto w-full max-w-3xl p-4 sm:p-8">
-      <Suspense fallback={<p>Loading…</p>}>
+    <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-8 sm:py-8">
+      <Suspense fallback={<p className="text-sm text-ink-muted">Loading…</p>}>
         <CheckoutAddressContent searchParams={searchParams} />
       </Suspense>
     </main>
@@ -24,7 +24,11 @@ export default function CheckoutPage({ searchParams }: CheckoutPageProps) {
 async function CheckoutAddressContent({ searchParams }: CheckoutPageProps) {
   const guard = await requireCheckoutCustomer();
   if (!guard.ok) {
-    return <h1 className="text-2xl font-semibold">This page is for customer accounts.</h1>;
+    return (
+      <div className="brand-card p-8">
+        <h1 className="text-2xl font-semibold">This page is for customer accounts.</h1>
+      </div>
+    );
   }
   const { viewer } = guard;
 
@@ -59,8 +63,10 @@ async function CheckoutAddressContent({ searchParams }: CheckoutPageProps) {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-semibold">Shipping address</h1>
-      <AddressForm initialValues={initialValues} />
+      <h1 className="mb-6 text-2xl font-semibold sm:text-3xl">Shipping address</h1>
+      <div className="brand-card p-5 sm:p-6">
+        <AddressForm initialValues={initialValues} />
+      </div>
     </div>
   );
 }

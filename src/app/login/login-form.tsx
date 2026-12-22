@@ -9,38 +9,51 @@ const EMPTY_FORM: LoginFormState = { email: "", message: null };
 export function LoginForm({ nextPath }: { nextPath: string }) {
   const [state, formAction, pending] = useActionState(logInFromForm, EMPTY_FORM);
   return (
-    <form action={formAction} noValidate className="flex max-w-sm flex-col gap-4">
+    <form action={formAction} noValidate className="flex flex-col gap-4">
       <input type="hidden" name="next" value={nextPath} />
       {!pending && state.message !== null && (
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="brand-alert-error text-sm">
           {state.message}
         </p>
       )}
-      <label className="flex flex-col gap-1">
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
         Email
-        <input name="email" type="email" autoComplete="email" defaultValue={state.email} className="rounded border border-stone-400 p-2" />
+        <input
+          name="email"
+          type="email"
+          autoComplete="email"
+          defaultValue={state.email}
+          className="brand-input"
+        />
       </label>
-      <label className="flex flex-col gap-1">
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
         Password
-        <input name="password" type="password" autoComplete="current-password" className="rounded border border-stone-400 p-2" />
+        <input
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          className="brand-input"
+        />
       </label>
-      <button type="submit" disabled={pending} className="rounded bg-stone-800 p-2 text-white disabled:opacity-60">
+      <button type="submit" disabled={pending} className="brand-btn-primary mt-1 w-full py-2.5">
         Log in
       </button>
-      <p className="text-sm text-stone-600">
-        <Link href="/forgot-password" className="underline">
-          Forgot password?
-        </Link>
-      </p>
-      <p className="text-sm text-stone-600">
-        New customer?{" "}
-        <Link
-          href={nextPath !== "/" ? `/register?next=${encodeURIComponent(nextPath)}` : "/register"}
-          className="underline"
-        >
-          Create an account
-        </Link>
-      </p>
+      <div className="space-y-1.5 border-t border-border-subtle pt-4 text-sm text-ink-muted">
+        <p>
+          <Link href="/forgot-password" className="brand-link">
+            Forgot password?
+          </Link>
+        </p>
+        <p>
+          New customer?{" "}
+          <Link
+            href={nextPath !== "/" ? `/register?next=${encodeURIComponent(nextPath)}` : "/register"}
+            className="brand-link"
+          >
+            Create an account
+          </Link>
+        </p>
+      </div>
     </form>
   );
 }

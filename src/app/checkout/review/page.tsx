@@ -12,8 +12,8 @@ interface ReviewPageProps {
 
 export default function ReviewPage({ searchParams }: ReviewPageProps) {
   return (
-    <main className="mx-auto w-full max-w-3xl p-4 sm:p-8">
-      <Suspense fallback={<p>Loading…</p>}>
+    <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-8 sm:py-8">
+      <Suspense fallback={<p className="text-sm text-ink-muted">Loading…</p>}>
         <ReviewContent searchParams={searchParams} />
       </Suspense>
     </main>
@@ -23,7 +23,11 @@ export default function ReviewPage({ searchParams }: ReviewPageProps) {
 async function ReviewContent({ searchParams }: ReviewPageProps) {
   const guard = await requireCheckoutCustomer();
   if (!guard.ok) {
-    return <h1 className="text-2xl font-semibold">This page is for customer accounts.</h1>;
+    return (
+      <div className="brand-card p-8">
+        <h1 className="text-2xl font-semibold">This page is for customer accounts.</h1>
+      </div>
+    );
   }
   const { cart } = guard;
 
@@ -43,32 +47,47 @@ async function ReviewContent({ searchParams }: ReviewPageProps) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Review order</h1>
-      <ul className="divide-y divide-stone-300 border-y border-stone-300">
+    <div className="space-y-6">
+      <h1 className="text-2xl font-semibold sm:text-3xl">Review order</h1>
+      <ul className="brand-card divide-y divide-border-subtle">
         {cart.lines.map((line) => (
-          <li key={line.productId} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
+          <li key={line.variantId} className="flex flex-wrap items-baseline justify-between gap-2 p-4 sm:px-5">
             <div>
-              <p className="font-medium">{line.name}</p>
-              <p className="text-sm text-stone-600">
+              <p className="font-semibold text-foreground">{line.name}</p>
+              {(line.variantLabel || line.sku) && (
+                <p className="text-sm text-ink-muted">
+                  {line.variantLabel}
+                  {line.sku ? ` · SKU: ${line.sku}` : ""}
+                </p>
+              )}
+              <p className="tabular-nums text-sm text-ink-muted">
                 {yen(line.price)} × {String(line.quantity)}
               </p>
             </div>
-            <p className="font-medium">{yen(line.lineTotal)}</p>
+            <p className="tabular-nums font-semibold text-foreground">{yen(line.lineTotal)}</p>
           </li>
         ))}
       </ul>
-      <p className="text-xl font-semibold">Total {yen(cart.subtotal)}</p>
-      <div>
-        <h2 className="mb-1 text-sm font-semibold text-stone-600">Shipping address</h2>
-        <p>{shownAddress(parsed.address)}</p>
+
+      <div className="brand-card space-y-4 p-5">
+        <div className="flex items-baseline justify-between border-b border-border-subtle pb-4">
+          <span className="text-sm font-medium text-ink-muted">Order total</span>
+          <p className="tabular-nums text-xl font-semibold text-foreground">Total {yen(cart.subtotal)}</p>
+        </div>
+        <div>
+          <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+            Shipping address
+          </h2>
+          <p className="text-sm text-foreground">{shownAddress(parsed.address)}</p>
+        </div>
       </div>
+
       <div className="flex flex-wrap items-center gap-4">
         <PayForm address={parsed.address} />
-        <Link href={`/checkout?${addressParams.toString()}`} className="underline">
+        <Link href={`/checkout?${addressParams.toString()}`} className="brand-link text-sm font-medium">
           Change address
         </Link>
-        <Link href="/cart" className="underline">
+        <Link href="/cart" className="brand-link text-sm font-medium">
           Back to cart
         </Link>
       </div>

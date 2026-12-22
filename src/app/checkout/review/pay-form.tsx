@@ -16,8 +16,8 @@ export function PayForm({ address }: { address: ShippingAddress }) {
       <input type="hidden" name="city" value={address.city} />
       <input type="hidden" name="street" value={address.street} />
       <input type="hidden" name="building" value={address.building ?? ""} />
-      {state.message !== null && <p className="text-red-700">{state.message}</p>}
-      <button type="submit" disabled={pending} className="rounded bg-stone-800 px-4 py-2 text-white disabled:opacity-60">
+      {state.message !== null && <p className="brand-alert-error text-sm">{state.message}</p>}
+      <button type="submit" disabled={pending} className="brand-btn-primary px-6 py-2.5">
         Pay
       </button>
     </form>

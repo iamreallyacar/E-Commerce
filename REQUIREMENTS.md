@@ -119,10 +119,10 @@ Build an online store for **Hoshizora Camp Supply**, a fictional small camping s
 
 ## V3 Slice 1: Brand & Full-App Visual Overhaul
 
-- [ ] Dedicated light-only brand theme for Hoshizora Camp Supply (warm washi/stone canvas, sumi-charcoal ink, muted forest/dusk-indigo outdoor accents harmonized with the golden-hour product photography, refined typography, no OS dark-mode `#0a0a0a` override)
-- [ ] Cohesive visual overhaul across the entire app: header/navigation, storefront catalogue (straight into catalogue, no bulky hero), category pages, product pages, cart, checkout/review, order history/detail, auth/profile, demo inbox, and staff tools
-- [ ] Refined product cards, filter/search bar, badges (out of stock, low stock, order status), forms, tables, and empty/error states with consistent spacing, hierarchy, and contrast
-- [ ] Preserves all existing functionality, accessibility, and responsive layout at 360px (phone) and 1366px (laptop) with no horizontal scrolling
+- [x] Dedicated light-only brand theme for Hoshizora Camp Supply (warm washi/stone canvas, sumi-charcoal ink, muted forest/dusk-indigo outdoor accents harmonized with the golden-hour product photography, refined typography, no OS dark-mode `#0a0a0a` override)
+- [x] Cohesive visual overhaul across the entire app: header/navigation, storefront catalogue (straight into catalogue, no bulky hero), category pages, product pages, cart, checkout/review, order history/detail, auth/profile, demo inbox, and staff tools
+- [x] Refined product cards, filter/search bar, badges (out of stock, low stock, order status), forms, tables, and empty/error states with consistent spacing, hierarchy, and contrast
+- [x] Preserves all existing functionality, accessibility, and responsive layout at 360px (phone) and 1366px (laptop) with no horizontal scrolling
 
 ## V3 Slice 2: Product Media Gallery & 360° Spin Viewer
 

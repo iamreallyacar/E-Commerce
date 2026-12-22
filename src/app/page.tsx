@@ -6,9 +6,14 @@ import { CatalogueView } from "./catalogue-view";
 
 export default function ProductListPage({ searchParams }: PageProps<"/">) {
   return (
-    <main className="mx-auto w-full max-w-5xl p-4 sm:p-8">
-      <h1 className="mb-6 text-2xl font-semibold">Hoshizora Camp Supply</h1>
-      <Suspense fallback={<p>Loading…</p>}>
+    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          Hoshizora Camp Supply
+        </h1>
+        <p className="text-sm text-ink-muted">Fuji Five Lakes · Field-tested camping gear</p>
+      </div>
+      <Suspense fallback={<p className="text-sm text-ink-muted">Loading…</p>}>
         <ProductList searchParams={searchParams} />
       </Suspense>
     </main>

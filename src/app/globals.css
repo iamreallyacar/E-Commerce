@@ -1,24 +1,272 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: #f7f4ee;
+  --foreground: #1f2421;
+  --surface: #fffdfa;
+  --surface-subtle: #efeae0;
+  --border: #ddd5c7;
+  --border-subtle: #eae4d8;
+  --ink-muted: #535a54;
+  --ink-subtle: #747a74;
+  --forest: #2c4a3e;
+  --forest-hover: #21392f;
+  --forest-soft: #eaf1ed;
+  --indigo: #36465d;
+  --indigo-soft: #ecf0f5;
+  --amber: #8f5b1e;
+  --amber-soft: #faf1e4;
+  --danger: #a6382e;
+  --danger-soft: #fceeed;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-forest: var(--forest);
+  --color-forest-hover: var(--forest-hover);
+  --color-forest-soft: var(--forest-soft);
+  --color-indigo: var(--indigo);
+  --color-indigo-soft: var(--indigo-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic",
+    "Noto Sans JP", sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.015em;
+  color: var(--foreground);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer components {
+  .brand-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px rgba(31, 36, 33, 0.04);
+  }
+
+  .brand-panel {
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+  }
+
+  .brand-input {
+    width: 100%;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    color: var(--foreground);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .brand-input:focus {
+    outline: none;
+    border-color: var(--forest);
+    box-shadow: 0 0 0 3px rgba(44, 74, 62, 0.14);
+  }
+
+  .brand-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: var(--forest);
+    color: #fffdfa;
+    font-weight: 500;
+    font-size: 0.9375rem;
+    border-radius: 0.5rem;
+    padding: 0.55rem 1.1rem;
+    border: 1px solid transparent;
+    transition: background-color 150ms ease, box-shadow 150ms ease;
+    cursor: pointer;
+  }
+
+  .brand-btn-primary:hover:not(:disabled) {
+    background-color: var(--forest-hover);
+  }
+
+  .brand-btn-primary:focus-visible {
+    outline: 2px solid var(--forest);
+    outline-offset: 2px;
+  }
+
+  .brand-btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .brand-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: var(--surface);
+    color: var(--foreground);
+    font-weight: 500;
+    font-size: 0.9375rem;
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border);
+    transition: background-color 150ms ease, border-color 150ms ease;
+    cursor: pointer;
+  }
+
+  .brand-btn-secondary:hover:not(:disabled) {
+    background-color: var(--surface-subtle);
+    border-color: #c5baa8;
+  }
+
+  .brand-btn-secondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .brand-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: var(--danger-soft);
+    color: var(--danger);
+    font-weight: 500;
+    font-size: 0.875rem;
+    border-radius: 0.5rem;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid #e6b8b3;
+    transition: background-color 150ms ease, border-color 150ms ease;
+    cursor: pointer;
+  }
+
+  .brand-btn-danger:hover:not(:disabled) {
+    background-color: #f8dfdc;
+    border-color: var(--danger);
+  }
+
+  .brand-btn-danger:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .brand-link {
+    color: var(--indigo);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: rgba(54, 70, 93, 0.35);
+    transition: color 150ms ease, text-decoration-color 150ms ease;
+  }
+
+  .brand-link:hover {
+    color: var(--forest);
+    text-decoration-color: var(--forest);
+  }
+
+  .brand-badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .brand-badge-neutral {
+    background-color: var(--surface-subtle);
+    color: var(--ink-muted);
+    border: 1px solid var(--border);
+  }
+
+  .brand-badge-forest {
+    background-color: var(--forest-soft);
+    color: var(--forest);
+    border: 1px solid #c5dbd0;
+  }
+
+  .brand-badge-indigo {
+    background-color: var(--indigo-soft);
+    color: var(--indigo);
+    border: 1px solid #cad4e3;
+  }
+
+  .brand-badge-amber {
+    background-color: var(--amber-soft);
+    color: var(--amber);
+    border: 1px solid #e7cfb0;
+  }
+
+  .brand-badge-danger {
+    background-color: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid #e6b8b3;
+  }
+
+  .brand-alert-error {
+    background-color: var(--danger-soft);
+    border: 1px solid #e6b8b3;
+    color: var(--danger);
+    border-radius: 0.625rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.9375rem;
+  }
+
+  .brand-alert-success {
+    background-color: var(--forest-soft);
+    border: 1px solid #c5dbd0;
+    color: var(--forest);
+    border-radius: 0.625rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.9375rem;
+  }
+
+  .brand-alert-info {
+    background-color: var(--indigo-soft);
+    border: 1px solid #cad4e3;
+    color: var(--indigo);
+    border-radius: 0.625rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.9375rem;
+  }
+
+  .brand-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+  }
 }

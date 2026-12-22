@@ -44,13 +44,14 @@ function VariantEditorCard({ productId, variant }: { productId: string; variant:
   );
 
   return (
-    <div className="space-y-4 rounded-lg border border-stone-300 p-4">
+    <div className="brand-card space-y-4 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="font-semibold">
-            {variant.label} <span className="text-sm font-normal text-stone-600">({variant.sku})</span>
+          <h3 className="font-semibold text-foreground">
+            {variant.label}{" "}
+            <span className="font-mono text-xs font-normal text-ink-muted">({variant.sku})</span>
           </h3>
-          <p className="text-sm text-stone-600">
+          <p className="mt-0.5 text-sm text-ink-muted tabular-nums">
             Status: {variant.onSale ? "On sale" : "Off sale"} · Stock: {String(variant.inStock)}
             {variant.held > 0 ? ` (${String(variant.held)} held)` : ""}
           </p>
@@ -58,7 +59,7 @@ function VariantEditorCard({ productId, variant }: { productId: string; variant:
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <Link
             href={`/staff/products/${productId}/variants/${variant.id}/ledger`}
-            className="underline"
+            className="brand-link"
           >
             View ledger
           </Link>
@@ -66,7 +67,7 @@ function VariantEditorCard({ productId, variant }: { productId: string; variant:
             <input type="hidden" name="variantId" value={variant.id} />
             <input type="hidden" name="productId" value={productId} />
             <input type="hidden" name="onSale" value={variant.onSale ? "false" : "true"} />
-            <button type="submit" className="underline">
+            <button type="submit" className="brand-link cursor-pointer">
               {variant.onSale ? "Take off sale" : "Put back on sale"}
             </button>
           </form>
@@ -74,95 +75,81 @@ function VariantEditorCard({ productId, variant }: { productId: string; variant:
       </div>
 
       <form action={editAction} noValidate className="grid grid-cols-1 gap-3 sm:grid-cols-4">
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex flex-col gap-1 text-sm font-medium text-foreground">
           SKU
-          <input
-            name="sku"
-            type="text"
-            defaultValue={editState.values.sku}
-            className="rounded border border-stone-400 p-1.5"
-          />
-          {editState.errors.sku && <span className="text-xs text-red-700">{editState.errors.sku}</span>}
+          <input name="sku" type="text" defaultValue={editState.values.sku} className="brand-input" />
+          {editState.errors.sku && <span className="text-xs text-danger">{editState.errors.sku}</span>}
         </label>
 
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex flex-col gap-1 text-sm font-medium text-foreground">
           Label
-          <input
-            name="label"
-            type="text"
-            defaultValue={editState.values.label}
-            className="rounded border border-stone-400 p-1.5"
-          />
-          {editState.errors.label && <span className="text-xs text-red-700">{editState.errors.label}</span>}
+          <input name="label" type="text" defaultValue={editState.values.label} className="brand-input" />
+          {editState.errors.label && <span className="text-xs text-danger">{editState.errors.label}</span>}
         </label>
 
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex flex-col gap-1 text-sm font-medium text-foreground">
           Price (JPY)
           <input
             name="price"
             type="text"
             inputMode="numeric"
             defaultValue={editState.values.price}
-            className="rounded border border-stone-400 p-1.5"
+            className="brand-input tabular-nums"
           />
-          {editState.errors.price && <span className="text-xs text-red-700">{editState.errors.price}</span>}
+          {editState.errors.price && <span className="text-xs text-danger">{editState.errors.price}</span>}
         </label>
 
         <div className="flex flex-col justify-end gap-2">
-          <label className="flex items-center gap-2 text-sm">
-            <input name="onSale" type="checkbox" defaultChecked={editState.values.onSale} />
+          <label className="flex items-center gap-2 text-sm text-foreground">
+            <input name="onSale" type="checkbox" defaultChecked={editState.values.onSale} className="accent-forest" />
             On sale
           </label>
-          <button
-            type="submit"
-            disabled={editPending}
-            className="rounded bg-stone-800 px-3 py-1.5 text-sm text-white disabled:opacity-60"
-          >
+          <button type="submit" disabled={editPending} className="brand-btn-primary text-sm">
             Save variant
           </button>
         </div>
       </form>
       {editState.message && (
-        <p role="status" className={`text-sm ${editState.ok ? "text-green-700" : "text-red-700"}`}>
+        <p role="status" className={editState.ok ? "brand-alert-success text-sm" : "brand-alert-error text-sm"}>
           {editState.message}
         </p>
       )}
 
-      <form action={stockAction} noValidate className="grid grid-cols-1 gap-3 border-t border-stone-200 pt-3 sm:grid-cols-4">
-        <label className="flex flex-col gap-1 text-sm">
+      <form
+        action={stockAction}
+        noValidate
+        className="grid grid-cols-1 gap-3 border-t border-border-subtle pt-4 sm:grid-cols-4"
+      >
+        <label className="flex flex-col gap-1 text-sm font-medium text-foreground">
           New stock{variant.held > 0 ? ` (min ${String(variant.held)} held)` : ""}
           <input
             name="stock"
             type="text"
             inputMode="numeric"
             defaultValue={stockState.values.stock}
-            className="rounded border border-stone-400 p-1.5"
+            className="brand-input tabular-nums"
           />
         </label>
 
-        <label className="flex flex-col gap-1 text-sm sm:col-span-2">
+        <label className="flex flex-col gap-1 text-sm font-medium text-foreground sm:col-span-2">
           Adjustment reason
           <input
             name="reason"
             type="text"
             defaultValue={stockState.values.reason}
             placeholder="e.g. Received shipment, Cycle count"
-            className="rounded border border-stone-400 p-1.5"
+            className="brand-input"
           />
         </label>
 
         <div className="flex items-end">
-          <button
-            type="submit"
-            disabled={stockPending}
-            className="w-full rounded border border-stone-600 px-3 py-1.5 text-sm font-medium hover:bg-stone-100 disabled:opacity-60"
-          >
+          <button type="submit" disabled={stockPending} className="brand-btn-secondary w-full text-sm">
             Adjust stock
           </button>
         </div>
       </form>
       {stockState.message && (
-        <p role="status" className={`text-sm ${stockState.ok ? "text-green-700" : "text-red-700"}`}>
+        <p role="status" className={stockState.ok ? "brand-alert-success text-sm" : "brand-alert-error text-sm"}>
           {stockState.message}
         </p>
       )}
@@ -177,7 +164,7 @@ export function VariantsManager({ productId, variants }: { productId: string; va
   );
 
   return (
-    <section className="space-y-4 border-t border-stone-300 pt-6">
+    <section className="space-y-4">
       <h2 className="text-xl font-semibold">Variants ({String(variants.length)})</h2>
 
       <div className="space-y-4">
@@ -186,74 +173,73 @@ export function VariantsManager({ productId, variants }: { productId: string; va
         ))}
       </div>
 
-      <div className="rounded-lg border border-stone-300 bg-stone-50 p-4">
-        <h3 className="mb-3 font-semibold">Add variant</h3>
+      <div className="brand-panel p-5">
+        <h3 className="mb-3 font-semibold text-foreground">Add variant</h3>
         <form action={addAction} noValidate className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <label className="flex flex-col gap-1 text-sm">
+          <label className="flex flex-col gap-1 text-sm font-medium text-foreground">
             SKU
             <input
               name="sku"
               type="text"
               defaultValue={addState.values.sku}
               placeholder="e.g. HCS-TENT-3P-SND"
-              className="rounded border border-stone-400 bg-white p-1.5"
+              className="brand-input"
             />
-            {addState.errors.sku && <span className="text-xs text-red-700">{addState.errors.sku}</span>}
+            {addState.errors.sku && <span className="text-xs text-danger">{addState.errors.sku}</span>}
           </label>
 
-          <label className="flex flex-col gap-1 text-sm">
+          <label className="flex flex-col gap-1 text-sm font-medium text-foreground">
             Label
             <input
               name="label"
               type="text"
               defaultValue={addState.values.label}
               placeholder="e.g. 3P / Sand"
-              className="rounded border border-stone-400 bg-white p-1.5"
+              className="brand-input"
             />
-            {addState.errors.label && <span className="text-xs text-red-700">{addState.errors.label}</span>}
+            {addState.errors.label && <span className="text-xs text-danger">{addState.errors.label}</span>}
           </label>
 
-          <label className="flex flex-col gap-1 text-sm">
+          <label className="flex flex-col gap-1 text-sm font-medium text-foreground">
             Price (JPY, min ¥50)
             <input
               name="price"
               type="text"
               inputMode="numeric"
               defaultValue={addState.values.price}
-              className="rounded border border-stone-400 bg-white p-1.5"
+              className="brand-input tabular-nums"
             />
-            {addState.errors.price && <span className="text-xs text-red-700">{addState.errors.price}</span>}
+            {addState.errors.price && <span className="text-xs text-danger">{addState.errors.price}</span>}
           </label>
 
-          <label className="flex flex-col gap-1 text-sm">
+          <label className="flex flex-col gap-1 text-sm font-medium text-foreground">
             Initial stock
             <input
               name="stock"
               type="text"
               inputMode="numeric"
               defaultValue={addState.values.stock ?? "0"}
-              className="rounded border border-stone-400 bg-white p-1.5"
+              className="brand-input tabular-nums"
             />
-            {addState.errors.stock && <span className="text-xs text-red-700">{addState.errors.stock}</span>}
+            {addState.errors.stock && <span className="text-xs text-danger">{addState.errors.stock}</span>}
           </label>
 
-          <label className="flex items-center gap-2 text-sm sm:col-span-2">
-            <input name="onSale" type="checkbox" defaultChecked={addState.values.onSale} />
+          <label className="flex items-center gap-2 text-sm text-foreground sm:col-span-2">
+            <input name="onSale" type="checkbox" defaultChecked={addState.values.onSale} className="accent-forest" />
             On sale
           </label>
 
           <div className="sm:col-span-2">
-            <button
-              type="submit"
-              disabled={addPending}
-              className="rounded bg-stone-800 px-4 py-1.5 text-sm text-white disabled:opacity-60"
-            >
+            <button type="submit" disabled={addPending} className="brand-btn-primary text-sm">
               Add variant
             </button>
           </div>
         </form>
         {addState.message && (
-          <p role="status" className={`mt-2 text-sm ${addState.ok ? "text-green-700" : "text-red-700"}`}>
+          <p
+            role="status"
+            className={`mt-3 text-sm ${addState.ok ? "brand-alert-success" : "brand-alert-error"}`}
+          >
             {addState.message}
           </p>
         )}

@@ -7,14 +7,14 @@ interface ResetPasswordPageProps {
 
 export default function ResetPasswordPage({ params }: ResetPasswordPageProps) {
   return (
-    <main className="mx-auto w-full max-w-md p-4 sm:p-8">
-      <h1 className="mb-2 text-2xl font-semibold">Reset password</h1>
-      <p className="mb-6 text-sm text-stone-600">
-        Choose a new password for your customer account.
-      </p>
-      <Suspense fallback={<p>Loading…</p>}>
-        <ResetPasswordContent params={params} />
-      </Suspense>
+    <main className="mx-auto w-full max-w-md px-4 py-8 sm:px-8 sm:py-12">
+      <div className="brand-card p-6 sm:p-8">
+        <h1 className="mb-2 text-2xl font-semibold">Reset password</h1>
+        <p className="mb-6 text-sm text-ink-muted">Choose a new password for your customer account.</p>
+        <Suspense fallback={<p className="text-sm text-ink-muted">Loading…</p>}>
+          <ResetPasswordContent params={params} />
+        </Suspense>
+      </div>
     </main>
   );
 }

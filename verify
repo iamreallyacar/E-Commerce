@@ -27,6 +27,7 @@ EXCLUDED_DIRS = {
     "DIAGRAMS",
     "__pycache__",
     "generated",
+    "hoshizora-camp-supply",
 }
 EXCLUDED_FILES = {
     "next-env.d.ts",

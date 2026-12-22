@@ -14,10 +14,18 @@ const STATUS_LABELS: Record<CustomerVisibleOrderStatus, string> = {
   delivered: "Delivered",
 };
 
+const STATUS_BADGE_CLASSES: Record<CustomerVisibleOrderStatus, string> = {
+  paid: "brand-badge brand-badge-forest",
+  refund_pending: "brand-badge brand-badge-amber",
+  refunded: "brand-badge brand-badge-danger",
+  shipped: "brand-badge brand-badge-indigo",
+  delivered: "brand-badge brand-badge-neutral",
+};
+
 export default function OrdersPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl p-4 sm:p-8">
-      <Suspense fallback={<p>Loading…</p>}>
+    <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-8 sm:py-8">
+      <Suspense fallback={<p className="text-sm text-ink-muted">Loading…</p>}>
         <OrdersContent />
       </Suspense>
     </main>
@@ -31,34 +39,45 @@ async function OrdersContent() {
     redirect("/login?next=%2Forders");
   }
   if (viewer.role !== "customer") {
-    return <h1 className="text-2xl font-semibold">This page is for customer accounts.</h1>;
+    return (
+      <div className="brand-card p-8">
+        <h1 className="text-2xl font-semibold">This page is for customer accounts.</h1>
+      </div>
+    );
   }
 
   const orders = await ordersForCustomer(viewer.id);
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Orders</h1>
+    <div className="space-y-6">
+      <h1 className="text-2xl font-semibold sm:text-3xl">Orders</h1>
       {orders.length === 0 ? (
-        <p className="text-stone-600">You have no orders yet.</p>
+        <div className="brand-card p-8 text-center">
+          <p className="text-ink-muted">You have no orders yet.</p>
+          <p className="mt-4">
+            <Link href="/" className="brand-btn-primary">
+              Browse catalogue
+            </Link>
+          </p>
+        </div>
       ) : (
-        <ul className="divide-y divide-stone-300 border-y border-stone-300">
+        <ul className="brand-card divide-y divide-border-subtle">
           {orders.map((order) => (
-            <li key={order.number} className="flex flex-wrap items-center justify-between gap-2 py-4">
+            <li key={order.number} className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-5">
               <div className="flex flex-col gap-1">
-                <Link href={`/orders/${order.number}`} className="font-semibold underline">
+                <Link href={`/orders/${order.number}`} className="brand-link font-mono text-sm font-semibold">
                   {order.number}
                 </Link>
-                <p className="text-sm text-stone-600">
+                <p className="tabular-nums text-xs text-ink-muted">
                   {order.startedAt.toISOString().slice(0, 10)} · {String(order.itemCount)}{" "}
                   {order.itemCount === 1 ? "item" : "items"}
                 </p>
               </div>
-              <div className="flex items-center gap-4">
-                <span className="rounded bg-stone-200 px-2 py-1 text-sm font-medium">
+              <div className="flex items-center gap-3">
+                <span className={STATUS_BADGE_CLASSES[order.status]}>
                   {STATUS_LABELS[order.status]}
                 </span>
-                <span className="font-semibold">{yen(order.total)}</span>
+                <span className="tabular-nums font-semibold text-foreground">{yen(order.total)}</span>
               </div>
             </li>
           ))}

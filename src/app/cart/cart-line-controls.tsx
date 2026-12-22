@@ -17,10 +17,10 @@ export function CartLineControls({ variantId, label, quantity }: CartLineControl
   );
 
   return (
-    <div className="mt-2 flex flex-col gap-1">
+    <div className="mt-2.5 flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center gap-2">
         <form action={updateAction} className="flex items-center gap-2">
-          <label className="text-sm text-stone-700">
+          <label className="text-sm text-ink-muted">
             <span className="sr-only">Quantity for {label}</span>
             <input
               type="text"
@@ -29,28 +29,25 @@ export function CartLineControls({ variantId, label, quantity }: CartLineControl
               defaultValue={state.quantity}
               key={state.quantity}
               aria-label={`Quantity for ${label}`}
-              className="w-16 rounded border border-stone-400 px-2 py-1 text-sm"
+              className="brand-input w-16 py-1 text-center text-sm tabular-nums"
             />
           </label>
           <button
             type="submit"
             disabled={updatePending}
-            className="rounded border border-stone-400 px-2.5 py-1 text-sm hover:bg-stone-100 disabled:opacity-50"
+            className="brand-btn-secondary px-3 py-1 text-sm"
           >
             Update
           </button>
         </form>
         <form action={removeCartLineAction.bind(null, variantId)}>
-          <button
-            type="submit"
-            className="rounded border border-stone-300 px-2.5 py-1 text-sm text-stone-700 hover:bg-stone-100"
-          >
+          <button type="submit" className="brand-btn-danger px-3 py-1 text-sm">
             Remove
           </button>
         </form>
       </div>
       {state.message !== null && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm font-medium text-danger">
           {state.message}
         </p>
       )}

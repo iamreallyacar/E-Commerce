@@ -55,10 +55,10 @@ export function CatalogueView({
         key={formKey}
         method="GET"
         action={basePath}
-        className="grid grid-cols-1 gap-3 rounded-lg border border-stone-300 p-4 sm:grid-cols-2 lg:grid-cols-6"
+        className="brand-card grid grid-cols-1 gap-3.5 p-4 sm:grid-cols-2 lg:grid-cols-6"
       >
         <div className="flex flex-col gap-1 lg:col-span-2">
-          <label htmlFor="catalogue-search" className="text-sm font-medium">
+          <label htmlFor="catalogue-search" className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
             Search
           </label>
           <input
@@ -67,20 +67,20 @@ export function CatalogueView({
             type="search"
             defaultValue={query.search}
             placeholder="Search products, descriptions, categories, or SKUs"
-            className="rounded border border-stone-300 px-3 py-1.5"
+            className="brand-input"
           />
         </div>
 
         {showCategoryFilter && (
           <div className="flex flex-col gap-1">
-            <label htmlFor="catalogue-category" className="text-sm font-medium">
+            <label htmlFor="catalogue-category" className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
               Category
             </label>
             <select
               id="catalogue-category"
               name="category"
               defaultValue={query.categoryId}
-              className="rounded border border-stone-300 px-3 py-1.5"
+              className="brand-input"
             >
               <option value="">All categories</option>
               {categories.map((category) => (
@@ -93,7 +93,7 @@ export function CatalogueView({
         )}
 
         <div className="flex flex-col gap-1">
-          <label htmlFor="catalogue-min-price" className="text-sm font-medium">
+          <label htmlFor="catalogue-min-price" className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
             Min price (¥)
           </label>
           <input
@@ -103,12 +103,12 @@ export function CatalogueView({
             min={0}
             step={1}
             defaultValue={query.minPrice ?? ""}
-            className="rounded border border-stone-300 px-3 py-1.5"
+            className="brand-input tabular-nums"
           />
         </div>
 
         <div className="flex flex-col gap-1">
-          <label htmlFor="catalogue-max-price" className="text-sm font-medium">
+          <label htmlFor="catalogue-max-price" className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
             Max price (¥)
           </label>
           <input
@@ -118,19 +118,19 @@ export function CatalogueView({
             min={0}
             step={1}
             defaultValue={query.maxPrice ?? ""}
-            className="rounded border border-stone-300 px-3 py-1.5"
+            className="brand-input tabular-nums"
           />
         </div>
 
         <div className="flex flex-col gap-1">
-          <label htmlFor="catalogue-sort" className="text-sm font-medium">
+          <label htmlFor="catalogue-sort" className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
             Sort by
           </label>
           <select
             id="catalogue-sort"
             name="sort"
             defaultValue={query.sort}
-            className="rounded border border-stone-300 px-3 py-1.5"
+            className="brand-input"
           >
             <option value="newest">Newest</option>
             <option value="price-asc">Price: low to high</option>
@@ -138,15 +138,12 @@ export function CatalogueView({
           </select>
         </div>
 
-        <div className="flex items-end gap-3 sm:col-span-2 lg:col-span-6">
-          <button
-            type="submit"
-            className="rounded bg-stone-800 px-4 py-1.5 text-white hover:bg-stone-700"
-          >
+        <div className="flex items-center gap-3 pt-1 sm:col-span-2 lg:col-span-6">
+          <button type="submit" className="brand-btn-primary">
             Apply
           </button>
           {hasActiveFilters && (
-            <Link href={basePath} className="py-1.5 text-sm underline">
+            <Link href={basePath} className="brand-link text-sm font-medium">
               Clear
             </Link>
           )}
@@ -154,61 +151,88 @@ export function CatalogueView({
       </form>
 
       {result.products.length === 0 ? (
-        <p className="rounded-lg border border-stone-200 p-6 text-center text-stone-600">
-          {hasActiveFilters ? "No products match your search." : "No products available."}
-        </p>
+        <div className="brand-card p-10 text-center">
+          <p className="text-base text-ink-muted">
+            {hasActiveFilters ? "No products match your search." : "No products available."}
+          </p>
+        </div>
       ) : (
         <>
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {result.products.map((product) => (
               <li key={product.id}>
                 <Link
                   href={`/products/${product.id}`}
-                  className="block rounded-lg border border-stone-300 p-3 hover:border-stone-500"
+                  className="brand-card group flex h-full flex-col overflow-hidden transition-all duration-150 hover:-translate-y-0.5 hover:border-forest/50 hover:shadow-md"
                 >
-                  {product.firstPicture !== null ? (
-                    <img
-                      src={product.firstPicture}
-                      alt=""
-                      className="aspect-square w-full rounded object-cover"
-                    />
-                  ) : (
-                    <div className="flex aspect-square w-full items-center justify-center rounded bg-stone-100 text-sm text-stone-500">
-                      No picture available
+                  <div className="relative aspect-square w-full overflow-hidden bg-surface-subtle">
+                    {product.firstPicture !== null ? (
+                      <img
+                        src={product.firstPicture}
+                        alt=""
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-sm text-ink-subtle">
+                        No picture available
+                      </div>
+                    )}
+                    {product.available === 0 && (
+                      <span className="brand-badge brand-badge-danger absolute top-2.5 left-2.5">
+                        Out of stock
+                      </span>
+                    )}
+                    {product.available > 0 && product.available <= 5 && (
+                      <span className="brand-badge brand-badge-amber absolute top-2.5 left-2.5">
+                        Low stock
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col justify-between gap-2 p-3.5">
+                    <span className="line-clamp-2 text-sm font-semibold text-foreground group-hover:text-forest">
+                      {product.name}
+                    </span>
+                    <div className="flex items-baseline justify-between gap-2 pt-1">
+                      <span className="tabular-nums text-base font-semibold text-foreground">
+                        {product.hasMultiplePrices ? `from ${yen(product.minPrice)}` : yen(product.minPrice)}
+                      </span>
+                      <span className="tabular-nums text-xs text-ink-muted">
+                        {product.available === 0 ? "Out of stock" : `${String(product.available)} available`}
+                      </span>
                     </div>
-                  )}
-                  <span className="mt-2 block font-medium">{product.name}</span>
-                  <span className="block">
-                    {product.hasMultiplePrices ? `from ${yen(product.minPrice)}` : yen(product.minPrice)}
-                  </span>
-                  <span className="block text-sm text-stone-600">
-                    {product.available === 0 ? "Out of stock" : `${String(product.available)} available`}
-                  </span>
+                  </div>
                 </Link>
               </li>
             ))}
           </ul>
 
-          <nav aria-label="Pagination" className="flex items-center justify-between border-t border-stone-200 pt-4">
+          <nav
+            aria-label="Pagination"
+            className="flex items-center justify-between border-t border-border pt-5"
+          >
             <div>
               {prevHref !== null ? (
-                <Link href={prevHref} className="rounded border border-stone-300 px-3 py-1.5 hover:border-stone-500">
+                <Link href={prevHref} className="brand-btn-secondary text-sm">
                   Previous
                 </Link>
               ) : (
-                <span className="rounded border border-stone-200 px-3 py-1.5 text-stone-400">Previous</span>
+                <span className="inline-flex rounded-lg border border-border-subtle bg-surface-subtle/60 px-4 py-2 text-sm text-ink-subtle">
+                  Previous
+                </span>
               )}
             </div>
-            <p className="text-sm text-stone-600">
+            <p className="tabular-nums text-sm text-ink-muted">
               Page {result.page} of {result.totalPages}
             </p>
             <div>
               {nextHref !== null ? (
-                <Link href={nextHref} className="rounded border border-stone-300 px-3 py-1.5 hover:border-stone-500">
+                <Link href={nextHref} className="brand-btn-secondary text-sm">
                   Next
                 </Link>
               ) : (
-                <span className="rounded border border-stone-200 px-3 py-1.5 text-stone-400">Next</span>
+                <span className="inline-flex rounded-lg border border-border-subtle bg-surface-subtle/60 px-4 py-2 text-sm text-ink-subtle">
+                  Next
+                </span>
               )}
             </div>
           </nav>

@@ -11,11 +11,11 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
   if (state.succeeded) {
     return (
-      <div role="status" className="flex max-w-sm flex-col gap-4 rounded border border-stone-300 bg-stone-50 p-4">
-        <p className="text-sm text-stone-800">
+      <div role="status" className="brand-alert-success flex flex-col gap-4">
+        <p className="text-sm">
           Your password has been updated and all existing sessions have been signed out.
         </p>
-        <Link href="/login" className="inline-block rounded bg-stone-800 px-4 py-2 text-center text-sm text-white">
+        <Link href="/login" className="brand-btn-primary text-center text-sm">
           Log in with new password
         </Link>
       </div>
@@ -23,33 +23,29 @@ export function ResetPasswordForm({ token }: { token: string }) {
   }
 
   return (
-    <form action={formAction} noValidate className="flex max-w-sm flex-col gap-4">
+    <form action={formAction} noValidate className="flex flex-col gap-4">
       <input type="hidden" name="token" value={token} />
       {!pending && state.error !== null && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="brand-alert-error text-sm">
           {state.error}
         </p>
       )}
-      <label className="flex flex-col gap-1">
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
         New password
         <input
           name="password"
           type="password"
           autoComplete="new-password"
           minLength={8}
-          className="rounded border border-stone-400 p-2"
+          className="brand-input"
         />
-        <span className="text-xs text-stone-600">At least 8 characters.</span>
+        <span className="text-xs font-normal text-ink-muted">At least 8 characters.</span>
       </label>
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded bg-stone-800 p-2 text-white disabled:opacity-60"
-      >
+      <button type="submit" disabled={pending} className="brand-btn-primary mt-1 w-full py-2.5">
         Reset password
       </button>
-      <p className="text-sm text-stone-600">
-        <Link href="/forgot-password" className="underline">
+      <p className="border-t border-border-subtle pt-4 text-sm text-ink-muted">
+        <Link href="/forgot-password" className="brand-link">
           Request a new reset link
         </Link>
       </p>

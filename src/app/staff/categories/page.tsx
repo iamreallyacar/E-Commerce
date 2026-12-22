@@ -7,8 +7,8 @@ import { AddCategoryForm, CategoryRowControls } from "./categories-manager";
 
 export default function StaffCategoriesPage() {
   return (
-    <main className="mx-auto w-full max-w-4xl p-4 sm:p-8">
-      <Suspense fallback={<p>Loading…</p>}>
+    <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
+      <Suspense fallback={<p className="text-sm text-ink-muted">Loading…</p>}>
         <StaffCategoriesContent />
       </Suspense>
     </main>
@@ -19,19 +19,25 @@ async function StaffCategoriesContent() {
   await connection();
   const viewer = await whoIsAsking();
   if (viewer === null || viewer.role !== "staff") {
-    return <h1 className="text-2xl font-semibold">You don&apos;t have access to this page.</h1>;
+    return (
+      <div className="brand-card p-8">
+        <h1 className="text-2xl font-semibold">You don&apos;t have access to this page.</h1>
+      </div>
+    );
   }
 
   const categories = await listCategoriesForStaff();
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="space-y-6">
       <div>
-        <h1 className="mb-4 text-2xl font-semibold">Manage categories</h1>
+        <h1 className="mb-4 text-2xl font-semibold sm:text-3xl">Manage categories</h1>
         <StaffNav />
       </div>
-      <AddCategoryForm />
-      <ul className="divide-y divide-stone-300 border-y border-stone-300">
+      <div className="brand-card p-5">
+        <AddCategoryForm />
+      </div>
+      <ul className="brand-card divide-y divide-border-subtle">
         {categories.map((category) => (
           <CategoryRowControls key={category.id} category={category} />
         ))}

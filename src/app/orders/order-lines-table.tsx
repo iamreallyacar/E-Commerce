@@ -10,31 +10,33 @@ export interface OrderLineRow {
 
 export function OrderLinesTable({ lines }: { lines: OrderLineRow[] }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-left">
+    <div className="brand-table-wrap">
+      <table className="w-full border-collapse text-left text-sm">
         <thead>
-          <tr className="border-b border-stone-300">
-            <th className="py-2 pr-4">Product</th>
-            <th className="py-2 pr-4">Quantity</th>
-            <th className="py-2 pr-4">Price</th>
-            <th className="py-2">Total</th>
+          <tr className="border-b border-border bg-surface-subtle/70 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+            <th className="px-4 py-3">Product</th>
+            <th className="px-4 py-3">Quantity</th>
+            <th className="px-4 py-3">Price</th>
+            <th className="px-4 py-3 text-right">Total</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="divide-y divide-border-subtle">
           {lines.map((line, index) => (
-            <tr key={index} className="border-b border-stone-200">
-              <td className="py-2 pr-4">
-                <div>{line.name}</div>
+            <tr key={index}>
+              <td className="px-4 py-3">
+                <div className="font-medium text-foreground">{line.name}</div>
                 {(line.variantLabel || line.sku) && (
-                  <div className="text-sm text-stone-600">
+                  <div className="text-xs text-ink-muted">
                     {line.variantLabel}
                     {line.sku ? ` · SKU: ${line.sku}` : ""}
                   </div>
                 )}
               </td>
-              <td className="py-2 pr-4">{String(line.quantity)}</td>
-              <td className="py-2 pr-4">{yen(line.price)}</td>
-              <td className="py-2">{yen(line.price * line.quantity)}</td>
+              <td className="px-4 py-3 tabular-nums text-ink-muted">{String(line.quantity)}</td>
+              <td className="px-4 py-3 tabular-nums text-ink-muted">{yen(line.price)}</td>
+              <td className="px-4 py-3 text-right tabular-nums font-medium text-foreground">
+                {yen(line.price * line.quantity)}
+              </td>
             </tr>
           ))}
         </tbody>

@@ -29,29 +29,27 @@ export function ProductForm({
     <form action={formAction} noValidate className="flex max-w-xl flex-col gap-4">
       {productId !== undefined && <input type="hidden" name="productId" value={productId} />}
       {!pending && state.message !== null && (
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="brand-alert-error text-sm">
           {state.message}
         </p>
       )}
 
-      <label className="flex flex-col gap-1">
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
         Name
         <input
           name="name"
           type="text"
           defaultValue={state.values.name}
-          className="rounded border border-stone-400 p-2"
+          className="brand-input"
         />
-        {state.errors.name !== undefined && <span className="text-sm text-red-700">{state.errors.name}</span>}
+        {state.errors.name !== undefined && (
+          <span className="text-xs font-medium text-danger">{state.errors.name}</span>
+        )}
       </label>
 
-      <label className="flex flex-col gap-1">
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
         Category
-        <select
-          name="categoryId"
-          defaultValue={state.values.categoryId}
-          className="rounded border border-stone-400 bg-white p-2"
-        >
+        <select name="categoryId" defaultValue={state.values.categoryId} className="brand-input">
           <option value="">Select a category</option>
           {categories.map((category) => (
             <option key={category.id} value={category.id}>
@@ -60,112 +58,110 @@ export function ProductForm({
           ))}
         </select>
         {state.errors.categoryId !== undefined && (
-          <span className="text-sm text-red-700">{state.errors.categoryId}</span>
+          <span className="text-xs font-medium text-danger">{state.errors.categoryId}</span>
         )}
       </label>
 
-      <label className="flex flex-col gap-1">
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
         Description
         <textarea
           name="description"
           rows={4}
           defaultValue={state.values.description}
-          className="rounded border border-stone-400 p-2"
+          className="brand-input"
         />
         {state.errors.description !== undefined && (
-          <span className="text-sm text-red-700">{state.errors.description}</span>
+          <span className="text-xs font-medium text-danger">{state.errors.description}</span>
         )}
       </label>
 
       {isNew && (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="flex flex-col gap-1">
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
               Initial variant SKU
               <input
                 name="sku"
                 type="text"
                 defaultValue={state.values.sku ?? ""}
                 placeholder="e.g. HCS-LANTERN-01"
-                className="rounded border border-stone-400 p-2"
+                className="brand-input"
               />
-              {state.errors.sku !== undefined && <span className="text-sm text-red-700">{state.errors.sku}</span>}
+              {state.errors.sku !== undefined && (
+                <span className="text-xs font-medium text-danger">{state.errors.sku}</span>
+              )}
             </label>
 
-            <label className="flex flex-col gap-1">
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
               Initial variant label
               <input
                 name="variantLabel"
                 type="text"
                 defaultValue={state.values.variantLabel ?? "Standard"}
                 placeholder="e.g. Standard or 2P / Olive"
-                className="rounded border border-stone-400 p-2"
+                className="brand-input"
               />
               {state.errors.variantLabel !== undefined && (
-                <span className="text-sm text-red-700">{state.errors.variantLabel}</span>
+                <span className="text-xs font-medium text-danger">{state.errors.variantLabel}</span>
               )}
             </label>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="flex flex-col gap-1">
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
               Price (JPY, min ¥50)
               <input
                 name="price"
                 type="text"
                 inputMode="numeric"
                 defaultValue={state.values.price ?? ""}
-                className="rounded border border-stone-400 p-2"
+                className="brand-input tabular-nums"
               />
               {state.errors.price !== undefined && (
-                <span className="text-sm text-red-700">{state.errors.price}</span>
+                <span className="text-xs font-medium text-danger">{state.errors.price}</span>
               )}
             </label>
 
-            <label className="flex flex-col gap-1">
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
               Initial stock
               <input
                 name="stock"
                 type="text"
                 inputMode="numeric"
                 defaultValue={state.values.stock ?? "0"}
-                className="rounded border border-stone-400 p-2"
+                className="brand-input tabular-nums"
               />
               {state.errors.stock !== undefined && (
-                <span className="text-sm text-red-700">{state.errors.stock}</span>
+                <span className="text-xs font-medium text-danger">{state.errors.stock}</span>
               )}
             </label>
           </div>
         </>
       )}
 
-      <label className="flex flex-col gap-1">
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
         Picture URLs (one per line, optional)
         <textarea
           name="pictures"
           rows={3}
           defaultValue={state.values.pictures}
-          className="rounded border border-stone-400 p-2"
+          className="brand-input"
         />
         {state.errors.pictures !== undefined && (
-          <span className="text-sm text-red-700">{state.errors.pictures}</span>
+          <span className="text-xs font-medium text-danger">{state.errors.pictures}</span>
         )}
       </label>
 
-      <label className="flex items-center gap-2">
-        <input name="onSale" type="checkbox" defaultChecked={state.values.onSale} />
+      <label className="flex items-center gap-2 text-sm text-foreground">
+        <input name="onSale" type="checkbox" defaultChecked={state.values.onSale} className="accent-forest" />
         On sale (visible to customers)
       </label>
 
-      <div className="flex flex-wrap items-center gap-4">
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded bg-stone-800 px-4 py-2 text-white disabled:opacity-60"
-        >
+      <div className="flex flex-wrap items-center gap-4 pt-2">
+        <button type="submit" disabled={pending} className="brand-btn-primary">
           {submitLabel}
         </button>
-        <Link href="/staff/products" className="underline">
+        <Link href="/staff/products" className="brand-link text-sm font-medium">
           Cancel
         </Link>
       </div>

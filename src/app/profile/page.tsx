@@ -8,8 +8,8 @@ import { ProfileForm } from "./profile-form";
 
 export default function ProfilePage() {
   return (
-    <main className="mx-auto w-full max-w-3xl p-4 sm:p-8">
-      <Suspense fallback={<p>Loading…</p>}>
+    <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-8 sm:py-8">
+      <Suspense fallback={<p className="text-sm text-ink-muted">Loading…</p>}>
         <ProfileContent />
       </Suspense>
     </main>
@@ -23,7 +23,11 @@ async function ProfileContent() {
     redirect("/login?next=%2Fprofile");
   }
   if (viewer.role !== "customer") {
-    return <h1 className="text-2xl font-semibold">This page is for customer accounts.</h1>;
+    return (
+      <div className="brand-card p-8">
+        <h1 className="text-2xl font-semibold">This page is for customer accounts.</h1>
+      </div>
+    );
   }
 
   const initialState: ProfileFormState = {
@@ -43,8 +47,10 @@ async function ProfileContent() {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-semibold">Profile</h1>
-      <ProfileForm email={viewer.email} initialState={initialState} />
+      <h1 className="mb-6 text-2xl font-semibold sm:text-3xl">Profile</h1>
+      <div className="brand-card p-5 sm:p-6">
+        <ProfileForm email={viewer.email} initialState={initialState} />
+      </div>
     </div>
   );
 }
