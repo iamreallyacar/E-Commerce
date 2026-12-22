@@ -3,6 +3,8 @@ import {
   addVariant,
   adjustVariantStockForStaff,
   browseProducts,
+  categoryById,
+  listCategories,
   lowStockVariantsForStaff,
   productForPage,
   setVariantOnSale,
@@ -119,7 +121,11 @@ describe("V2 Slice 1: Product Variants, Per-Variant Holds & Inventory Ledger", (
       price: 3400,
       onSale: true,
     });
-    expect(dup.ok).toBe(false);
+    expect(dup).toMatchObject({
+      ok: false,
+      refusal: "validation",
+      errors: { sku: expect.any(String) as string },
+    });
 
     const adjusted = await adjustVariantStockForStaff(added.variantId, 4, "Found extra unit");
     expect(adjusted).toEqual({ ok: true });
@@ -158,5 +164,26 @@ describe("V2 Slice 1: Product Variants, Per-Variant Holds & Inventory Ledger", (
 
     const ledger = await variantLedgerForStaff(added.variantId);
     expect(ledger?.entries.map((e) => e.balanceAfter)).toEqual([18, 17, 16, 15, 14, 13, 12, 11, 10]);
+  });
+
+  it("excludes products whose variants are all off-sale from category onSaleCount", async () => {
+    const product = await database().product.findUniqueOrThrow({
+      where: { id: TITANIUM_MUG.id },
+      select: { categoryId: true },
+    });
+    const beforeCategory = await categoryById(product.categoryId);
+    const beforeListed = (await listCategories()).find((c) => c.id === product.categoryId);
+    expect(beforeCategory?.onSaleCount).toBeGreaterThan(0);
+    expect(beforeListed?.onSaleCount).toBe(beforeCategory?.onSaleCount);
+
+    await database().productVariant.updateMany({
+      where: { productId: TITANIUM_MUG.id },
+      data: { onSale: false },
+    });
+
+    const afterCategory = await categoryById(product.categoryId);
+    const afterListed = (await listCategories()).find((c) => c.id === product.categoryId);
+    expect(afterCategory?.onSaleCount).toBe((beforeCategory?.onSaleCount ?? 0) - 1);
+    expect(afterListed?.onSaleCount).toBe(afterCategory?.onSaleCount);
   });
 });

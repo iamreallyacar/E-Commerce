@@ -30,23 +30,26 @@ export async function openPaymentPage(
   }
 
   try {
-    const session = await stripeClient().checkout.sessions.create({
-      mode: "payment",
-      line_items: request.lines.map((line) => ({
-        price_data: {
-          currency: "jpy",
-          unit_amount: line.price,
-          product_data: { name: line.name },
-        },
-        quantity: line.quantity,
-      })),
-      client_reference_id: request.orderNumber,
-      metadata: { order_number: request.orderNumber },
-      success_url: request.successAddress,
-      cancel_url: request.leaveAddress,
-      adaptive_pricing: { enabled: false },
-      expires_at: sessionExpiry(request.endsAt, now()),
-    });
+    const session = await stripeClient().checkout.sessions.create(
+      {
+        mode: "payment",
+        line_items: request.lines.map((line) => ({
+          price_data: {
+            currency: "jpy",
+            unit_amount: line.price,
+            product_data: { name: line.name },
+          },
+          quantity: line.quantity,
+        })),
+        client_reference_id: request.orderNumber,
+        metadata: { order_number: request.orderNumber },
+        success_url: request.successAddress,
+        cancel_url: request.leaveAddress,
+        adaptive_pricing: { enabled: false },
+        expires_at: sessionExpiry(request.endsAt, now()),
+      },
+      { idempotencyKey: `checkout-${request.orderNumber}` },
+    );
 
     if (session.url === null) {
       return { ok: false, refusal: "stripe-unavailable", detail: "Stripe returned a Checkout Session with no url" };
@@ -76,6 +79,15 @@ export async function readPaymentPageState(
           detail: `Stripe returned unexpected Checkout Session status: ${String(session.status)}`,
         };
     }
+  } catch (error) {
+    return stripeUnavailable(error);
+  }
+}
+
+export async function expirePaymentPage(reference: string): Promise<{ ok: true } | StripeRefusal> {
+  try {
+    await stripeClient().checkout.sessions.expire(reference);
+    return { ok: true };
   } catch (error) {
     return stripeUnavailable(error);
   }

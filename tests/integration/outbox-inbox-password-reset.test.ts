@@ -224,6 +224,7 @@ describe("transactional outbox, demo inbox, and password reset", () => {
     expect(await listDemoInboxMessages()).toHaveLength(0);
 
     expect(await requestPasswordReset("YUKI@EXAMPLE.COM")).toEqual({ ok: true });
+    expect(await requestPasswordReset("YUKI@EXAMPLE.COM")).toEqual({ ok: true });
     const inbox = await listDemoInboxMessages({ recipientEmail: "yuki@example.com" });
     expect(inbox).toHaveLength(1);
 
@@ -332,5 +333,42 @@ describe("transactional outbox, demo inbox, and password reset", () => {
     const failures = raceResults.filter((r) => !r.ok);
     expect(successes).toHaveLength(1);
     expect(failures).toHaveLength(5);
+  });
+
+  it("marks a pending outbox email that already reached maxAttempts as failed without sending again", async () => {
+    const baseTime = new Date("2026-06-01T16:00:00.000Z");
+    setTestClock(baseTime);
+
+    const emailId = await inTransaction(async (tx) => {
+      return enqueueEmailInTransaction(tx, {
+        kind: "order_confirmation",
+        recipientEmail: "crashed-lease@example.com",
+        subject: "Crash lease test",
+        bodyText: "Body",
+        orderNumber: "HCS-LEASE-1",
+        maxAttempts: 2,
+      });
+    }, TX_OPTIONS);
+
+    await database().outboxEmail.update({
+      where: { id: emailId },
+      data: { attempts: 2, nextAttemptAt: new Date(baseTime.getTime() - 1000) },
+    });
+
+    let sendCalls = 0;
+    const spyTransport: EmailTransport = {
+      send() {
+        sendCalls += 1;
+        return Promise.resolve();
+      },
+    };
+
+    const drained = await drainOutbox({ transport: spyTransport });
+    expect(drained).toEqual({ claimed: 0, sent: 0, retried: 0, failed: 0 });
+    expect(sendCalls).toBe(0);
+
+    const rows = await listOutboxEmailsForOrder("HCS-LEASE-1");
+    expect(rows[0]?.status).toBe("failed");
+    expect(rows[0]?.attempts).toBe(2);
   });
 });

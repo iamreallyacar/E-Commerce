@@ -15,7 +15,7 @@ export async function listCategories(): Promise<ListedCategory[]> {
       name: true,
       _count: {
         select: {
-          products: { where: { onSale: true } },
+          products: { where: { onSale: true, variants: { some: { onSale: true } } } },
         },
       },
     },
@@ -36,7 +36,7 @@ export async function categoryById(categoryId: string): Promise<ListedCategory |
       name: true,
       _count: {
         select: {
-          products: { where: { onSale: true } },
+          products: { where: { onSale: true, variants: { some: { onSale: true } } } },
         },
       },
     },

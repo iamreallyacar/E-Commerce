@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { DEMO_STAFF } from "../support/starting-data";
-import { logIn } from "../support/store-pages";
+import { logIn, logOut } from "../support/store-pages";
 import { setUpStore } from "../support/store-setup";
 
 test.beforeEach(() => {
@@ -42,7 +42,7 @@ test("customer can reset password via Demo Inbox and staff can inspect outbox em
   await logIn(page, "aoi@example.com", "camping-new-2");
   await expect(page.getByText("Logged in as Aoi Nakamura")).toBeVisible();
 
-  await page.getByRole("button", { name: "Log out" }).click();
+  await logOut(page);
   await logIn(page, DEMO_STAFF.email, DEMO_STAFF.password);
   await page.goto("/staff/emails");
   await expect(page.getByRole("heading", { name: "Email Outbox" })).toBeVisible();

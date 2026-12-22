@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { setUpStore } from "../support/store-setup";
+
+test.beforeEach(() => {
+  setUpStore();
+});
 
 test("catalogue cards show 360° badge and product detail gallery supports thumbnails and 360° spin", async ({ page }) => {
   await page.goto("/");
@@ -65,7 +70,7 @@ test("staff can view and edit 360° spin frame URLs and products without spin fr
 
   const row = page.locator("tr", { hasText: "Field Compass" });
   await row.getByRole("link", { name: "Edit" }).click();
-  await expect(page).toHaveURL(/\/staff\/products\/[^/]+$/);
+  await expect(page).toHaveURL(/\/staff\/products\/(?!new$)[^/]+$/);
   await expect(page.getByLabel("360° spin frame URLs (one per line, optional)")).toHaveValue("");
   const productId = page.url().split("/").pop() ?? "";
   expect(productId.length).toBeGreaterThan(0);

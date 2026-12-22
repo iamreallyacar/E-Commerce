@@ -365,17 +365,24 @@ describe("V2 Slice 2: Order Cancellations, Stripe Refunds & Webhook Event Inspec
       });
       await acceptPaymentNotice(paidNotice.body, paidNotice.signature);
 
+      let refundCalls = 0;
       const tasks: Promise<unknown>[] = [
         advanceOrderStatus(orderNumber, "shipped"),
         cancelAndRefundOrder({
           orderNumber,
           actor: rng() < 0.5 ? { role: "staff" } : { role: "customer", customerId: DEMO_CUSTOMER.id },
-          refundExecutor: () => Promise.resolve({ ok: true, refundId: `re_race_${String(i)}`, status: "succeeded" }),
+          refundExecutor: () => {
+            refundCalls += 1;
+            return Promise.resolve({ ok: true, refundId: `re_race_${String(i)}`, status: "succeeded" });
+          },
         }),
         cancelAndRefundOrder({
           orderNumber,
           actor: { role: "staff" },
-          refundExecutor: () => Promise.resolve({ ok: true, refundId: `re_race_${String(i)}`, status: "succeeded" }),
+          refundExecutor: () => {
+            refundCalls += 1;
+            return Promise.resolve({ ok: true, refundId: `re_race_${String(i)}`, status: "succeeded" });
+          },
         }),
       ];
 
@@ -387,8 +394,10 @@ describe("V2 Slice 2: Order Cancellations, Stripe Refunds & Webhook Event Inspec
       const ledger = await ledgerForVariant(TITANIUM_MUG.id);
       const restocksForOrder = ledger.filter((e) => e.kind === "refund_restock" && e.orderId === orderId);
       if (finalOrder.status === "refunded") {
+        expect(refundCalls).toBe(1);
         expect(restocksForOrder).toHaveLength(1);
       } else {
+        expect(refundCalls).toBe(0);
         expect(restocksForOrder).toHaveLength(0);
       }
     }
@@ -404,5 +413,169 @@ describe("V2 Slice 2: Order Cancellations, Stripe Refunds & Webhook Event Inspec
     const overview = await salesOverview();
     expect(overview.orderCount).toBe(shippedCount);
     expect(overview.totalRevenue).toBe(shippedCount * TITANIUM_MUG.priceYen);
+  });
+
+  it("flags late payment confirmation on a cancelled order as failed and marks unknown-order refund webhooks as ignored", async () => {
+    const db = database();
+    const orderId = await createPendingOrderWithHold({ orderNumber: "HCS-LATE-01", quantity: 1 });
+    await db.order.update({ where: { id: orderId }, data: { status: "cancelled" } });
+
+    const latePaid = signStripeEvent({
+      id: "evt_late_paid_01",
+      object: "event",
+      type: "checkout.session.completed",
+      data: {
+        object: {
+          id: "cs_test_HCS-LATE-01",
+          object: "checkout.session",
+          payment_status: "paid",
+          payment_intent: "pi_test_late_01",
+          client_reference_id: "HCS-LATE-01",
+        },
+      },
+    });
+    expect(await acceptPaymentNotice(latePaid.body, latePaid.signature)).toEqual({ ok: true });
+
+    const unknownRefund = signStripeEvent({
+      id: "evt_unknown_refund_01",
+      object: "event",
+      type: "refund.updated",
+      data: {
+        object: {
+          id: "re_unknown_01",
+          object: "refund",
+          status: "succeeded",
+          payment_intent: "pi_does_not_exist",
+          metadata: { order_number: "HCS-DOES-NOT-EXIST" },
+        },
+      },
+    });
+    expect(await acceptPaymentNotice(unknownRefund.body, unknownRefund.signature)).toEqual({ ok: true });
+
+    const events = await listWebhookEvents();
+    const lateEvent = events.find((e) => e.stripeEventId === "evt_late_paid_01");
+    expect(lateEvent?.status).toBe("failed");
+    expect(lateEvent?.error).toContain("cancelled");
+
+    const unknownEvent = events.find((e) => e.stripeEventId === "evt_unknown_refund_01");
+    expect(unknownEvent?.status).toBe("ignored");
+  });
+
+  it("refuses cancelling shipped orders and fails refund webhook on shipped orders", async () => {
+    const orderId = await createPendingOrderWithHold({ orderNumber: "HCS-SHIP-01", quantity: 1 });
+    const paidNotice = signStripeEvent({
+      id: "evt_ship_paid_01",
+      object: "event",
+      type: "checkout.session.completed",
+      data: {
+        object: {
+          id: "cs_test_HCS-SHIP-01",
+          object: "checkout.session",
+          payment_status: "paid",
+          payment_intent: "pi_ship_01",
+          client_reference_id: "HCS-SHIP-01",
+        },
+      },
+    });
+    await acceptPaymentNotice(paidNotice.body, paidNotice.signature);
+    expect(await advanceOrderStatus("HCS-SHIP-01", "shipped")).toEqual({ ok: true, status: "shipped" });
+
+    let executorCalls = 0;
+    const cancelShipped = await cancelAndRefundOrder({
+      orderNumber: "HCS-SHIP-01",
+      actor: { role: "staff" },
+      refundExecutor: () => {
+        executorCalls += 1;
+        return Promise.resolve({ ok: true, refundId: "re_should_not_run", status: "succeeded" });
+      },
+    });
+    expect(cancelShipped).toEqual({ ok: false, refusal: "not-cancellable" });
+    expect(executorCalls).toBe(0);
+
+    const lateRefundNotice = signStripeEvent({
+      id: "evt_ship_refund_01",
+      object: "event",
+      type: "charge.refunded",
+      data: {
+        object: {
+          id: "ch_ship_01",
+          object: "charge",
+          payment_intent: "pi_ship_01",
+          refunded: true,
+          metadata: {},
+        },
+      },
+    });
+    await acceptPaymentNotice(lateRefundNotice.body, lateRefundNotice.signature);
+    const events = await listWebhookEvents();
+    const lateEvent = events.find((e) => e.stripeEventId === "evt_ship_refund_01");
+    expect(lateEvent?.status).toBe("failed");
+    expect(orderId).toBeTruthy();
+  });
+
+  it("serializes concurrent retryWebhookEvent calls and recovers unprocessed webhook rows on redelivery", async () => {
+    const db = database();
+    await createPendingOrderWithHold({ orderNumber: "HCS-CONC-RETRY", quantity: 1 });
+    const rawEvent = {
+      id: "evt_conc_retry_01",
+      object: "event",
+      type: "checkout.session.completed",
+      data: {
+        object: {
+          id: "cs_test_HCS-CONC-RETRY",
+          object: "checkout.session",
+          payment_status: "paid",
+          payment_intent: "pi_conc_retry_01",
+          client_reference_id: "HCS-CONC-RETRY",
+        },
+      },
+    };
+    const recordId = "wh-conc-retry-01";
+    await db.stripeWebhookEvent.create({
+      data: {
+        id: recordId,
+        stripeEventId: rawEvent.id,
+        eventType: rawEvent.type,
+        orderNumber: "HCS-CONC-RETRY",
+        summary: "Simulated crash before processing",
+        payload: JSON.stringify(rawEvent),
+        status: "ignored",
+        error: null,
+        receivedAt: new Date("2026-06-01T12:00:00.000Z"),
+        processedAt: null,
+      },
+    });
+
+    const [first, second] = await Promise.all([retryWebhookEvent(recordId), retryWebhookEvent(recordId)]);
+    const outcomes = [first, second];
+    expect(outcomes.some((o) => o.ok && o.status === "processed")).toBe(true);
+    expect(outcomes.some((o) => !o.ok && o.refusal === "not-failed")).toBe(true);
+
+    const stored = await db.stripeWebhookEvent.findUniqueOrThrow({ where: { id: recordId } });
+    expect(stored.status).toBe("processed");
+  });
+
+  it("recovers an order stuck in refund_pending with null refundId after a crash", async () => {
+    const db = database();
+    const orderId = await createPendingOrderWithHold({ orderNumber: "HCS-CRASH-REF", quantity: 1 });
+    await db.order.update({
+      where: { id: orderId },
+      data: {
+        status: "refund_pending",
+        paymentIntentId: "pi_crash_ref_01",
+        refundId: null,
+      },
+    });
+
+    const recovered = await cancelAndRefundOrder({
+      orderNumber: "HCS-CRASH-REF",
+      actor: { role: "staff" },
+      refundExecutor: () => Promise.resolve({ ok: true, refundId: "re_crash_recovered_01", status: "succeeded" }),
+    });
+    expect(recovered).toEqual({ ok: true, status: "refunded", refundId: "re_crash_recovered_01" });
+
+    const order = await db.order.findUniqueOrThrow({ where: { id: orderId } });
+    expect(order.status).toBe("refunded");
+    expect(order.refundId).toBe("re_crash_recovered_01");
   });
 });

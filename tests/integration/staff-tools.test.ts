@@ -76,10 +76,11 @@ describe("Staff Tools integration", () => {
       pictures: [],
       onSale: true,
     });
-    expect(tooCheap.ok).toBe(false);
-    if (!tooCheap.ok && tooCheap.refusal === "validation") {
-      expect(tooCheap.errors.price).toBeDefined();
-    }
+    expect(tooCheap).toMatchObject({
+      ok: false,
+      refusal: "validation",
+      errors: { price: expect.any(String) as string },
+    });
 
     const overflow = await createProduct({
       name: "Overflow Tent",
@@ -92,11 +93,14 @@ describe("Staff Tools integration", () => {
       pictures: [],
       onSale: true,
     });
-    expect(overflow.ok).toBe(false);
-    if (!overflow.ok && overflow.refusal === "validation") {
-      expect(overflow.errors.price).toBeDefined();
-      expect(overflow.errors.stock).toBeDefined();
-    }
+    expect(overflow).toMatchObject({
+      ok: false,
+      refusal: "validation",
+      errors: {
+        price: expect.any(String) as string,
+        stock: expect.any(String) as string,
+      },
+    });
 
     await inTransaction(
       (tx) => holdUnits(tx, "hold-test-order", DEMO_CUSTOMER.id, [{ variantId: TITANIUM_MUG.id, units: 2 }]),
@@ -124,10 +128,11 @@ describe("Staff Tools integration", () => {
       stock: 3,
       onSale: true,
     });
-    expect(dupSku.ok).toBe(false);
-    if (!dupSku.ok && dupSku.refusal === "validation") {
-      expect(dupSku.errors.sku).toBeDefined();
-    }
+    expect(dupSku).toMatchObject({
+      ok: false,
+      refusal: "validation",
+      errors: { sku: expect.any(String) as string },
+    });
 
     const offSale = await setProductOnSale(TITANIUM_MUG.id, false);
     expect(offSale).toEqual({ ok: true });

@@ -57,8 +57,16 @@ async function applyVerifiedStripeEvent(
           FOR UPDATE
         `;
         const row = rows[0];
-        if (row === undefined || row.status !== "pending") {
-          return { orderNumber: event.orderNumber, enqueuedEmail: false };
+        if (row === undefined) {
+          return { status: "ignored" as const, orderNumber: event.orderNumber, enqueuedEmail: false };
+        }
+        if (row.status !== "pending") {
+          if (detail.kind === "order-paid" && row.status === "cancelled") {
+            throw new Error(
+              `Payment confirmation arrived for cancelled order ${detail.orderNumber}; manual reconciliation required.`,
+            );
+          }
+          return { status: "ignored" as const, orderNumber: event.orderNumber, enqueuedEmail: false };
         }
 
         if (detail.kind === "order-expired") {
@@ -67,7 +75,7 @@ async function applyVerifiedStripeEvent(
             data: { status: "cancelled" },
           });
           await releaseHeldUnits(transaction, row.id);
-          return { orderNumber: event.orderNumber, enqueuedEmail: false };
+          return { status: "processed" as const, orderNumber: event.orderNumber, enqueuedEmail: false };
         }
 
         await transaction.order.update({
@@ -103,7 +111,7 @@ async function applyVerifiedStripeEvent(
           });
           enqueued = true;
         }
-        return { orderNumber: event.orderNumber, enqueuedEmail: enqueued };
+        return { status: "processed" as const, orderNumber: event.orderNumber, enqueuedEmail: enqueued };
       }
 
       let rows: { id: string; number: string }[] = [];
@@ -124,14 +132,14 @@ async function applyVerifiedStripeEvent(
       }
       const row = rows[0];
       if (row === undefined) {
-        return { orderNumber: event.orderNumber, enqueuedEmail: false };
+        return { status: "ignored" as const, orderNumber: event.orderNumber, enqueuedEmail: false };
       }
       if (detail.kind === "order-refund-failed") {
-        await revertFailedRefundInTransaction(transaction, row.id);
-        return { orderNumber: row.number, enqueuedEmail: false };
+        await revertFailedRefundInTransaction(transaction, row.id, detail.refundId);
+        return { status: "processed" as const, orderNumber: row.number, enqueuedEmail: false };
       }
       const completed = await completeOrderRefundInTransaction(transaction, row.id, detail.refundId);
-      return { orderNumber: row.number, enqueuedEmail: completed };
+      return { status: "processed" as const, orderNumber: row.number, enqueuedEmail: completed };
     },
     { timeLimitMs: NOTICE_TIME_LIMIT_MS },
   );
@@ -140,7 +148,7 @@ async function applyVerifiedStripeEvent(
     await drainOutbox().catch(() => {});
   }
 
-  return { status: "processed", orderNumber: txResult.orderNumber };
+  return { status: txResult.status, orderNumber: txResult.orderNumber };
 }
 
 export async function acceptPaymentNotice(body: string, signature: string): Promise<NoticeOutcome> {
@@ -154,6 +162,7 @@ export async function acceptPaymentNotice(body: string, signature: string): Prom
   const recordId = crypto.randomUUID();
   const receivedAt = now();
 
+  let targetRecordId: string = recordId;
   try {
     await db.stripeWebhookEvent.create({
       data: {
@@ -171,15 +180,23 @@ export async function acceptPaymentNotice(body: string, signature: string): Prom
     });
   } catch (error) {
     if (isUniqueViolation(error)) {
-      return { ok: true };
+      const existing = await db.stripeWebhookEvent.findUnique({
+        where: { stripeEventId: event.eventId },
+        select: { id: true, processedAt: true },
+      });
+      if (existing === null || existing.processedAt !== null) {
+        return { ok: true };
+      }
+      targetRecordId = existing.id;
+    } else {
+      throw error;
     }
-    throw error;
   }
 
   try {
     const result = await applyVerifiedStripeEvent(event);
     await db.stripeWebhookEvent.update({
-      where: { id: recordId },
+      where: { id: targetRecordId },
       data: {
         status: result.status,
         orderNumber: result.orderNumber,
@@ -190,7 +207,7 @@ export async function acceptPaymentNotice(body: string, signature: string): Prom
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     await db.stripeWebhookEvent.update({
-      where: { id: recordId },
+      where: { id: targetRecordId },
       data: {
         status: "failed",
         error: message,
@@ -204,6 +221,17 @@ export async function acceptPaymentNotice(body: string, signature: string): Prom
 
 export async function listWebhookEvents(): Promise<StoredWebhookEvent[]> {
   const rows = await database().stripeWebhookEvent.findMany({
+    select: {
+      id: true,
+      stripeEventId: true,
+      eventType: true,
+      orderNumber: true,
+      summary: true,
+      status: true,
+      error: true,
+      receivedAt: true,
+      processedAt: true,
+    },
     orderBy: [{ receivedAt: "desc" }, { id: "desc" }],
   });
   return rows.map((row) => ({
@@ -220,40 +248,51 @@ export async function listWebhookEvents(): Promise<StoredWebhookEvent[]> {
 }
 
 export async function retryWebhookEvent(eventRecordId: string): Promise<RetryWebhookOutcome> {
-  const db = database();
-  const existing = await db.stripeWebhookEvent.findUnique({
-    where: { id: eventRecordId },
-  });
-  if (existing === null) {
-    return { ok: false, refusal: "event-not-found" };
-  }
-  if (existing.status !== "failed") {
-    return { ok: false, refusal: "not-failed" };
-  }
+  return inTransaction(
+    async (transaction) => {
+      await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('retry-wh:' || ${eventRecordId}))`;
+      const rows = await transaction.$queryRaw<
+        { id: string; status: string; payload: string; processed_at: Date | null }[]
+      >`
+        SELECT id, status, payload, processed_at
+        FROM stripe_webhook_events
+        WHERE id = ${eventRecordId}
+        FOR UPDATE
+      `;
+      const row = rows[0];
+      if (row === undefined) {
+        return { ok: false as const, refusal: "event-not-found" as const };
+      }
+      if (row.status !== "failed" && row.processed_at !== null) {
+        return { ok: false as const, refusal: "not-failed" as const };
+      }
 
-  try {
-    const event = parseStoredStripeEvent(existing.payload);
-    const result = await applyVerifiedStripeEvent(event);
-    await db.stripeWebhookEvent.update({
-      where: { id: existing.id },
-      data: {
-        status: result.status,
-        orderNumber: result.orderNumber,
-        error: null,
-        processedAt: now(),
-      },
-    });
-    return { ok: true, status: result.status };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    await db.stripeWebhookEvent.update({
-      where: { id: existing.id },
-      data: {
-        status: "failed",
-        error: message,
-        processedAt: now(),
-      },
-    });
-    return { ok: true, status: "failed" };
-  }
+      try {
+        const event = parseStoredStripeEvent(row.payload);
+        const result = await applyVerifiedStripeEvent(event);
+        await transaction.stripeWebhookEvent.update({
+          where: { id: row.id },
+          data: {
+            status: result.status,
+            orderNumber: result.orderNumber,
+            error: null,
+            processedAt: now(),
+          },
+        });
+        return { ok: true as const, status: result.status };
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        await transaction.stripeWebhookEvent.update({
+          where: { id: row.id },
+          data: {
+            status: "failed",
+            error: message,
+            processedAt: now(),
+          },
+        });
+        return { ok: true as const, status: "failed" as const };
+      }
+    },
+    { timeLimitMs: NOTICE_TIME_LIMIT_MS },
+  );
 }

@@ -6,6 +6,7 @@ import { hashPassword } from "./passwords";
 
 const RESET_TOKEN_BYTES = 32;
 const RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
+const RESET_COOLDOWN_MS = 60 * 1000;
 const MIN_PASSWORD_LENGTH = 8;
 const RESET_TIME_LIMIT_MS = 5_000;
 
@@ -37,13 +38,30 @@ export async function requestPasswordReset(
     return { ok: true };
   }
 
+  const currentTime = now();
+  const cooldownCutoff = new Date(currentTime.getTime() - RESET_COOLDOWN_MS);
+  const recentToken = await database().passwordResetToken.findFirst({
+    where: {
+      accountId: account.id,
+      usedAt: null,
+      createdAt: { gt: cooldownCutoff },
+    },
+    select: { tokenHash: true },
+  });
+  if (recentToken !== null) {
+    return { ok: true };
+  }
+
   const rawToken = randomBytes(RESET_TOKEN_BYTES).toString("base64url");
   const hash = tokenHash(rawToken);
-  const currentTime = now();
   const expiresAt = new Date(currentTime.getTime() + RESET_TOKEN_TTL_MS);
 
   await inTransaction(
     async (transaction) => {
+      await transaction.passwordResetToken.updateMany({
+        where: { accountId: account.id, usedAt: null },
+        data: { usedAt: currentTime },
+      });
       await transaction.passwordResetToken.create({
         data: {
           tokenHash: hash,
@@ -92,8 +110,20 @@ export async function completePasswordReset(
   }
 
   const hash = tokenHash(trimmedToken);
-  const nextPasswordHash = await hashPassword(newPassword);
   const currentTime = now();
+  const candidate = await database().passwordResetToken.findFirst({
+    where: {
+      tokenHash: hash,
+      usedAt: null,
+      expiresAt: { gt: currentTime },
+    },
+    select: { tokenHash: true },
+  });
+  if (candidate === null) {
+    return { ok: false, refusal: "token-invalid-or-expired" };
+  }
+
+  const nextPasswordHash = await hashPassword(newPassword);
 
   const updated = await inTransaction(
     async (transaction) => {

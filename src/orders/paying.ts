@@ -3,8 +3,8 @@ import { customerContact } from "@/accounts";
 import { cartForPaying, type CheckedCart } from "@/cart";
 import { inTransaction, now, type DatabaseClient } from "@/environment";
 import { openPaymentPage } from "@/payments";
-import { holdUnits } from "@/stock";
-import { cancelPriorPendingOrders, expirePendingOrders, PAYMENT_HOLD_MS } from "./expiry";
+import { holdUnits, releaseHeldUnits } from "@/stock";
+import { cancelPriorPendingOrders, expirePendingOrders, expireStripePaymentPages, PAYMENT_HOLD_MS } from "./expiry";
 import { generateOrderNumber } from "./order-numbers";
 import type { ShippingAddress } from "./types";
 
@@ -65,12 +65,21 @@ async function insertOrderWithUniqueNumber(
 
 export async function startPaying(request: StartPayingRequest): Promise<StartPayingOutcome> {
   await expirePendingOrders();
+  let reserved: {
+    orderId: string;
+    orderNumber: string;
+    lines: { name: string; quantity: number; price: number }[];
+    subtotal: number;
+    endsAt: Date;
+    priorReferences: string[];
+  };
   try {
-    return await inTransaction(
+    reserved = await inTransaction(
       async (transaction) => {
         await transaction.$executeRaw`SELECT pg_advisory_xact_lock_shared(${PAYING_LOCK_KEY})`;
+        await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('pay:' || ${request.customerId}))`;
 
-        await cancelPriorPendingOrders(transaction, request.customerId);
+        const priorReferences = await cancelPriorPendingOrders(transaction, request.customerId);
 
         const cart = await cartForPaying(transaction, request.customerId);
         if (!cart.canCheckOut) {
@@ -118,29 +127,18 @@ export async function startPaying(request: StartPayingRequest): Promise<StartPay
         }
 
         const endsAt = new Date(startedAt.getTime() + PAYMENT_HOLD_MS);
-        const page = await openPaymentPage({
+        return {
+          orderId,
           orderNumber,
           lines: cart.lines.map((line) => ({
             name: `${line.name} (${line.variantLabel})`,
             quantity: line.quantity,
             price: line.price,
           })),
-          total: cart.subtotal,
+          subtotal: cart.subtotal,
           endsAt,
-          successAddress: request.successAddress.replace("{ORDER_NUMBER}", orderNumber),
-          leaveAddress: request.leaveAddress,
-        });
-        if (!page.ok) {
-          console.error("Failed to open payment page:", page.detail);
-          throw new RollbackRefusal({ ok: false, refusal: "payment-not-possible" });
-        }
-
-        await transaction.order.update({
-          where: { id: orderId },
-          data: { paymentPageReference: page.reference },
-        });
-
-        return { ok: true, paymentPageAddress: page.address, orderNumber };
+          priorReferences,
+        };
       },
       { timeLimitMs: PAYING_TIME_LIMIT_MS },
     );
@@ -150,4 +148,45 @@ export async function startPaying(request: StartPayingRequest): Promise<StartPay
     }
     throw error;
   }
+
+  if (reserved.priorReferences.length > 0) {
+    await expireStripePaymentPages(reserved.priorReferences);
+  }
+
+  const page = await openPaymentPage({
+    orderNumber: reserved.orderNumber,
+    lines: reserved.lines,
+    total: reserved.subtotal,
+    endsAt: reserved.endsAt,
+    successAddress: request.successAddress.replace("{ORDER_NUMBER}", reserved.orderNumber),
+    leaveAddress: request.leaveAddress,
+  });
+  if (!page.ok) {
+    console.error("Failed to open payment page:", page.detail);
+    await inTransaction(
+      async (transaction) => {
+        const updated = await transaction.order.updateMany({
+          where: { id: reserved.orderId, status: "pending" },
+          data: { status: "cancelled" },
+        });
+        if (updated.count > 0) {
+          await releaseHeldUnits(transaction, reserved.orderId);
+        }
+      },
+      { timeLimitMs: PAYING_TIME_LIMIT_MS },
+    );
+    return { ok: false, refusal: "payment-not-possible" };
+  }
+
+  await inTransaction(
+    async (transaction) => {
+      await transaction.order.updateMany({
+        where: { id: reserved.orderId, status: "pending" },
+        data: { paymentPageReference: page.reference },
+      });
+    },
+    { timeLimitMs: PAYING_TIME_LIMIT_MS },
+  );
+
+  return { ok: true, paymentPageAddress: page.address, orderNumber: reserved.orderNumber };
 }

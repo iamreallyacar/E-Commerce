@@ -7,5 +7,11 @@ export {
   type VerifiedNoticeDetail,
   type VerifiedStripeEvent,
 } from "./notices";
-export { openPaymentPage, readPaymentPageState, type PaymentPageRequest, type StripeRefusal } from "./payment-pages";
+export {
+  expirePaymentPage,
+  openPaymentPage,
+  readPaymentPageState,
+  type PaymentPageRequest,
+  type StripeRefusal,
+} from "./payment-pages";
 export { createFullRefund, type RefundOutcome, type RefundRequest } from "./refunds";

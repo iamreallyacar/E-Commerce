@@ -39,22 +39,25 @@ describe("CON-9 Cart → Stock", () => {
     );
 
     await lockAcquired;
-    let secondFinished = false;
-    const secondTransaction = inTransaction(
-      async (tx2) => {
-        const counts = await availableToCustomer(tx2, [TITANIUM_MUG.id], DEMO_CUSTOMER.id, { lock: true });
-        secondFinished = true;
+    await expect(
+      inTransaction(
+        async (tx2) => {
+          await tx2.$executeRaw`SET LOCAL lock_timeout = '50ms'`;
+          return availableToCustomer(tx2, [TITANIUM_MUG.id], DEMO_CUSTOMER.id, { lock: true });
+        },
+        { timeLimitMs: 5_000 },
+      ),
+    ).rejects.toThrow();
+
+    releaseFirst();
+    const firstResult = await firstTransaction;
+    const secondResult = await inTransaction(
+      async (tx3) => {
+        const counts = await availableToCustomer(tx3, [TITANIUM_MUG.id], DEMO_CUSTOMER.id, { lock: true });
         return counts.get(TITANIUM_MUG.id);
       },
       { timeLimitMs: 5_000 },
     );
-
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    expect(secondFinished).toBe(false);
-
-    releaseFirst();
-    const [firstResult, secondResult] = await Promise.all([firstTransaction, secondTransaction]);
-    expect(secondFinished).toBe(true);
     expect(firstResult).toBe(TITANIUM_MUG.stock);
     expect(secondResult).toBe(TITANIUM_MUG.stock);
   });

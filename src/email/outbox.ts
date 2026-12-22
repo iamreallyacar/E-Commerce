@@ -77,10 +77,18 @@ export async function drainOutbox(options?: {
 
   const claimed = await inTransaction(
     async (transaction) => {
+      await transaction.$executeRaw`
+        UPDATE outbox_email
+        SET status = 'failed',
+            last_error = COALESCE(last_error, 'Delivery timed out after maximum attempts')
+        WHERE status = 'pending'
+          AND attempts >= max_attempts
+          AND next_attempt_at <= ${claimTime}
+      `;
       const rows = await transaction.$queryRaw<ClaimedRow[]>`
         SELECT id, kind, recipient_email, subject, body_text, links_json, order_number, attempts, max_attempts
         FROM outbox_email
-        WHERE status = 'pending' AND next_attempt_at <= ${claimTime}
+        WHERE status = 'pending' AND attempts < max_attempts AND next_attempt_at <= ${claimTime}
         ORDER BY next_attempt_at ASC, created_at ASC
         LIMIT ${limit}
         FOR UPDATE SKIP LOCKED

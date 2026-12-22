@@ -5,6 +5,7 @@ import { refundRestockUnits } from "@/stock";
 import { toOrderStatus } from "./types";
 
 const REFUND_TIME_LIMIT_MS = 5_000;
+const inFlightRefundOrders = new Set<string>();
 
 export type CancelOrderActor =
   | { role: "customer"; customerId: string }
@@ -53,6 +54,11 @@ export async function completeOrderRefundInTransaction(
   const currentStatus = toOrderStatus(row.status);
   if (currentStatus === "refunded") {
     return false;
+  }
+  if (currentStatus === "shipped" || currentStatus === "delivered") {
+    throw new Error(
+      `Cannot complete refund for order ${row.number} in status ${currentStatus}: manual reconciliation required`,
+    );
   }
   if (currentStatus !== "refund_pending" && currentStatus !== "paid") {
     return false;
@@ -107,15 +113,19 @@ export async function completeOrderRefundInTransaction(
 export async function revertFailedRefundInTransaction(
   transaction: DatabaseClient,
   orderId: string,
+  refundId?: string | null,
 ): Promise<boolean> {
-  const rows = await transaction.$queryRaw<{ id: string; status: string }[]>`
-    SELECT id, status
+  const rows = await transaction.$queryRaw<{ id: string; status: string; refund_id: string | null }[]>`
+    SELECT id, status, refund_id
     FROM orders
     WHERE id = ${orderId}
     FOR UPDATE
   `;
   const row = rows[0];
   if (row === undefined || toOrderStatus(row.status) !== "refund_pending") {
+    return false;
+  }
+  if (row.refund_id !== null && refundId !== undefined && refundId !== null && row.refund_id !== refundId) {
     return false;
   }
   await transaction.order.update({
@@ -133,15 +143,32 @@ export async function cancelAndRefundOrder(options: {
   actor: CancelOrderActor;
   refundExecutor?: (request: RefundRequest) => Promise<RefundOutcome>;
 }): Promise<CancelOrderOutcome> {
+  const { orderNumber } = options;
+  if (inFlightRefundOrders.has(orderNumber)) {
+    return { ok: false, refusal: "refund-in-progress" };
+  }
+  inFlightRefundOrders.add(orderNumber);
+  try {
+    return await cancelAndRefundOrderInner(options);
+  } finally {
+    inFlightRefundOrders.delete(orderNumber);
+  }
+}
+
+async function cancelAndRefundOrderInner(options: {
+  orderNumber: string;
+  actor: CancelOrderActor;
+  refundExecutor?: (request: RefundRequest) => Promise<RefundOutcome>;
+}): Promise<CancelOrderOutcome> {
   const { orderNumber, actor } = options;
   const executor = options.refundExecutor ?? createFullRefund;
 
   const startOutcome = await inTransaction(
     async (transaction) => {
       const rows = await transaction.$queryRaw<
-        { id: string; customer_id: string; status: string; payment_intent_id: string | null }[]
+        { id: string; customer_id: string; status: string; payment_intent_id: string | null; refund_id: string | null }[]
       >`
-        SELECT id, customer_id, status, payment_intent_id
+        SELECT id, customer_id, status, payment_intent_id, refund_id
         FROM orders
         WHERE number = ${orderNumber}
         FOR UPDATE
@@ -158,10 +185,10 @@ export async function cancelAndRefundOrder(options: {
       if (currentStatus === "refunded") {
         return { ok: false as const, refusal: "already-refunded" as const };
       }
-      if (currentStatus === "refund_pending") {
+      if (currentStatus === "refund_pending" && row.refund_id !== null) {
         return { ok: false as const, refusal: "refund-in-progress" as const };
       }
-      if (currentStatus !== "paid") {
+      if (currentStatus !== "paid" && currentStatus !== "refund_pending") {
         return { ok: false as const, refusal: "not-cancellable" as const };
       }
       if (row.payment_intent_id === null || row.payment_intent_id.length === 0) {

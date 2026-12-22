@@ -98,6 +98,13 @@ describe("PostgreSQL full-text/fuzzy search and offline postcode lookup", () => 
         expect(current.minPrice).toBeGreaterThanOrEqual(previous.minPrice);
       }
     }
+
+    const page1 = await browseProducts({ sort: "price-asc", page: 1 }, null);
+    const page2 = await browseProducts({ sort: "price-asc", page: 2 }, null);
+    expect(page1.totalPages).toBeGreaterThanOrEqual(2);
+    expect(page2.products.length).toBeGreaterThan(0);
+    const page1Ids = new Set(page1.products.map((p) => p.id));
+    expect(page2.products.every((p) => !page1Ids.has(p.id))).toBe(true);
   });
 
   it("preserves offline Japanese postcode lookup across 24-hour demo reset", async () => {
