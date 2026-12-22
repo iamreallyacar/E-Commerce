@@ -116,3 +116,17 @@ Build an online store for **Hoshizora Camp Supply**, a fictional small camping s
 
 - [x] PostgreSQL full-text and fuzzy search: searches product names, descriptions, category names, and variant labels/SKUs with relevance ranking (name/SKU weighted above description) and typo tolerance (`pg_trgm`), preserving category/price filters, sort order, and pagination
 - [x] Japanese postcode auto-fill: local offline Japan Post lookup (no external runtime API, preserved across 24-hour demo reset) that auto-fills prefecture, city, and town/street prefix from a valid 7-digit postcode on profile and checkout forms while keeping fields editable and showing a clear non-blocking note when not found
+
+## V3 Slice 1: Brand & Full-App Visual Overhaul
+
+- [ ] Dedicated light-only brand theme for Hoshizora Camp Supply (warm washi/stone canvas, sumi-charcoal ink, muted forest/dusk-indigo outdoor accents harmonized with the golden-hour product photography, refined typography, no OS dark-mode `#0a0a0a` override)
+- [ ] Cohesive visual overhaul across the entire app: header/navigation, storefront catalogue (straight into catalogue, no bulky hero), category pages, product pages, cart, checkout/review, order history/detail, auth/profile, demo inbox, and staff tools
+- [ ] Refined product cards, filter/search bar, badges (out of stock, low stock, order status), forms, tables, and empty/error states with consistent spacing, hierarchy, and contrast
+- [ ] Preserves all existing functionality, accessibility, and responsive layout at 360px (phone) and 1366px (laptop) with no horizontal scrolling
+
+## V3 Slice 2: Product Media Gallery & 360° Spin Viewer
+
+- [ ] Store optional ordered 360° spin frame URLs (`spinFrames`) per product alongside `pictures` (URL-based, no file upload); staff can view/edit spin frame URLs on product forms and products without spin frames degrade cleanly to the standard photo gallery
+- [ ] Copy/wire the 4 renders (`hero`, `alt`, `back`/`top`, `detail`) and 36 `.webp` 360° spin frames per product from `hoshizora-camp-supply/` into `public/pictures/` and the demo seed (preserving the "No picture available" fallback when a product has no pictures)
+- [ ] Product detail page gallery: large primary stage with thumbnail strip for switching between the 4 renders and an interactive **360°** mode (mouse drag, touch swipe, keyboard left/right arrows, and auto-spin toggle) that lazy-loads spin frames on demand without blocking initial page load
+- [ ] Catalogue product cards display the primary render with a subtle `360°` indicator badge when spin frames are available
