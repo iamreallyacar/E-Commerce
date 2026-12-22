@@ -13,12 +13,19 @@ describe("starting data", () => {
     }
   });
 
-  it("every starting picture address is PUBLIC_ADDRESS followed by a file that exists in public/pictures", () => {
-    const pictures = startingData(PUBLIC_ADDRESS).products.flatMap((product) => product.pictures);
+  it("every starting picture and spin frame address is PUBLIC_ADDRESS followed by a file that exists in public/pictures", () => {
+    const products = startingData(PUBLIC_ADDRESS).products;
+    const pictures = products.flatMap((product) => product.pictures);
+    const spinFrames = products.flatMap((product) => product.spinFrames ?? []);
     expect(pictures.length).toBeGreaterThan(0);
+    expect(spinFrames.length).toBeGreaterThan(0);
     for (const picture of pictures) {
-      expect(picture).toMatch(new RegExp(`^${PUBLIC_ADDRESS}/pictures/[^/]+$`));
+      expect(picture).toMatch(new RegExp(`^${PUBLIC_ADDRESS}/pictures/.+$`));
       expect(existsSync(`public${picture.slice(PUBLIC_ADDRESS.length)}`)).toBe(true);
+    }
+    for (const frame of spinFrames) {
+      expect(frame).toMatch(new RegExp(`^${PUBLIC_ADDRESS}/pictures/spins/.+\\.webp$`));
+      expect(existsSync(`public${frame.slice(PUBLIC_ADDRESS.length)}`)).toBe(true);
     }
   });
 

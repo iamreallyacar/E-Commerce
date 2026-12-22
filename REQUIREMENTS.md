@@ -126,7 +126,7 @@ Build an online store for **Hoshizora Camp Supply**, a fictional small camping s
 
 ## V3 Slice 2: Product Media Gallery & 360° Spin Viewer
 
-- [ ] Store optional ordered 360° spin frame URLs (`spinFrames`) per product alongside `pictures` (URL-based, no file upload); staff can view/edit spin frame URLs on product forms and products without spin frames degrade cleanly to the standard photo gallery
-- [ ] Copy/wire the 4 renders (`hero`, `alt`, `back`/`top`, `detail`) and 36 `.webp` 360° spin frames per product from `hoshizora-camp-supply/` into `public/pictures/` and the demo seed (preserving the "No picture available" fallback when a product has no pictures)
-- [ ] Product detail page gallery: large primary stage with thumbnail strip for switching between the 4 renders and an interactive **360°** mode (mouse drag, touch swipe, keyboard left/right arrows, and auto-spin toggle) that lazy-loads spin frames on demand without blocking initial page load
-- [ ] Catalogue product cards display the primary render with a subtle `360°` indicator badge when spin frames are available
+- [x] Store optional ordered 360° spin frame URLs (`spinFrames`) per product alongside `pictures` (URL-based, no file upload); staff can view/edit spin frame URLs on product forms and products without spin frames degrade cleanly to the standard photo gallery
+- [x] Copy/wire the 4 renders (`hero`, `alt`, `back`/`top`, `detail`) and 36 `.webp` 360° spin frames per product from `hoshizora-camp-supply/` into `public/pictures/` and the demo seed (preserving the "No picture available" fallback when a product has no pictures)
+- [x] Product detail page gallery: large primary stage with thumbnail strip for switching between the 4 renders and an interactive **360°** mode (mouse drag, touch swipe, keyboard left/right arrows, and auto-spin toggle) that lazy-loads spin frames on demand without blocking initial page load
+- [x] Catalogue product cards display the primary render with a subtle `360°` indicator badge when spin frames are available

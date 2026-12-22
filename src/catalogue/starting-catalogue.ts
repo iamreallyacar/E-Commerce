@@ -11,6 +11,7 @@ export interface StartingProduct {
   name: string;
   description: string;
   pictures: string[];
+  spinFrames?: string[];
   addedAt: Date;
 }
 
@@ -34,7 +35,13 @@ export async function replaceWithStartingCatalogue(
   await transaction.product.deleteMany();
   await transaction.category.deleteMany();
   await transaction.category.createMany({ data: categories });
-  await transaction.product.createMany({ data: products.map((product) => ({ ...product, onSale: true })) });
+  await transaction.product.createMany({
+    data: products.map((product) => ({
+      ...product,
+      spinFrames: product.spinFrames ?? [],
+      onSale: true,
+    })),
+  });
   await transaction.productVariant.createMany({
     data: variants.map((variant) => ({ ...variant, onSale: variant.onSale ?? true })),
   });

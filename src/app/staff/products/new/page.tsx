@@ -44,6 +44,7 @@ async function NewStaffProductContent() {
             price: "",
             stock: "0",
             pictures: "",
+            spinFrames: "",
             onSale: true,
           }}
           submitLabel="Add product"

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { productForPage, type ProductPageOutcome } from "@/catalogue";
 import { viewerCustomerId, whoIsAsking } from "@/pages-support/who-is-asking";
 import { VariantPurchasePanel } from "./add-to-cart-button";
+import { ProductGallery } from "./product-gallery";
 
 type ProductPageRefusal = Extract<ProductPageOutcome, { ok: false }>["refusal"];
 
@@ -49,32 +50,11 @@ async function ProductDetails({ params }: { params: PageProps<"/products/[id]">[
       </p>
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          {product.pictures.length === 0 ? (
-            <div className="brand-card flex aspect-square items-center justify-center bg-surface-subtle p-8 text-center text-ink-subtle">
-              No picture available
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {product.pictures.map((picture, index) => (
-                <div
-                  key={`${picture}-${String(index)}`}
-                  className={`overflow-hidden rounded-xl border border-border bg-surface-subtle ${
-                    product.pictures.length === 1 || index === 0 ? "sm:col-span-2" : ""
-                  }`}
-                >
-                  <img
-                    src={picture}
-                    alt={
-                      product.pictures.length === 1
-                        ? product.name
-                        : `${product.name}, picture ${String(index + 1)} of ${String(product.pictures.length)}`
-                    }
-                    className="aspect-square w-full object-cover"
-                  />
-                </div>
-              ))}
-            </div>
-          )}
+          <ProductGallery
+            productName={product.name}
+            pictures={product.pictures}
+            spinFrames={product.spinFrames}
+          />
         </div>
 
         <div className="lg:col-span-5">

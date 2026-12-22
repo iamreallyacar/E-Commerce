@@ -1,0 +1,1 @@
+ALTER TABLE "product" ADD COLUMN "spin_frames" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];

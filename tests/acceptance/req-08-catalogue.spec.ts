@@ -62,7 +62,7 @@ test("REQ-8.4: product detail page shows all pictures or no picture available, a
   await logIn(page, DEMO_CUSTOMER.email, DEMO_CUSTOMER.password);
 
   await page.goto("/products/prod-fuji-dome-tent");
-  await expect(page.locator("article img")).toHaveCount(2);
+  await expect(page.locator("article img")).toHaveCount(5);
 
   await page.goto("/products/prod-tent-pole-repair");
   await expect(page.getByText("No picture available")).toBeVisible();

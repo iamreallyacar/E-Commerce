@@ -10,6 +10,7 @@ export interface ListedProduct {
   minPrice: number;
   hasMultiplePrices: boolean;
   firstPicture: string | null;
+  hasSpin: boolean;
   available: number;
   variantCount: number;
 }
@@ -180,6 +181,7 @@ export async function browseProducts(
       id: true,
       name: true,
       pictures: true,
+      spinFrames: true,
       addedAt: true,
       variants: {
         where: { onSale: true },
@@ -213,6 +215,7 @@ export async function browseProducts(
       minPrice: product.minPrice,
       hasMultiplePrices: product.hasMultiplePrices,
       firstPicture: product.pictures[0] ?? null,
+      hasSpin: product.spinFrames.length > 0,
       available: product.variants.reduce((sum, v) => sum + numbersFor(numbers, v.id).available, 0),
       variantCount: product.variants.length,
     })),
@@ -232,6 +235,7 @@ export async function listProducts(viewerCustomerId: string | null): Promise<Lis
       id: true,
       name: true,
       pictures: true,
+      spinFrames: true,
       variants: {
         where: { onSale: true },
         orderBy: [{ position: "asc" }, { id: "asc" }],
@@ -249,6 +253,7 @@ export async function listProducts(viewerCustomerId: string | null): Promise<Lis
       minPrice,
       hasMultiplePrices,
       firstPicture: product.pictures[0] ?? null,
+      hasSpin: product.spinFrames.length > 0,
       available: product.variants.reduce((sum, v) => sum + numbersFor(numbers, v.id).available, 0),
       variantCount: product.variants.length,
     };

@@ -370,6 +370,27 @@ const SEED_PRODUCTS: SeedProductSpec[] = [
   },
 ];
 
+const FLAT_LAYOUT_PRODUCTS = new Set([
+  "prod-folding-spork",
+  "prod-forged-stakes",
+  "prod-ground-sheet",
+  "prod-silk-liner",
+]);
+
+function renderPathsFor(productId: string): string[] {
+  const thirdShot = FLAT_LAYOUT_PRODUCTS.has(productId) ? "top.png" : "back.png";
+  return ["hero.png", "alt.png", thirdShot, "detail.png"].map(
+    (file) => `/pictures/renders/${productId}/${file}`,
+  );
+}
+
+function spinPathsFor(productId: string): string[] {
+  return Array.from(
+    { length: 36 },
+    (_, index) => `/pictures/spins/${productId}/frame-${String(index).padStart(2, "0")}.webp`,
+  );
+}
+
 export function startingData(publicAddress: string): StartingData {
   const variants: StartingVariant[] = [];
   const stock: StartingStock[] = [];
@@ -428,14 +449,22 @@ export function startingData(publicAddress: string): StartingData {
       { id: "cat-lighting", name: "Lighting" },
       { id: "cat-packs", name: "Packs" },
     ],
-    products: SEED_PRODUCTS.map((item) => ({
-      id: item.id,
-      categoryId: item.categoryId,
-      name: item.name,
-      description: item.description,
-      pictures: item.pictures.map((path) => `${publicAddress}${path}`),
-      addedAt: new Date(Date.UTC(2026, 9, item.day, 0, 0, 0)),
-    })),
+    products: SEED_PRODUCTS.map((item) => {
+      const hasPictures = item.pictures.length > 0;
+      return {
+        id: item.id,
+        categoryId: item.categoryId,
+        name: item.name,
+        description: item.description,
+        pictures: hasPictures
+          ? renderPathsFor(item.id).map((path) => `${publicAddress}${path}`)
+          : [],
+        spinFrames: hasPictures
+          ? spinPathsFor(item.id).map((path) => `${publicAddress}${path}`)
+          : [],
+        addedAt: new Date(Date.UTC(2026, 9, item.day, 0, 0, 0)),
+      };
+    }),
     variants,
     stock,
     carts: [],

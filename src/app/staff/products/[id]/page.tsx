@@ -54,6 +54,7 @@ async function EditStaffProductContent({ params }: EditStaffProductPageProps) {
               description: product.description,
               categoryId: product.categoryId,
               pictures: product.pictures.join("\n"),
+              spinFrames: product.spinFrames.join("\n"),
               onSale: product.onSale,
             }}
             submitLabel="Save product details"

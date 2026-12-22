@@ -187,6 +187,14 @@ export function CatalogueView({
                         Low stock
                       </span>
                     )}
+                    {product.hasSpin && (
+                      <span
+                        className="brand-badge absolute right-2.5 bottom-2.5 bg-foreground/75 text-white backdrop-blur-xs"
+                        aria-label="360° view available"
+                      >
+                        360°
+                      </span>
+                    )}
                   </div>
                   <div className="flex flex-1 flex-col justify-between gap-2 p-3.5">
                     <span className="line-clamp-2 text-sm font-semibold text-foreground group-hover:text-forest">

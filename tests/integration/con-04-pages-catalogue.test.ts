@@ -25,6 +25,7 @@ describe("CON-4 Pages → Catalogue", () => {
       minPrice: TITANIUM_MUG.priceYen,
       hasMultiplePrices: true,
       firstPicture: MUG_PICTURE,
+      hasSpin: true,
       available: 17,
       variantCount: 2,
     });
@@ -36,7 +37,13 @@ describe("CON-4 Pages → Catalogue", () => {
     if (!outcome.ok) return;
     expect(outcome.product.id).toBe(TITANIUM_MUG.id);
     expect(outcome.product.name).toBe(TITANIUM_MUG.name);
-    expect(outcome.product.pictures).toEqual([MUG_PICTURE]);
+    expect(outcome.product.pictures).toEqual([
+      `${INTEGRATION_TEST_PUBLIC_ADDRESS}/pictures/renders/${TITANIUM_MUG.id}/hero.png`,
+      `${INTEGRATION_TEST_PUBLIC_ADDRESS}/pictures/renders/${TITANIUM_MUG.id}/alt.png`,
+      `${INTEGRATION_TEST_PUBLIC_ADDRESS}/pictures/renders/${TITANIUM_MUG.id}/back.png`,
+      `${INTEGRATION_TEST_PUBLIC_ADDRESS}/pictures/renders/${TITANIUM_MUG.id}/detail.png`,
+    ]);
+    expect(outcome.product.spinFrames).toHaveLength(36);
     expect(outcome.product.variants).toEqual([
       { id: TITANIUM_MUG.id, sku: "HCS-MUG-450", label: "450ml / Raw Titanium", price: 2400, available: 10 },
       { id: "var-titanium-mug-600", sku: "HCS-MUG-600", label: "600ml / Raw Titanium", price: 2900, available: 7 },

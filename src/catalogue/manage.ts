@@ -43,6 +43,7 @@ export interface StaffProductDetail {
   description: string;
   categoryId: string;
   pictures: string[];
+  spinFrames: string[];
   onSale: boolean;
   variants: StaffVariantRow[];
 }
@@ -62,6 +63,7 @@ export interface CreateProductInput {
   description: string;
   categoryId: string;
   pictures: string[];
+  spinFrames?: string[];
   onSale: boolean;
   sku: string;
   variantLabel: string;
@@ -74,6 +76,7 @@ export interface UpdateProductInput {
   description: string;
   categoryId: string;
   pictures: string[];
+  spinFrames?: string[];
   onSale: boolean;
 }
 
@@ -97,6 +100,7 @@ export type ProductFieldError =
   | "description"
   | "categoryId"
   | "pictures"
+  | "spinFrames"
   | "sku"
   | "variantLabel"
   | "price"
@@ -140,7 +144,10 @@ export type CategoryMutationOutcome =
   | { ok: true; categoryId: string }
   | { ok: false; refusal: "name-missing" | "name-in-use" | "category-not-found" | "has-products" };
 
-function isValidPictureUrl(value: string): boolean {
+function isValidMediaUrl(value: string): boolean {
+  if (value.startsWith("/") && !value.startsWith("//") && !/\s/.test(value)) {
+    return true;
+  }
   try {
     const parsed = new URL(value);
     return parsed.protocol === "http:" || parsed.protocol === "https:";
@@ -161,8 +168,14 @@ function validateProductFields(input: UpdateProductInput): Partial<Record<Produc
     errors.categoryId = "Choose a category.";
   }
   for (const url of input.pictures) {
-    if (!isValidPictureUrl(url)) {
-      errors.pictures = "Each picture must be a valid http or https web address.";
+    if (!isValidMediaUrl(url)) {
+      errors.pictures = "Each picture must be a valid http, https, or site-relative (/...) web address.";
+      break;
+    }
+  }
+  for (const url of input.spinFrames ?? []) {
+    if (!isValidMediaUrl(url)) {
+      errors.spinFrames = "Each 360° spin frame must be a valid http, https, or site-relative (/...) web address.";
       break;
     }
   }
@@ -260,6 +273,7 @@ export async function productForStaffEdit(productId: string): Promise<StaffProdu
     description: product.description,
     categoryId: product.categoryId,
     pictures: product.pictures,
+    spinFrames: product.spinFrames,
     onSale: product.onSale,
     variants: product.variants.map((variant) => {
       const counts = stockMap.get(variant.id) ?? { inStock: 0, held: 0 };
@@ -346,6 +360,7 @@ export async function createProduct(input: CreateProductInput): Promise<SaveProd
             name: input.name.trim(),
             description: input.description.trim(),
             pictures: input.pictures,
+            spinFrames: input.spinFrames ?? [],
             onSale: input.onSale,
             addedAt: now(),
           },
@@ -408,6 +423,7 @@ export async function updateProduct(productId: string, input: UpdateProductInput
           name: input.name.trim(),
           description: input.description.trim(),
           pictures: input.pictures,
+          ...(input.spinFrames !== undefined ? { spinFrames: input.spinFrames } : {}),
           onSale: input.onSale,
         },
       });

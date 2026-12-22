@@ -20,6 +20,7 @@ export interface ProductFormValues {
   description: string;
   categoryId: string;
   pictures: string;
+  spinFrames: string;
   onSale: boolean;
   sku?: string;
   variantLabel?: string;
@@ -87,6 +88,7 @@ export async function saveProductFromForm(
     description: textFrom(form, "description"),
     categoryId: textFrom(form, "categoryId"),
     pictures: textFrom(form, "pictures"),
+    spinFrames: textFrom(form, "spinFrames"),
     onSale: form.get("onSale") === "on",
     ...(isNew
       ? {
@@ -108,6 +110,7 @@ export async function saveProductFromForm(
         description: values.description,
         categoryId: values.categoryId,
         pictures: parsePictures(values.pictures),
+        spinFrames: parsePictures(values.spinFrames),
         onSale: values.onSale,
         sku: values.sku ?? "",
         variantLabel: values.variantLabel ?? "",
@@ -119,6 +122,7 @@ export async function saveProductFromForm(
         description: values.description,
         categoryId: values.categoryId,
         pictures: parsePictures(values.pictures),
+        spinFrames: parsePictures(values.spinFrames),
         onSale: values.onSale,
       });
 

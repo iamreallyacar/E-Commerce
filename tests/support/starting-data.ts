@@ -21,7 +21,7 @@ export const TITANIUM_MUG = {
   price: "¥2,400",
   priceYen: 2400,
   stock: 10,
-  picturePath: "/pictures/titanium-mug.jpg",
+  picturePath: "/pictures/renders/prod-titanium-mug/hero.png",
 } as const;
 
 export const FUNATSU_ADDRESS = {

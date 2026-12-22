@@ -152,6 +152,20 @@ export function ProductForm({
         )}
       </label>
 
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
+        360° spin frame URLs (one per line, optional)
+        <textarea
+          name="spinFrames"
+          rows={3}
+          defaultValue={state.values.spinFrames}
+          placeholder="Ordered frame URLs for 360° turntable view"
+          className="brand-input"
+        />
+        {state.errors.spinFrames !== undefined && (
+          <span className="text-xs font-medium text-danger">{state.errors.spinFrames}</span>
+        )}
+      </label>
+
       <label className="flex items-center gap-2 text-sm text-foreground">
         <input name="onSale" type="checkbox" defaultChecked={state.values.onSale} className="accent-forest" />
         On sale (visible to customers)
