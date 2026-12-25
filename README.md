@@ -24,7 +24,6 @@ Run all static checks, builds, and tests:
 
 ## Future Milestones
 
-- **v5 — Playable 3D Lakeside Campsite Builder:** Batch-export the 32 `.blend` product models to `.glb` for an interactive 3D lakeside campsite where shoppers place and rotate gear, toggle day/night to preview real lantern and headlamp illumination, track total pack weight and volume against pack/car capacity (`22L Daypack`, `55L Pack`, `Kei Car Trunk`), and add the entire campsite to cart in one click.
 - **v6 — "Campfire Mode" Multiplayer Shopping:** Shared trip rooms powered by SSE and PostgreSQL `LISTEN/NOTIFY` where friends appear as live camper icons, add gear to a shared trip pile, claim items and pay for their own share via the existing Stripe Checkout flow, watch real-time last-unit stock contention, and try the experience solo with a one-click demo camper bot.
 
 ## License

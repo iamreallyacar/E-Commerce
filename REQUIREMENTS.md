@@ -12,7 +12,7 @@ Build an online store for **Hoshizora Camp Supply**, a fictional small camping s
 - Real outbound email delivery (SMTP/external mail providers), email verification, changing account email, self-service password reset for staff or seeded demo accounts, OAuth/social login, remembered devices
 - More than one saved shipping address
 - Partial refunds, cancelling or refunding shipped or delivered orders, or arbitrary webhook payload replay
-- Uploading product pictures (link by web address instead) or permanently deleting products/variants with order history (take off sale instead)
+- Uploading product pictures or 3D models (link by web address instead), server-side saved campsite layouts, or permanently deleting products/variants with order history (take off sale instead)
 - Creating staff accounts in the store, staff managing customer accounts, or customers deleting their own account
 - Multi-dimensional variant option matrices (e.g. separate Size × Color attribute builders), nested categories, multi-category products, reviews/ratings, wishlists, discount codes/coupons, multiple currencies/languages, personalized/ML recommendations, external postcode/search APIs, or multi-vendor features
 
@@ -128,3 +128,16 @@ Build an online store for **Hoshizora Camp Supply**, a fictional small camping s
 - [x] Store optional weather-suitability metadata per product (`weatherTags` such as `rain`, `stargazing`, `cold-night`, `clear-day`, `wind`, and optional comfort temperature rating `tempRatingC`), seeded across the demo catalogue and editable on staff product forms
 - [x] Weather-reactive storefront picks: highlight on-sale gear suited to the active (live or time-machine) Lake Kawaguchi hour with clear condition reasons (e.g. waterproof shelter/dry bags in rain; red-light headlamps and sleeping gear rated for tonight's temperature on clear/cold nights), updating live as the time machine is scrubbed without breaking existing search, category, price filter, sort, or pagination
 - [x] Display product weather/temperature rating badges on product cards and product detail pages when set, degrading cleanly when a product has no weather metadata
+
+## v5
+
+### Slice 1 — 3D Asset Pipeline, Gear Specs & Interactive Lakeside Campsite Scene
+- [ ] Batch-export script converting the 32 `.blend` `Product` collections in `hoshizora-camp-supply/models/` to lightweight `.glb` files in `public/models/` (preserving Principled BSDF materials and emissives for lighting gear, no baked texture bloat)
+- [ ] Store optional product-level 3D and pack-spec metadata (`modelUrl`, `weightGrams`, `packedVolumeMl`) on `Product` (URL-based, no file upload), seeded across all 32 demo products, editable on staff product forms, and displayed on product detail pages when set (degrading cleanly when unset)
+- [ ] Interactive `/campsite` 3D lakeside campsite builder built with `three` (accessible from site navigation): lakeside ground + camp table/mat zone for small gear, orbit/zoom camera, place/select/move/rotate/remove on-sale gear via both 3D pointer interaction and accessible UI controls, quick starter campsite layouts, and responsive layout at 360px and 1366px with graceful non-WebGL fallback
+- [ ] Campsite lighting synced with V4's active Lake Kawaguchi mood/time machine (`clear-day`, `rain`, `dusk`, `starlit-night`) plus an optional in-scene Day/Night override toggle that previews real lantern, headlamp, beacon, and string-light illumination at night
+
+### Slice 2 — Pack Capacity Meters, Local Persistence & One-Click Add to Cart
+- [ ] Live total pack weight (`g`/`kg`) and packed volume (`L`) meters checked against store-matched capacity presets (`Saiko 22L Daypack`, `Ridge 45L Overnight Pack`, `Kei Car Trunk`) with clear over-capacity warnings
+- [ ] Client-side (`localStorage`) persistence of placed campsite items across visits and reloads, cleanly flagging or pruning items that go off-sale or disappear after a 24-hour demo reset
+- [ ] Per-item variant selector (defaulting to the first on-sale in-stock variant for multi-variant products) and one-click "Add campsite to cart" that adds available items to the active cart (visitor browser cart or customer account cart), enforces available stock caps, skips out-of-stock/off-sale items with a clear partial-add summary, and hides/blocks cart actions for staff accounts
