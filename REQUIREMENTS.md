@@ -120,9 +120,9 @@ Build an online store for **Hoshizora Camp Supply**, a fictional small camping s
 ## v4
 
 ### Slice 1 — Lake Kawaguchi Weather Service, Atmospheric Theme & 48-Hour Time Machine
-- [ ] Server-side Lake Kawaguchi (`35.50°N, 138.76°E`) 48-hour hourly weather & astronomy service (temperature in °C, precipitation, cloud cover, wind, solar phase, and moon illumination) with server-side caching (TTL) and a deterministic offline fallback when upstream weather data is unavailable or disabled
-- [ ] Deterministic atmospheric mood engine mapping any forecast hour to one of four cohesive storefront themes (`clear-day`, `rain`, `dusk`, `starlit-night`) applied via CSS tokens and lightweight ambient visuals (subtle rain / starfield), keeping accessible contrast and ignoring OS dark-mode overrides
-- [ ] Compact Fuji Live Conditions & 48-Hour Time Machine bar at the top of the storefront showing temperature, sky/weather summary, moon status, and JST hour, with a scrubbable 48-hour slider, quick reset to Live, persistence across storefront navigation, and clean responsive layout at 360px and 1366px with no horizontal scrolling
+- [x] Server-side Lake Kawaguchi (`35.50°N, 138.76°E`) 48-hour hourly weather & astronomy service (temperature in °C, precipitation, cloud cover, wind, solar phase, and moon illumination) with server-side caching (TTL) and a deterministic offline fallback when upstream weather data is unavailable or disabled
+- [x] Deterministic atmospheric mood engine mapping any forecast hour to one of four cohesive storefront themes (`clear-day`, `rain`, `dusk`, `starlit-night`) applied via CSS tokens and lightweight ambient visuals (subtle rain / starfield), keeping accessible contrast and ignoring OS dark-mode overrides
+- [x] Compact Fuji Live Conditions & 48-Hour Time Machine bar at the top of the storefront showing temperature, sky/weather summary, moon status, and JST hour, with a scrubbable 48-hour slider, quick reset to Live, persistence across storefront navigation, and clean responsive layout at 360px and 1366px with no horizontal scrolling
 
 ### Slice 2 — Weather-Reactive Gear Picks & Temperature-Matched Catalogue
 - [ ] Store optional weather-suitability metadata per product (`weatherTags` such as `rain`, `stargazing`, `cold-night`, `clear-day`, `wind`, and optional comfort temperature rating `tempRatingC`), seeded across the demo catalogue and editable on staff product forms

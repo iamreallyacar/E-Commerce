@@ -16,6 +16,7 @@ flowchart LR
     pages_support["pages-support"]
     payments["payments"]
     stock["stock"]
+    weather["weather"]
     accounts --> email
     accounts --> environment
     app --> accounts
@@ -25,6 +26,7 @@ flowchart LR
     app --> environment
     app --> orders
     app --> pages_support
+    app --> weather
     cart --> catalogue
     cart --> environment
     cart --> stock
@@ -53,4 +55,5 @@ flowchart LR
     pages_support --> orders
     payments --> environment
     stock --> environment
+    weather --> environment
 ```

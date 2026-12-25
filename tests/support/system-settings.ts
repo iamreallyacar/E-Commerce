@@ -40,6 +40,7 @@ export interface StoreSettings {
   STRIPE_WEBHOOK_SECRET: string;
   PUBLIC_ADDRESS: string;
   TEST_CLOCK_FILE: string;
+  WEATHER_MODE: string;
 }
 
 export function systemTestStoreSettings(): StoreSettings {
@@ -50,5 +51,6 @@ export function systemTestStoreSettings(): StoreSettings {
     STRIPE_WEBHOOK_SECRET: stripeNoticeSigningSecret(stripeSecretKey),
     PUBLIC_ADDRESS: `http://localhost:${String(SYSTEM_TEST_PORT)}`,
     TEST_CLOCK_FILE: SYSTEM_TEST_CLOCK_FILE,
+    WEATHER_MODE: "offline",
   };
 }

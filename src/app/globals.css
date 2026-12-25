@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-:root {
+:root,
+html[data-weather-mood="clear-day"] {
   color-scheme: light;
   --background: #f7f4ee;
   --foreground: #1f2421;
@@ -9,16 +10,87 @@
   --border: #ddd5c7;
   --border-subtle: #eae4d8;
   --ink-muted: #535a54;
-  --ink-subtle: #747a74;
+  --ink-subtle: #69706a;
   --forest: #2c4a3e;
   --forest-hover: #21392f;
   --forest-soft: #eaf1ed;
+  --forest-ink: #fffdfa;
   --indigo: #36465d;
   --indigo-soft: #ecf0f5;
   --amber: #8f5b1e;
   --amber-soft: #faf1e4;
   --danger: #a6382e;
   --danger-soft: #fceeed;
+  --weather-bar-bg: rgba(255, 253, 250, 0.92);
+}
+
+html[data-weather-mood="rain"] {
+  color-scheme: light;
+  --background: #edf1f4;
+  --foreground: #1a232b;
+  --surface: #f7fafc;
+  --surface-subtle: #e2e8ed;
+  --border: #c6d1da;
+  --border-subtle: #d7e0e7;
+  --ink-muted: #465461;
+  --ink-subtle: #5c6b78;
+  --forest: #2b4c58;
+  --forest-hover: #1f3942;
+  --forest-soft: #e2edf1;
+  --forest-ink: #f7fafc;
+  --indigo: #33485e;
+  --indigo-soft: #e3ebf3;
+  --amber: #85561c;
+  --amber-soft: #f5ede2;
+  --danger: #a2352c;
+  --danger-soft: #f9eae9;
+  --weather-bar-bg: rgba(247, 250, 252, 0.92);
+}
+
+html[data-weather-mood="dusk"] {
+  color-scheme: light;
+  --background: #f3eae4;
+  --foreground: #261e29;
+  --surface: #fcf6f2;
+  --surface-subtle: #e9ddd6;
+  --border: #d7c5bc;
+  --border-subtle: #e4d6ce;
+  --ink-muted: #584c5b;
+  --ink-subtle: #6d5f6f;
+  --forest: #4a3a5c;
+  --forest-hover: #382b47;
+  --forest-soft: #eee8f3;
+  --forest-ink: #fcf6f2;
+  --indigo: #3f4264;
+  --indigo-soft: #e8e9f3;
+  --amber: #8f4e22;
+  --amber-soft: #f8ebe0;
+  --danger: #a33330;
+  --danger-soft: #f9e9e8;
+  --weather-bar-bg: rgba(252, 246, 242, 0.92);
+}
+
+html[data-weather-mood="starlit-night"] {
+  color-scheme: dark;
+  --background: #0f1624;
+  --foreground: #edf1f7;
+  --surface: #172133;
+  --surface-subtle: #1e2b42;
+  --border: #2e3e59;
+  --border-subtle: #24324a;
+  --ink-muted: #b6c2d4;
+  --ink-subtle: #96a5bc;
+  --forest: #88c2ac;
+  --forest-hover: #9dd0bd;
+  --forest-soft: #1b3630;
+  --forest-ink: #0f1624;
+  --indigo: #a7c0e8;
+  --indigo-soft: #20314f;
+  --amber: #e6b877;
+  --amber-soft: #36291a;
+  --danger: #f0958d;
+  --danger-soft: #3d1f21;
+  --weather-bar-bg: rgba(23, 33, 51, 0.92);
 }
 
 @theme inline {
@@ -105,7 +177,7 @@ h3 {
     justify-content: center;
     gap: 0.5rem;
     background-color: var(--forest);
-    color: #fffdfa;
+    color: var(--forest-ink);
     font-weight: 500;
     font-size: 0.9375rem;
     border-radius: 0.5rem;
@@ -268,5 +340,71 @@ h3 {
     background-color: var(--surface);
     border: 1px solid var(--border);
     border-radius: 0.75rem;
+  }
+
+  .weather-bar {
+    background-color: var(--weather-bar-bg);
+  }
+
+  .weather-slider {
+    accent-color: var(--forest);
+    cursor: pointer;
+  }
+
+  .weather-ambient-rain {
+    background-image: repeating-linear-gradient(
+      108deg,
+      transparent 0px,
+      transparent 28px,
+      rgba(51, 72, 94, 0.065) 28px,
+      rgba(51, 72, 94, 0.065) 29px
+    );
+    background-size: 180px 180px;
+    animation: hoshizora-rain-drift 1.4s linear infinite;
+  }
+
+  .weather-ambient-stars {
+    background-image:
+      radial-gradient(1.2px 1.2px at 14% 22%, rgba(237, 241, 247, 0.55), transparent),
+      radial-gradient(1.5px 1.5px at 32% 14%, rgba(237, 241, 247, 0.45), transparent),
+      radial-gradient(1px 1px at 56% 28%, rgba(237, 241, 247, 0.5), transparent),
+      radial-gradient(1.4px 1.4px at 78% 12%, rgba(237, 241, 247, 0.6), transparent),
+      radial-gradient(1px 1px at 88% 36%, rgba(237, 241, 247, 0.4), transparent),
+      radial-gradient(1.2px 1.2px at 22% 58%, rgba(237, 241, 247, 0.3), transparent),
+      radial-gradient(1.3px 1.3px at 66% 64%, rgba(237, 241, 247, 0.35), transparent),
+      radial-gradient(1px 1px at 44% 82%, rgba(237, 241, 247, 0.25), transparent);
+    background-repeat: no-repeat;
+  }
+
+  .weather-ambient-dusk {
+    background: linear-gradient(
+      180deg,
+      rgba(196, 128, 96, 0.14) 0%,
+      rgba(116, 86, 132, 0.08) 38%,
+      transparent 70%
+    );
+  }
+}
+
+html {
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+@keyframes hoshizora-rain-drift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: -54px 180px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-ambient-rain {
+    animation: none;
+  }
+
+  html {
+    transition: none;
   }
 }

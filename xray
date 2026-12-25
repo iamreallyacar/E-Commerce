@@ -27,6 +27,7 @@ DOMAIN_MODULES = {
     "stock",
     "demo",
     "environment",
+    "weather",
 }
 UI_MODULES = {"app", "pages-support"}
 
