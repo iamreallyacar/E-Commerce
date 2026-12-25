@@ -72,6 +72,7 @@ test("REQ-9.3: staff login empties visitor cart", async ({ page }) => {
 
   await logIn(page, DEMO_STAFF.email, DEMO_STAFF.password);
   await page.getByRole("button", { name: "Log out" }).click();
+  await expect(page).toHaveURL("/");
   await page.goto("/cart");
   await expect(page.getByText("Your cart is empty.")).toBeVisible();
 });

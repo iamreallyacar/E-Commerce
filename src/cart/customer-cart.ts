@@ -163,6 +163,7 @@ export async function mergeVisitorCart(customerId: string, lines: CartLineInput[
 
   return inTransaction(
     async (transaction) => {
+      await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('cart:' || ${customerId}))`;
       const existingLines = await transaction.cartLine.findMany({
         where: { customerId, variantId: { in: [...merged.keys()] } },
       });

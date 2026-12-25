@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 interface ProductGalleryProps {
@@ -10,6 +11,7 @@ interface ProductGalleryProps {
 
 const DRAG_PIXELS_PER_FRAME = 14;
 const AUTO_SPIN_INTERVAL_MS = 120;
+const PRELOAD_CONCURRENCY = 4;
 
 export function ProductGallery({ productName, pictures, spinFrames }: ProductGalleryProps) {
   const hasPictures = pictures.length > 0;
@@ -22,7 +24,7 @@ export function ProductGallery({ productName, pictures, spinFrames }: ProductGal
   const [loadedCount, setLoadedCount] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
 
-  const preloadedRef = useRef(false);
+  const loadedUrlsRef = useRef<Set<string>>(new Set());
   const dragStartXRef = useRef(0);
   const dragStartFrameRef = useRef(0);
 
@@ -35,27 +37,56 @@ export function ProductGallery({ productName, pictures, spinFrames }: ProductGal
   );
 
   useEffect(() => {
-    if (mode !== "spin" || !hasSpin || preloadedRef.current) {
+    if (mode !== "spin" || !hasSpin) {
       return;
     }
-    preloadedRef.current = true;
-    let cancelled = false;
-    for (const src of spinFrames) {
-      const img = new Image();
-      img.onload = () => {
-        if (!cancelled) {
-          setLoadedCount((count) => count + 1);
-        }
-      };
-      img.onerror = () => {
-        if (!cancelled) {
-          setLoadedCount((count) => count + 1);
-        }
-      };
-      img.src = src;
+    const pending = spinFrames.filter((src) => !loadedUrlsRef.current.has(src));
+    if (pending.length === 0) {
+      return;
     }
+
+    let cancelled = false;
+    let nextIndex = 0;
+    const activeImages = new Set<HTMLImageElement>();
+
+    const loadNext = () => {
+      if (cancelled || nextIndex >= pending.length) {
+        return;
+      }
+      const src = pending[nextIndex];
+      nextIndex += 1;
+      if (src === undefined) {
+        return;
+      }
+      const img = new window.Image();
+      activeImages.add(img);
+      const finish = () => {
+        activeImages.delete(img);
+        if (cancelled) {
+          return;
+        }
+        loadedUrlsRef.current.add(src);
+        setLoadedCount(loadedUrlsRef.current.size);
+        loadNext();
+      };
+      img.onload = finish;
+      img.onerror = finish;
+      img.src = src;
+    };
+
+    const workers = Math.min(PRELOAD_CONCURRENCY, pending.length);
+    for (let i = 0; i < workers; i += 1) {
+      loadNext();
+    }
+
     return () => {
       cancelled = true;
+      for (const img of activeImages) {
+        img.onload = null;
+        img.onerror = null;
+        img.src = "";
+      }
+      activeImages.clear();
     };
   }, [mode, hasSpin, spinFrames]);
 
@@ -158,7 +189,7 @@ export function ProductGallery({ productName, pictures, spinFrames }: ProductGal
           />
 
           <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-2">
-            <span className="brand-badge bg-foreground/80 text-white backdrop-blur-xs">
+            <span className="brand-badge bg-[#141a24]/85 text-white backdrop-blur-xs">
               360° · {String(spinFrameIndex + 1)}/{String(spinFrames.length)}
             </span>
             {!allSpinLoaded && (
@@ -225,17 +256,29 @@ export function ProductGallery({ productName, pictures, spinFrames }: ProductGal
                 onClick={() => {
                   selectPhoto(index);
                 }}
-                className={`h-16 w-16 overflow-hidden rounded-lg border-2 bg-surface-subtle transition-all ${
+                className={`relative h-16 w-16 overflow-hidden rounded-lg border-2 bg-surface-subtle transition-all ${
                   isSelected
                     ? "border-forest ring-2 ring-forest/25"
                     : "border-border hover:border-forest/50"
                 }`}
               >
-                <img
-                  src={picture}
-                  alt=""
-                  className="h-full w-full object-cover"
-                />
+                {picture.startsWith("/") ? (
+                  <Image
+                    src={picture}
+                    alt=""
+                    fill
+                    sizes="64px"
+                    className="object-cover"
+                  />
+                ) : (
+                  <img
+                    src={picture}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                  />
+                )}
               </button>
             );
           })}

@@ -169,7 +169,11 @@ export function VariantsManager({ productId, variants }: { productId: string; va
 
       <div className="space-y-4">
         {variants.map((variant) => (
-          <VariantEditorCard key={variant.id} productId={productId} variant={variant} />
+          <VariantEditorCard
+            key={`${variant.id}-${String(variant.onSale)}-${String(variant.inStock)}-${variant.sku}-${variant.label}-${String(variant.price)}`}
+            productId={productId}
+            variant={variant}
+          />
         ))}
       </div>
 

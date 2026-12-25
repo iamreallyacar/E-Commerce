@@ -226,6 +226,10 @@ export function parseOpenMeteoForecast(
   };
 }
 
+const FAILURE_CACHE_TTL_MS = 60 * 1000;
+
+let inFlightLiveFetch: { anchorMs: number; promise: Promise<WeatherForecast> } | null = null;
+
 export interface GetForecastOptions {
   fetchImpl?: typeof fetch;
   forceOffline?: boolean;
@@ -244,7 +248,7 @@ export async function getLakeKawaguchiForecast(
     cachedEntry !== null &&
     cachedEntry.anchorMs === anchorMs &&
     currentMs < cachedEntry.expiresAtMs &&
-    (offline ? cachedEntry.forecast.source === "fallback" : true)
+    (offline ? cachedEntry.forecast.source === "fallback" : cachedEntry.forecast.source === "live")
   ) {
     return cachedEntry.forecast;
   }
@@ -259,40 +263,62 @@ export async function getLakeKawaguchiForecast(
     return fallback;
   }
 
-  const fetchFn = options.fetchImpl ?? fetch;
-  const controller = new AbortController();
-  const timer = setTimeout(() => {
-    controller.abort();
-  }, FETCH_TIMEOUT_MS);
-
-  try {
-    const response = await fetchFn(OPEN_METEO_URL, {
-      signal: controller.signal,
-      headers: { Accept: "application/json" },
-    });
-    if (response.ok) {
-      const json: unknown = await response.json();
-      const parsed = parseOpenMeteoForecast(json, current);
-      if (parsed !== null) {
-        cachedEntry = {
-          anchorMs,
-          expiresAtMs: currentMs + CACHE_TTL_MS,
-          forecast: parsed,
-        };
-        return parsed;
-      }
-    }
-  } catch {
-    void 0;
-  } finally {
-    clearTimeout(timer);
+  if (options.fetchImpl === undefined && inFlightLiveFetch !== null && inFlightLiveFetch.anchorMs === anchorMs) {
+    return inFlightLiveFetch.promise;
   }
 
-  const fallback = buildFallbackForecast(current);
-  cachedEntry = {
-    anchorMs,
-    expiresAtMs: currentMs + CACHE_TTL_MS,
-    forecast: fallback,
+  const runLiveFetch = async (): Promise<WeatherForecast> => {
+    const fetchFn = options.fetchImpl ?? fetch;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      controller.abort();
+    }, FETCH_TIMEOUT_MS);
+
+    try {
+      const response = await fetchFn(OPEN_METEO_URL, {
+        signal: controller.signal,
+        headers: { Accept: "application/json" },
+      });
+      if (response.ok) {
+        const json: unknown = await response.json();
+        const parsed = parseOpenMeteoForecast(json, current);
+        if (parsed !== null) {
+          cachedEntry = {
+            anchorMs,
+            expiresAtMs: currentMs + CACHE_TTL_MS,
+            forecast: parsed,
+          };
+          return parsed;
+        }
+        console.warn("Lake Kawaguchi weather upstream returned unparseable payload; using fallback.");
+      } else {
+        console.warn(`Lake Kawaguchi weather upstream returned HTTP ${String(response.status)}; using fallback.`);
+      }
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      console.warn(`Lake Kawaguchi weather upstream fetch failed (${reason}); using fallback.`);
+    } finally {
+      clearTimeout(timer);
+    }
+
+    const fallback = buildFallbackForecast(current);
+    cachedEntry = {
+      anchorMs,
+      expiresAtMs: currentMs + FAILURE_CACHE_TTL_MS,
+      forecast: fallback,
+    };
+    return fallback;
   };
-  return fallback;
+
+  if (options.fetchImpl === undefined) {
+    const promise = runLiveFetch().finally(() => {
+      if (inFlightLiveFetch?.promise === promise) {
+        inFlightLiveFetch = null;
+      }
+    });
+    inFlightLiveFetch = { anchorMs, promise };
+    return promise;
+  }
+
+  return runLiveFetch();
 }

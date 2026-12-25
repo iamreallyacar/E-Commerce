@@ -146,3 +146,6 @@ next-env.d.ts
 /src/generated/
 
 __pycache__/
+
+# Untracked local source asset dump (runtime assets live in public/pictures/)
+hoshizora-camp-supply/

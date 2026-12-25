@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { emptyCart } from "@/cart";
 import { drainOutbox, enqueueEmailInTransaction } from "@/email";
-import { database, inTransaction, now } from "@/environment";
+import { database, inTransaction, now, type DatabaseClient } from "@/environment";
 import { parseStoredStripeEvent, verifyStripeEvent, type VerifiedStripeEvent } from "@/payments";
 import { releaseHeldUnits, sellHeldUnits } from "@/stock";
 import { completeOrderRefundInTransaction, revertFailedRefundInTransaction } from "./refunds";
@@ -28,127 +28,108 @@ export type RetryWebhookOutcome =
   | { ok: true; status: WebhookEventStatus }
   | { ok: false; refusal: "event-not-found" | "not-failed"; error?: string };
 
-function isUniqueViolation(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error as { code?: unknown }).code === "P2002"
-  );
-}
-
-async function applyVerifiedStripeEvent(
+async function applyVerifiedStripeEventInTransaction(
+  transaction: DatabaseClient,
   event: VerifiedStripeEvent,
-): Promise<{ status: "processed" | "ignored"; orderNumber: string | null }> {
+): Promise<{ status: "processed" | "ignored"; orderNumber: string | null; enqueuedEmail: boolean }> {
   const { detail } = event;
   if (detail.kind === "other") {
-    return { status: "ignored", orderNumber: event.orderNumber };
+    return { status: "ignored", orderNumber: event.orderNumber, enqueuedEmail: false };
   }
 
-  const txResult = await inTransaction(
-    async (transaction) => {
-      if (detail.kind === "order-paid" || detail.kind === "order-expired") {
-        const rows = await transaction.$queryRaw<
-          { id: string; customer_id: string; customer_name: string; total: number; status: string }[]
-        >`
-          SELECT id, customer_id, customer_name, total, status
-          FROM orders
-          WHERE number = ${detail.orderNumber}
-          FOR UPDATE
-        `;
-        const row = rows[0];
-        if (row === undefined) {
-          return { status: "ignored" as const, orderNumber: event.orderNumber, enqueuedEmail: false };
-        }
-        if (row.status !== "pending") {
-          if (detail.kind === "order-paid" && row.status === "cancelled") {
-            throw new Error(
-              `Payment confirmation arrived for cancelled order ${detail.orderNumber}; manual reconciliation required.`,
-            );
-          }
-          return { status: "ignored" as const, orderNumber: event.orderNumber, enqueuedEmail: false };
-        }
-
-        if (detail.kind === "order-expired") {
-          await transaction.order.update({
-            where: { id: row.id },
-            data: { status: "cancelled" },
-          });
-          await releaseHeldUnits(transaction, row.id);
-          return { status: "processed" as const, orderNumber: event.orderNumber, enqueuedEmail: false };
-        }
-
-        await transaction.order.update({
-          where: { id: row.id },
-          data: {
-            status: "paid",
-            paidAt: now(),
-            paymentIntentId: detail.paymentIntentId,
-          },
-        });
-        await sellHeldUnits(transaction, row.id);
-        await emptyCart(transaction, row.customer_id);
-        const customer = await transaction.account.findUnique({
-          where: { id: row.customer_id },
-          select: { email: true },
-        });
-        let enqueued = false;
-        if (customer !== null) {
-          const formattedTotal = `¥${row.total.toLocaleString("en-US")}`;
-          await enqueueEmailInTransaction(transaction, {
-            kind: "order_confirmation",
-            recipientEmail: customer.email,
-            subject: `Order ${detail.orderNumber} confirmed — Hoshizora Camp Supply`,
-            bodyText: [
-              `Hello ${row.customer_name},`,
-              "",
-              `Thank you for your order ${detail.orderNumber}. Your payment of ${formattedTotal} has been confirmed.`,
-              "",
-              "You can view your order details and track its status using the link below.",
-            ].join("\n"),
-            links: [{ label: "View order", href: `/orders/${detail.orderNumber}` }],
-            orderNumber: detail.orderNumber,
-          });
-          enqueued = true;
-        }
-        return { status: "processed" as const, orderNumber: event.orderNumber, enqueuedEmail: enqueued };
+  if (detail.kind === "order-paid" || detail.kind === "order-expired") {
+    const rows = await transaction.$queryRaw<
+      { id: string; customer_id: string; customer_name: string; total: number; status: string }[]
+    >`
+      SELECT id, customer_id, customer_name, total, status
+      FROM orders
+      WHERE number = ${detail.orderNumber}
+      FOR UPDATE
+    `;
+    const row = rows[0];
+    if (row === undefined) {
+      return { status: "ignored", orderNumber: event.orderNumber, enqueuedEmail: false };
+    }
+    if (row.status !== "pending") {
+      if (detail.kind === "order-paid" && row.status === "cancelled") {
+        throw new Error(
+          `Payment confirmation arrived for cancelled order ${detail.orderNumber}; manual reconciliation required.`,
+        );
       }
+      return { status: "ignored", orderNumber: event.orderNumber, enqueuedEmail: false };
+    }
 
-      let rows: { id: string; number: string }[] = [];
-      if (detail.orderNumber !== null) {
-        rows = await transaction.$queryRaw<{ id: string; number: string }[]>`
-          SELECT id, number
-          FROM orders
-          WHERE number = ${detail.orderNumber}
-          FOR UPDATE
-        `;
-      } else if (detail.paymentIntentId !== null) {
-        rows = await transaction.$queryRaw<{ id: string; number: string }[]>`
-          SELECT id, number
-          FROM orders
-          WHERE payment_intent_id = ${detail.paymentIntentId}
-          FOR UPDATE
-        `;
-      }
-      const row = rows[0];
-      if (row === undefined) {
-        return { status: "ignored" as const, orderNumber: event.orderNumber, enqueuedEmail: false };
-      }
-      if (detail.kind === "order-refund-failed") {
-        await revertFailedRefundInTransaction(transaction, row.id, detail.refundId);
-        return { status: "processed" as const, orderNumber: row.number, enqueuedEmail: false };
-      }
-      const completed = await completeOrderRefundInTransaction(transaction, row.id, detail.refundId);
-      return { status: "processed" as const, orderNumber: row.number, enqueuedEmail: completed };
-    },
-    { timeLimitMs: NOTICE_TIME_LIMIT_MS },
-  );
+    if (detail.kind === "order-expired") {
+      await transaction.order.update({
+        where: { id: row.id },
+        data: { status: "cancelled" },
+      });
+      await releaseHeldUnits(transaction, row.id);
+      return { status: "processed", orderNumber: event.orderNumber, enqueuedEmail: false };
+    }
 
-  if (txResult.enqueuedEmail) {
-    await drainOutbox().catch(() => {});
+    await transaction.order.update({
+      where: { id: row.id },
+      data: {
+        status: "paid",
+        paidAt: now(),
+        paymentIntentId: detail.paymentIntentId,
+      },
+    });
+    await sellHeldUnits(transaction, row.id);
+    await emptyCart(transaction, row.customer_id);
+    const customer = await transaction.account.findUnique({
+      where: { id: row.customer_id },
+      select: { email: true },
+    });
+    let enqueued = false;
+    if (customer !== null) {
+      const formattedTotal = `¥${row.total.toLocaleString("en-US")}`;
+      await enqueueEmailInTransaction(transaction, {
+        kind: "order_confirmation",
+        recipientEmail: customer.email,
+        subject: `Order ${detail.orderNumber} confirmed — Hoshizora Camp Supply`,
+        bodyText: [
+          `Hello ${row.customer_name},`,
+          "",
+          `Thank you for your order ${detail.orderNumber}. Your payment of ${formattedTotal} has been confirmed.`,
+          "",
+          "You can view your order details and track its status using the link below.",
+        ].join("\n"),
+        links: [{ label: "View order", href: `/orders/${detail.orderNumber}` }],
+        orderNumber: detail.orderNumber,
+      });
+      enqueued = true;
+    }
+    return { status: "processed", orderNumber: event.orderNumber, enqueuedEmail: enqueued };
   }
 
-  return { status: txResult.status, orderNumber: txResult.orderNumber };
+  let rows: { id: string; number: string }[] = [];
+  if (detail.orderNumber !== null) {
+    rows = await transaction.$queryRaw<{ id: string; number: string }[]>`
+      SELECT id, number
+      FROM orders
+      WHERE number = ${detail.orderNumber}
+      FOR UPDATE
+    `;
+  } else if (detail.paymentIntentId !== null) {
+    rows = await transaction.$queryRaw<{ id: string; number: string }[]>`
+      SELECT id, number
+      FROM orders
+      WHERE payment_intent_id = ${detail.paymentIntentId}
+      FOR UPDATE
+    `;
+  }
+  const row = rows[0];
+  if (row === undefined) {
+    return { status: "ignored", orderNumber: event.orderNumber, enqueuedEmail: false };
+  }
+  if (detail.kind === "order-refund-failed") {
+    await revertFailedRefundInTransaction(transaction, row.id, detail.refundId);
+    return { status: "processed", orderNumber: row.number, enqueuedEmail: false };
+  }
+  const completed = await completeOrderRefundInTransaction(transaction, row.id, detail.refundId);
+  return { status: "processed", orderNumber: row.number, enqueuedEmail: completed };
 }
 
 export async function acceptPaymentNotice(body: string, signature: string): Promise<NoticeOutcome> {
@@ -158,61 +139,85 @@ export async function acceptPaymentNotice(body: string, signature: string): Prom
   }
 
   const event = verified.event;
-  const db = database();
   const recordId = crypto.randomUUID();
   const receivedAt = now();
 
-  let targetRecordId: string = recordId;
-  try {
-    await db.stripeWebhookEvent.create({
-      data: {
-        id: recordId,
+  const txOutcome = await inTransaction(
+    async (transaction) => {
+      await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('wh:' || ${event.eventId}))`;
+      const existing = await transaction.stripeWebhookEvent.findUnique({
+        where: { stripeEventId: event.eventId },
+        select: { id: true, processedAt: true },
+      });
+      if (existing !== null && existing.processedAt !== null) {
+        return { enqueuedEmail: false, failedRecord: null };
+      }
+
+      const targetId = existing?.id ?? recordId;
+      if (existing === null) {
+        await transaction.stripeWebhookEvent.create({
+          data: {
+            id: targetId,
+            stripeEventId: event.eventId,
+            eventType: event.eventType,
+            orderNumber: event.orderNumber,
+            summary: event.summary,
+            payload: body,
+            status: "ignored",
+            error: null,
+            receivedAt,
+            processedAt: null,
+          },
+        });
+      }
+
+      try {
+        const result = await applyVerifiedStripeEventInTransaction(transaction, event);
+        await transaction.stripeWebhookEvent.updateMany({
+          where: { id: targetId, processedAt: null },
+          data: {
+            status: result.status,
+            orderNumber: result.orderNumber,
+            error: null,
+            processedAt: now(),
+          },
+        });
+        return { enqueuedEmail: result.enqueuedEmail, failedRecord: null };
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        return {
+          enqueuedEmail: false,
+          failedRecord: { id: targetId, message },
+        };
+      }
+    },
+    { timeLimitMs: NOTICE_TIME_LIMIT_MS },
+  );
+
+  if (txOutcome.failedRecord !== null) {
+    await database().stripeWebhookEvent.upsert({
+      where: { stripeEventId: event.eventId },
+      create: {
+        id: txOutcome.failedRecord.id,
         stripeEventId: event.eventId,
         eventType: event.eventType,
         orderNumber: event.orderNumber,
         summary: event.summary,
         payload: body,
-        status: "ignored",
-        error: null,
-        receivedAt,
-        processedAt: null,
-      },
-    });
-  } catch (error) {
-    if (isUniqueViolation(error)) {
-      const existing = await db.stripeWebhookEvent.findUnique({
-        where: { stripeEventId: event.eventId },
-        select: { id: true, processedAt: true },
-      });
-      if (existing === null || existing.processedAt !== null) {
-        return { ok: true };
-      }
-      targetRecordId = existing.id;
-    } else {
-      throw error;
-    }
-  }
-
-  try {
-    const result = await applyVerifiedStripeEvent(event);
-    await db.stripeWebhookEvent.update({
-      where: { id: targetRecordId },
-      data: {
-        status: result.status,
-        orderNumber: result.orderNumber,
-        error: null,
-        processedAt: now(),
-      },
-    });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    await db.stripeWebhookEvent.update({
-      where: { id: targetRecordId },
-      data: {
         status: "failed",
-        error: message,
+        error: txOutcome.failedRecord.message,
+        receivedAt,
         processedAt: now(),
       },
+      update: {
+        status: "failed",
+        error: txOutcome.failedRecord.message,
+        processedAt: now(),
+      },
+    });
+  } else if (txOutcome.enqueuedEmail) {
+    await drainOutbox().catch((error: unknown) => {
+      console.warn("Outbox drain failed after webhook:", error instanceof Error ? error.message : String(error));
     });
   }
 
@@ -248,28 +253,29 @@ export async function listWebhookEvents(): Promise<StoredWebhookEvent[]> {
 }
 
 export async function retryWebhookEvent(eventRecordId: string): Promise<RetryWebhookOutcome> {
-  return inTransaction(
+  const txOutcome = await inTransaction(
     async (transaction) => {
       await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('retry-wh:' || ${eventRecordId}))`;
       const rows = await transaction.$queryRaw<
-        { id: string; status: string; payload: string; processed_at: Date | null }[]
+        { id: string; stripe_event_id: string; status: string; payload: string; processed_at: Date | null }[]
       >`
-        SELECT id, status, payload, processed_at
+        SELECT id, stripe_event_id, status, payload, processed_at
         FROM stripe_webhook_events
         WHERE id = ${eventRecordId}
         FOR UPDATE
       `;
       const row = rows[0];
       if (row === undefined) {
-        return { ok: false as const, refusal: "event-not-found" as const };
+        return { outcome: { ok: false as const, refusal: "event-not-found" as const }, enqueuedEmail: false };
       }
       if (row.status !== "failed" && row.processed_at !== null) {
-        return { ok: false as const, refusal: "not-failed" as const };
+        return { outcome: { ok: false as const, refusal: "not-failed" as const }, enqueuedEmail: false };
       }
+      await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('wh:' || ${row.stripe_event_id}))`;
 
       try {
         const event = parseStoredStripeEvent(row.payload);
-        const result = await applyVerifiedStripeEvent(event);
+        const result = await applyVerifiedStripeEventInTransaction(transaction, event);
         await transaction.stripeWebhookEvent.update({
           where: { id: row.id },
           data: {
@@ -279,7 +285,10 @@ export async function retryWebhookEvent(eventRecordId: string): Promise<RetryWeb
             processedAt: now(),
           },
         });
-        return { ok: true as const, status: result.status };
+        return {
+          outcome: { ok: true as const, status: result.status },
+          enqueuedEmail: result.enqueuedEmail,
+        };
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         await transaction.stripeWebhookEvent.update({
@@ -290,9 +299,20 @@ export async function retryWebhookEvent(eventRecordId: string): Promise<RetryWeb
             processedAt: now(),
           },
         });
-        return { ok: true as const, status: "failed" as const };
+        return {
+          outcome: { ok: true as const, status: "failed" as const },
+          enqueuedEmail: false,
+        };
       }
     },
     { timeLimitMs: NOTICE_TIME_LIMIT_MS },
   );
+
+  if (txOutcome.enqueuedEmail) {
+    await drainOutbox().catch((error: unknown) => {
+      console.warn("Outbox drain failed after webhook retry:", error instanceof Error ? error.message : String(error));
+    });
+  }
+
+  return txOutcome.outcome;
 }

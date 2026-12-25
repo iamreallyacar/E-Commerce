@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ordersForCustomer, type CustomerVisibleOrderStatus } from "@/orders";
-import { yen } from "@/pages-support/showing";
+import { jstDate, yen } from "@/pages-support/showing";
 import { whoIsAsking } from "@/pages-support/who-is-asking";
 
 const STATUS_LABELS: Record<CustomerVisibleOrderStatus, string> = {
@@ -69,7 +69,7 @@ async function OrdersContent() {
                   {order.number}
                 </Link>
                 <p className="tabular-nums text-xs text-ink-muted">
-                  {order.startedAt.toISOString().slice(0, 10)} · {String(order.itemCount)}{" "}
+                  {jstDate(order.startedAt)} · {String(order.itemCount)}{" "}
                   {order.itemCount === 1 ? "item" : "items"}
                 </p>
               </div>

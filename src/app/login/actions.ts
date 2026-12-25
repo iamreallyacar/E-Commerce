@@ -51,18 +51,25 @@ export async function logOutFromHeader(): Promise<void> {
   redirect("/");
 }
 
+function isLoopbackIp(ip: string): boolean {
+  return ip === "::1" || ip === "127.0.0.1" || ip === "::ffff:127.0.0.1";
+}
+
 async function requestConnection(): Promise<string> {
   const requestHeaders = await headers();
-  const realIp = requestHeaders.get("x-real-ip")?.trim();
-  if (realIp !== undefined && realIp !== "") {
-    return realIp;
-  }
   const forwardedParts = requestHeaders
     .get("x-forwarded-for")
     ?.split(",")
     .map((part) => part.trim())
     .filter((part) => part !== "");
   const forwarded = forwardedParts?.[forwardedParts.length - 1];
+  if (forwarded !== undefined && forwarded !== "" && !isLoopbackIp(forwarded)) {
+    return forwarded;
+  }
+  const realIp = requestHeaders.get("x-real-ip")?.trim();
+  if (realIp !== undefined && realIp !== "") {
+    return realIp;
+  }
   if (forwarded !== undefined && forwarded !== "") {
     return forwarded;
   }

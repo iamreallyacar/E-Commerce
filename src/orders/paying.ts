@@ -2,14 +2,14 @@ import { randomUUID } from "node:crypto";
 import { customerContact } from "@/accounts";
 import { cartForPaying, type CheckedCart } from "@/cart";
 import { inTransaction, now, type DatabaseClient } from "@/environment";
-import { openPaymentPage } from "@/payments";
+import { openPaymentPage, type PaymentPageRequest, type StripeRefusal } from "@/payments";
 import { holdUnits, releaseHeldUnits } from "@/stock";
 import { cancelPriorPendingOrders, expirePendingOrders, expireStripePaymentPages, PAYMENT_HOLD_MS } from "./expiry";
 import { generateOrderNumber } from "./order-numbers";
 import type { ShippingAddress } from "./types";
 
 const PAYING_TIME_LIMIT_MS = 20_000;
-const PAYING_LOCK_KEY = 46_025n;
+const PAYING_LOCK_KEY = 46_039n;
 const MAX_NUMBER_ATTEMPTS = 5;
 
 export interface StartPayingRequest {
@@ -17,6 +17,9 @@ export interface StartPayingRequest {
   shippingAddress: ShippingAddress;
   successAddress: string;
   leaveAddress: string;
+  paymentPageOpener?: (
+    request: PaymentPageRequest,
+  ) => Promise<{ ok: true; reference: string; address: string } | StripeRefusal>;
 }
 
 export type StartPayingOutcome =
@@ -153,7 +156,8 @@ export async function startPaying(request: StartPayingRequest): Promise<StartPay
     await expireStripePaymentPages(reserved.priorReferences);
   }
 
-  const page = await openPaymentPage({
+  const opener = request.paymentPageOpener ?? openPaymentPage;
+  const page = await opener({
     orderNumber: reserved.orderNumber,
     lines: reserved.lines,
     total: reserved.subtotal,
@@ -178,15 +182,21 @@ export async function startPaying(request: StartPayingRequest): Promise<StartPay
     return { ok: false, refusal: "payment-not-possible" };
   }
 
-  await inTransaction(
+  const attached = await inTransaction(
     async (transaction) => {
-      await transaction.order.updateMany({
+      const updated = await transaction.order.updateMany({
         where: { id: reserved.orderId, status: "pending" },
         data: { paymentPageReference: page.reference },
       });
+      return updated.count > 0;
     },
     { timeLimitMs: PAYING_TIME_LIMIT_MS },
   );
+
+  if (!attached) {
+    await expireStripePaymentPages([page.reference]);
+    return { ok: false, refusal: "payment-not-possible" };
+  }
 
   return { ok: true, paymentPageAddress: page.address, orderNumber: reserved.orderNumber };
 }

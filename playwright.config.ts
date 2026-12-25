@@ -60,7 +60,7 @@ function localStoreServers() {
     },
     {
       name: "stripe-notices",
-      command: `stripe listen --api-key "$STRIPE_SECRET_KEY" --events checkout.session.completed --forward-to ${localStoreAddress}/api/stripe/notices`,
+      command: `stripe listen --api-key "$STRIPE_SECRET_KEY" --events checkout.session.completed,checkout.session.expired,refund.updated,charge.refunded,refund.failed --forward-to ${localStoreAddress}/api/stripe/notices`,
       env: { STRIPE_SECRET_KEY: storeSettings.STRIPE_SECRET_KEY },
       wait: { stderr: /Ready!/ },
       reuseExistingServer: false,
@@ -73,7 +73,7 @@ export default defineConfig({
   testDir: "tests",
   testMatch: "**/*.spec.ts",
   workers: 1,
-  forbidOnly: Boolean(process.env.CI),
+  forbidOnly: true,
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL: deployedStoreAddress ?? localStoreAddress,

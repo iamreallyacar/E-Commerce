@@ -49,6 +49,38 @@ test("customer can reset password via Demo Inbox and staff can inspect outbox em
   await expect(page.getByText("aoi@example.com")).toBeVisible();
 });
 
+test("demo inbox blocks unauthenticated and cross-customer access and handles duplicate recipient params", async ({ page }) => {
+  await page.goto("/register");
+  await page.getByLabel("Name").fill("Victim User");
+  await page.getByLabel("Email").fill("victim@example.com");
+  await page.getByLabel("Password").fill("camping-old-1");
+  await page.getByRole("button", { name: "Register" }).click();
+  await expect(page.getByText("Logged in as Victim User")).toBeVisible();
+
+  await page.goto("/forgot-password");
+  await page.getByLabel("Email").fill("victim@example.com");
+  await page.getByRole("button", { name: "Send reset link" }).click();
+  await expect(page.getByRole("status")).toContainText("If an eligible customer account exists");
+
+  await logOut(page);
+  await page.goto("/demo/inbox");
+  await expect(page.getByText("Log in to your customer account")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Reset password" })).toHaveCount(0);
+
+  await page.goto("/register");
+  await page.getByLabel("Name").fill("Other User");
+  await page.getByLabel("Email").fill("other@example.com");
+  await page.getByLabel("Password").fill("camping-other-1");
+  await page.getByRole("button", { name: "Register" }).click();
+  await expect(page.getByText("Logged in as Other User")).toBeVisible();
+
+  await page.goto("/demo/inbox?recipient=victim@example.com");
+  await expect(page.getByRole("link", { name: "Reset password" })).toHaveCount(0);
+
+  const dupResponse = await page.goto("/demo/inbox?recipient=a@example.com&recipient=b@example.com");
+  expect(dupResponse?.status()).toBe(200);
+});
+
 test("demo inbox and forgot password pages have no horizontal overflow at 360px", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   for (const path of ["/demo/inbox", "/forgot-password"]) {

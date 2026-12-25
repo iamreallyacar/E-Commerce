@@ -2,7 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { allOrdersForStaff, type OrderStatus } from "@/orders";
-import { yen } from "@/pages-support/showing";
+import { jstDate, yen } from "@/pages-support/showing";
 import { whoIsAsking } from "@/pages-support/who-is-asking";
 import { StaffNav } from "../staff-nav";
 
@@ -137,7 +137,7 @@ async function StaffOrdersContent({ searchParams }: StaffOrdersPageProps) {
                   </td>
                   <td className="px-4 py-3 text-foreground">{order.customerName}</td>
                   <td className="px-4 py-3 tabular-nums text-ink-muted">
-                    {order.startedAt.toISOString().slice(0, 10)}
+                    {jstDate(order.startedAt)}
                   </td>
                   <td className="px-4 py-3">
                     <span className={STATUS_BADGE_CLASSES[order.status]}>

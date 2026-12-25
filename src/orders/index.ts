@@ -1,5 +1,5 @@
 export { orderForCustomer, type OrderOutcome } from "./confirmation";
-export { expirePendingOrders, PAYMENT_HOLD_MS } from "./expiry";
+export { expirePendingOrders, expireStripePaymentPages, PAYMENT_HOLD_MS, type ExpirePendingOptions } from "./expiry";
 export {
   advanceOrderStatus,
   allOrdersForStaff,

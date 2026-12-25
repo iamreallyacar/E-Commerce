@@ -38,6 +38,7 @@ model Login {
   account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
   endsAt    DateTime @map("ends_at") @db.Timestamptz
 
+  @@index([accountId])
   @@map("login")
 }
 

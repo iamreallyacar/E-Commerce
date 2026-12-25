@@ -119,12 +119,12 @@ export function pickGearForHour<T extends WeatherMatchableProduct>(
     };
 
     if (isRainy && tags.has("rain")) {
-      score += 50;
-      considerReason(50, "Built for rain and wet camp");
+      score += 80;
+      considerReason(80, "Built for rain and wet camp");
     }
 
     if (isStarlit && tags.has("stargazing")) {
-      const bonus = isClearSky ? 46 : 32;
+      const bonus = isClearSky ? 64 : 48;
       score += bonus;
       considerReason(
         bonus,
@@ -132,39 +132,42 @@ export function pickGearForHour<T extends WeatherMatchableProduct>(
       );
     }
 
-    if ((isCold || (isStarlit && isChilly)) && tags.has("cold-night")) {
-      score += 36;
-      considerReason(36, `Warm layer for ${String(tempDisplay)}°C air`);
-    }
-
-    if (hasTemp && product.tempRatingC !== null && (isCold || isStarlit || isDusk)) {
-      if (product.tempRatingC <= hour.temperatureC) {
-        const margin = hour.temperatureC - product.tempRatingC;
-        const tempScore = margin <= 12 ? 48 : 30;
-        score += tempScore;
-        considerReason(
-          tempScore,
-          `Rated to ${String(product.tempRatingC)}°C for ${String(tempDisplay)}°C air`,
-        );
-      }
-    }
-
-    if (isWindy && tags.has("wind")) {
-      score += 30;
-      considerReason(30, `Wind-ready for ${hour.windSpeedMs.toFixed(1)} m/s breeze`);
-    }
-
     if (isClearDay && tags.has("clear-day")) {
-      score += 34;
-      considerReason(34, "Suited for clear Fuji daylight");
+      score += 72;
+      considerReason(72, "Suited for clear Fuji daylight");
     }
 
     if (isDusk && (tags.has("stargazing") || tags.has("clear-day"))) {
-      score += 24;
+      score += 56;
       considerReason(
-        24,
+        56,
         tags.has("stargazing") ? "Great transition into dusk" : "Handy for lakeside dusk",
       );
+    }
+
+    if (isWindy && tags.has("wind")) {
+      score += 36;
+      considerReason(36, `Wind-ready for ${hour.windSpeedMs.toFixed(1)} m/s breeze`);
+    }
+
+    const coldRelevant = (isCold && !isClearDay) || (isStarlit && isChilly);
+    if (coldRelevant && tags.has("cold-night")) {
+      score += 32;
+      considerReason(32, `Warm layer for ${String(tempDisplay)}°C air`);
+    }
+
+    const tempRelevant = !isClearDay && (isCold || ((isStarlit || isDusk) && hour.temperatureC <= 12));
+    if (hasTemp && product.tempRatingC !== null && tempRelevant) {
+      if (product.tempRatingC <= hour.temperatureC) {
+        const margin = hour.temperatureC - product.tempRatingC;
+        const tempScore = margin <= 12 ? 38 : 20;
+        const reasonWeight = margin <= 12 && isStarlit ? 66 : tempScore;
+        score += tempScore;
+        considerReason(
+          reasonWeight,
+          `Rated to ${String(product.tempRatingC)}°C for ${String(tempDisplay)}°C air`,
+        );
+      }
     }
 
     if (score > 0 && reason.length > 0) {

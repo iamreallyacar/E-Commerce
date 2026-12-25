@@ -71,7 +71,10 @@ test("staff can view and edit 360° spin frame URLs and products without spin fr
   const row = page.locator("tr", { hasText: "Field Compass" });
   await row.getByRole("link", { name: "Edit" }).click();
   await expect(page).toHaveURL(/\/staff\/products\/(?!new$)[^/]+$/);
-  await expect(page.getByLabel("360° spin frame URLs (one per line, optional)")).toHaveValue("");
+  const editMain = page.locator("main").filter({ has: page.getByRole("heading", { name: "Edit product" }) });
+  await expect(editMain).toBeVisible();
+  const spinField = editMain.getByLabel("360° spin frame URLs (one per line, optional)");
+  await expect(spinField).toHaveValue("");
   const productId = page.url().split("/").pop() ?? "";
   expect(productId.length).toBeGreaterThan(0);
 
@@ -79,4 +82,15 @@ test("staff can view and edit 360° spin frame URLs and products without spin fr
   await expect(page.getByRole("heading", { name: "Field Compass" })).toBeVisible();
   await expect(page.getByRole("tab", { name: /360°/ })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "360° view" })).toHaveCount(0);
+
+  await page.goto(`/staff/products/${productId}`);
+  const editMainAfter = page.locator("main").filter({ has: page.getByRole("heading", { name: "Edit product" }) });
+  await editMainAfter.getByLabel("360° spin frame URLs (one per line, optional)").fill(
+    "/pictures/spins/prod-titanium-mug/00.webp\n/pictures/spins/prod-titanium-mug/01.webp",
+  );
+  await editMainAfter.getByRole("button", { name: "Save product" }).click();
+  await expect(page).toHaveURL(/\/staff\/products$/);
+
+  await page.goto(`/products/${productId}`);
+  await expect(page.getByRole("tab", { name: /360°/ })).toBeVisible();
 });

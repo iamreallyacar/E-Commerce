@@ -525,7 +525,6 @@ def make_playwright_task(
         "tests/acceptance",
         f"--project={project}",
         f"--output=test-results/{project}",
-        "--pass-with-no-tests",
     ]
     return label, lambda: run_step(label, cmd, task_env)
 

@@ -1,18 +1,24 @@
+import { randomBytes } from "node:crypto";
 import Stripe from "stripe";
 import { describe, expect, it } from "vitest";
 import { openPaymentPage, readPaymentPageState, verifyNotice } from "@/payments";
 import { INTEGRATION_TEST_PUBLIC_ADDRESS, INTEGRATION_TEST_WEBHOOK_SECRET } from "../support/integration-settings";
 import { TITANIUM_MUG } from "../support/starting-data";
 
+function uniqueOrderNumber(): string {
+  return `HCS-${randomBytes(4).toString("hex").toUpperCase()}`;
+}
+
 describe("CON-12 Orders → Payments", () => {
   it("opening a payment page for an order number, its lines, its total, an end 30 minutes away and return addresses returns the page's reference and a checkout.stripe.com address", async () => {
+    const orderNumber = uniqueOrderNumber();
     const endsAt = new Date(Date.now() + 30 * 60 * 1000);
     const outcome = await openPaymentPage({
-      orderNumber: "HCS-2A3B4C",
+      orderNumber,
       lines: [{ name: TITANIUM_MUG.name, quantity: 1, price: TITANIUM_MUG.priceYen }],
       total: TITANIUM_MUG.priceYen,
       endsAt,
-      successAddress: `${INTEGRATION_TEST_PUBLIC_ADDRESS}/orders/HCS-2A3B4C?session_id={CHECKOUT_SESSION_ID}`,
+      successAddress: `${INTEGRATION_TEST_PUBLIC_ADDRESS}/orders/${orderNumber}?session_id={CHECKOUT_SESSION_ID}`,
       leaveAddress: `${INTEGRATION_TEST_PUBLIC_ADDRESS}/cart`,
     });
 
@@ -25,13 +31,14 @@ describe("CON-12 Orders → Payments", () => {
   });
 
   it("reading the state of a page just opened returns open", async () => {
+    const orderNumber = uniqueOrderNumber();
     const endsAt = new Date(Date.now() + 30 * 60 * 1000);
     const opened = await openPaymentPage({
-      orderNumber: "HCS-3B4C5D",
+      orderNumber,
       lines: [{ name: TITANIUM_MUG.name, quantity: 1, price: TITANIUM_MUG.priceYen }],
       total: TITANIUM_MUG.priceYen,
       endsAt,
-      successAddress: `${INTEGRATION_TEST_PUBLIC_ADDRESS}/orders/HCS-3B4C5D?session_id={CHECKOUT_SESSION_ID}`,
+      successAddress: `${INTEGRATION_TEST_PUBLIC_ADDRESS}/orders/${orderNumber}?session_id={CHECKOUT_SESSION_ID}`,
       leaveAddress: `${INTEGRATION_TEST_PUBLIC_ADDRESS}/cart`,
     });
     if (!opened.ok) {

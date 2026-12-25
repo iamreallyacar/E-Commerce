@@ -2,9 +2,10 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { drainOutbox, listDemoInboxMessages } from "@/email";
+import { whoIsAsking } from "@/pages-support/who-is-asking";
 
 interface DemoInboxPageProps {
-  searchParams: Promise<{ recipient?: string }>;
+  searchParams: Promise<{ recipient?: string | string[] }>;
 }
 
 export default function DemoInboxPage({ searchParams }: DemoInboxPageProps) {
@@ -23,10 +24,45 @@ export default function DemoInboxPage({ searchParams }: DemoInboxPageProps) {
 
 async function DemoInboxContent({ searchParams }: DemoInboxPageProps) {
   await connection();
-  await drainOutbox().catch(() => {});
+  const viewer = await whoIsAsking();
+
+  if (viewer === null) {
+    return (
+      <div className="brand-card space-y-3 p-6 text-sm text-ink-muted">
+        <p>Log in to your customer account to view emails delivered to your address.</p>
+        <p>
+          <Link href="/login?next=/demo/inbox" className="brand-link font-medium">
+            Log in
+          </Link>
+        </p>
+      </div>
+    );
+  }
+
+  if (viewer.role === "staff") {
+    return (
+      <div className="brand-card space-y-3 p-6 text-sm text-ink-muted">
+        <p>Staff accounts inspect email delivery status in the staff outbox.</p>
+        <p>
+          <Link href="/staff/emails" className="brand-link font-medium">
+            Open Staff Email Outbox
+          </Link>
+        </p>
+      </div>
+    );
+  }
+
+  await drainOutbox().catch((error: unknown) => {
+    console.warn("Outbox drain failed on Demo Inbox:", error instanceof Error ? error.message : String(error));
+  });
   const params = await searchParams;
-  const recipient = (params.recipient ?? "").trim();
-  const messages = await listDemoInboxMessages({ recipientEmail: recipient || undefined });
+  const rawRecipient = typeof params.recipient === "string" ? params.recipient : "";
+  const recipientFilter = rawRecipient.trim();
+  const normalizedFilter = recipientFilter.toLowerCase();
+  const matchesOwner = normalizedFilter === "" || normalizedFilter === viewer.email.toLowerCase();
+  const messages = matchesOwner
+    ? await listDemoInboxMessages({ recipientEmail: viewer.email })
+    : [];
 
   return (
     <div className="space-y-6">
@@ -40,16 +76,16 @@ async function DemoInboxContent({ searchParams }: DemoInboxPageProps) {
           <input
             name="recipient"
             type="email"
-            defaultValue={recipient}
-            placeholder="customer@example.com"
+            defaultValue={recipientFilter}
+            placeholder={viewer.email}
             className="brand-input font-normal normal-case"
           />
         </label>
-        <button type="submit" className="brand-btn-primary">
+        <button type="submit" className="brand-btn-primary text-sm">
           Filter
         </button>
-        {recipient.length > 0 && (
-          <Link href="/demo/inbox" className="brand-link px-2 py-2 text-sm font-medium">
+        {recipientFilter !== "" && (
+          <Link href="/demo/inbox" className="brand-btn-secondary text-sm">
             Clear
           </Link>
         )}
@@ -57,36 +93,35 @@ async function DemoInboxContent({ searchParams }: DemoInboxPageProps) {
 
       {messages.length === 0 ? (
         <div className="brand-card p-8 text-center text-sm text-ink-muted">
-          {recipient.length > 0
-            ? `No delivered emails found for ${recipient}.`
-            : "No delivered emails yet."}
+          {recipientFilter !== ""
+            ? `No messages found for ${recipientFilter}.`
+            : "No demo emails have been sent to your account yet."}
         </div>
       ) : (
         <ul className="space-y-4">
           {messages.map((message) => (
-            <li key={message.id} className="brand-card flex flex-col gap-3 p-5 break-words">
+            <li key={message.id} className="brand-card p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border-subtle pb-3">
                 <div>
                   <h2 className="text-base font-semibold text-foreground">{message.subject}</h2>
-                  <p className="text-sm text-ink-muted">To: {message.recipientEmail}</p>
+                  <p className="mt-0.5 text-xs text-ink-muted">
+                    To: <span className="font-mono text-foreground">{message.recipientEmail}</span>
+                  </p>
                 </div>
-                <time
-                  dateTime={message.deliveredAt.toISOString()}
-                  className="font-mono text-xs text-ink-subtle"
-                >
-                  {message.deliveredAt.toISOString()}
+                <time className="text-xs text-ink-subtle tabular-nums">
+                  {message.deliveredAt.toISOString().replace("T", " ").slice(0, 19)} UTC
                 </time>
               </div>
-              <p className="whitespace-pre-line text-sm leading-relaxed text-foreground">
+              <pre className="mt-3 whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground">
                 {message.bodyText}
-              </p>
+              </pre>
               {message.links.length > 0 && (
-                <div className="flex flex-wrap gap-2.5 pt-1">
+                <div className="mt-4 flex flex-wrap gap-2">
                   {message.links.map((link) => (
                     <Link
                       key={`${message.id}-${link.href}`}
                       href={link.href}
-                      className="brand-btn-primary text-sm"
+                      className="brand-btn-primary text-xs"
                     >
                       {link.label}
                     </Link>

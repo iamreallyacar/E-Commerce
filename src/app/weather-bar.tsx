@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { moodLabel } from "@/weather/mood";
 import type { WeatherForecast, WeatherHour, WeatherMood } from "@/weather/types";
 
 const STORAGE_KEY = "hoshizora_weather_offset_v1";
@@ -35,19 +36,6 @@ function subscribeNoop(): () => void {
   return () => {
     void 0;
   };
-}
-
-function moodDisplayLabel(mood: WeatherMood): string {
-  switch (mood) {
-    case "clear-day":
-      return "Clear day";
-    case "rain":
-      return "Rain";
-    case "dusk":
-      return "Dusk";
-    case "starlit-night":
-      return "Starlit night";
-  }
 }
 
 function moodIcon(mood: WeatherMood): string {
@@ -183,7 +171,7 @@ export function WeatherBar({ forecast }: { forecast: WeatherForecast }) {
               {activeHour.jstLabel}
             </span>
             <span className="brand-badge brand-badge-indigo" data-testid="weather-mood-badge">
-              {moodDisplayLabel(activeMood)}
+              {moodLabel(activeMood)}
             </span>
             {forecast.source === "fallback" && (
               <span className="text-ink-subtle" title="Showing deterministic Fuji forecast">

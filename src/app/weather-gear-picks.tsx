@@ -1,7 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { yen } from "@/pages-support/showing";
 import {
   pickGearForHour,
@@ -62,10 +63,24 @@ export function WeatherGearPicks({
 }) {
   const storedOffset = useSyncExternalStore(subscribeOffset, readStoredOffset, readServerOffset);
   const offset = clampOffset(storedOffset, forecast.hours.length);
+  const [syncedHour, setSyncedHour] = useState<WeatherHour | null>(null);
+
+  useEffect(() => {
+    const onWeatherChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ hour?: WeatherHour } | null>).detail;
+      if (detail?.hour !== undefined) {
+        setSyncedHour(detail.hour);
+      }
+    };
+    window.addEventListener("hoshizora:weather-change", onWeatherChange);
+    return () => {
+      window.removeEventListener("hoshizora:weather-change", onWeatherChange);
+    };
+  }, []);
 
   const activeHour: WeatherHour | undefined = useMemo(
-    () => forecast.hours[offset] ?? forecast.hours[0],
-    [forecast.hours, offset],
+    () => syncedHour ?? forecast.hours[offset] ?? forecast.hours[0],
+    [syncedHour, forecast.hours, offset],
   );
 
   const picks = useMemo(() => {
@@ -110,13 +125,25 @@ export function WeatherGearPicks({
             className="group flex h-full flex-col gap-2.5 rounded-lg border border-border-subtle bg-surface-subtle/40 p-2.5 transition-colors hover:border-forest/50 hover:bg-surface-subtle/80"
           >
             <div className="flex items-start gap-2.5">
-              <div className="h-14 w-14 shrink-0 overflow-hidden rounded-md bg-surface-subtle">
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md bg-surface-subtle">
                 {product.firstPicture !== null ? (
-                  <img
-                    src={product.firstPicture}
-                    alt=""
-                    className="h-full w-full object-cover"
-                  />
+                  product.firstPicture.startsWith("/") ? (
+                    <Image
+                      src={product.firstPicture}
+                      alt=""
+                      fill
+                      sizes="56px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <img
+                      src={product.firstPicture}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover"
+                    />
+                  )
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-[10px] text-ink-subtle">
                     No img

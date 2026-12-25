@@ -165,10 +165,18 @@ async function cancelAndRefundOrderInner(options: {
 
   const startOutcome = await inTransaction(
     async (transaction) => {
+      await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('refund:' || ${orderNumber}))`;
       const rows = await transaction.$queryRaw<
-        { id: string; customer_id: string; status: string; payment_intent_id: string | null; refund_id: string | null }[]
+        {
+          id: string;
+          customer_id: string;
+          status: string;
+          payment_intent_id: string | null;
+          refund_id: string | null;
+          refund_attempt: number;
+        }[]
       >`
-        SELECT id, customer_id, status, payment_intent_id, refund_id
+        SELECT id, customer_id, status, payment_intent_id, refund_id, refund_attempt
         FROM orders
         WHERE number = ${orderNumber}
         FOR UPDATE
@@ -195,15 +203,17 @@ async function cancelAndRefundOrderInner(options: {
         return { ok: false as const, refusal: "no-payment-intent" as const };
       }
 
+      const nextAttempt = currentStatus === "paid" ? row.refund_attempt + 1 : Math.max(1, row.refund_attempt);
       await transaction.order.update({
         where: { id: row.id },
-        data: { status: "refund_pending" },
+        data: { status: "refund_pending", refundAttempt: nextAttempt },
       });
 
       return {
         ok: true as const,
         orderId: row.id,
         paymentIntentId: row.payment_intent_id,
+        refundAttempt: nextAttempt,
       };
     },
     { timeLimitMs: REFUND_TIME_LIMIT_MS },
@@ -213,13 +223,19 @@ async function cancelAndRefundOrderInner(options: {
     return startOutcome;
   }
 
+  const idempotencyKey =
+    startOutcome.refundAttempt <= 1
+      ? `refund-${startOutcome.orderId}`
+      : `refund-${startOutcome.orderId}-${String(startOutcome.refundAttempt)}`;
+
   const refundOutcome = await executor({
     paymentIntentId: startOutcome.paymentIntentId,
     orderNumber,
-    idempotencyKey: `refund-${startOutcome.orderId}`,
+    idempotencyKey,
   });
 
   if (!refundOutcome.ok) {
+    console.error(`Stripe refund failed for order ${orderNumber} (${refundOutcome.refusal}): ${refundOutcome.detail}`);
     await inTransaction(
       async (transaction) => {
         const rows = await transaction.$queryRaw<{ id: string; status: string; refund_id: string | null }[]>`
@@ -252,11 +268,13 @@ async function cancelAndRefundOrderInner(options: {
       },
       { timeLimitMs: REFUND_TIME_LIMIT_MS },
     );
-    await drainOutbox().catch(() => {});
+    await drainOutbox().catch((error: unknown) => {
+      console.warn("Outbox drain failed after refund completion:", error instanceof Error ? error.message : String(error));
+    });
     return { ok: true, status: "refunded", refundId: refundOutcome.refundId };
   }
 
-  await inTransaction(
+  const postStatus = await inTransaction(
     async (transaction) => {
       const rows = await transaction.$queryRaw<{ id: string; status: string }[]>`
         SELECT id, status
@@ -270,10 +288,19 @@ async function cancelAndRefundOrderInner(options: {
           where: { id: row.id },
           data: { refundId: refundOutcome.refundId },
         });
+        return "refund_pending" as const;
       }
+      return row?.status ?? "refund_pending";
     },
     { timeLimitMs: REFUND_TIME_LIMIT_MS },
   );
+
+  if (postStatus === "refunded") {
+    return { ok: true, status: "refunded", refundId: refundOutcome.refundId };
+  }
+  if (postStatus === "paid") {
+    return { ok: false, refusal: "refund-failed", detail: "Refund was reverted before completion." };
+  }
 
   return { ok: true, status: "refund_pending", refundId: refundOutcome.refundId };
 }

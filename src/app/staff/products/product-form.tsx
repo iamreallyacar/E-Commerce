@@ -50,7 +50,12 @@ export function ProductForm({
 
       <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
         Category
-        <select name="categoryId" defaultValue={state.values.categoryId} className="brand-input">
+        <select
+          key={state.values.categoryId}
+          name="categoryId"
+          defaultValue={state.values.categoryId}
+          className="brand-input"
+        >
           <option value="">Select a category</option>
           {categories.map((category) => (
             <option key={category.id} value={category.id}>

@@ -198,7 +198,18 @@ export async function browseProducts(
   const enriched = matching
     .filter((p) => p.variants.length > 0)
     .map((p) => {
-      const { minPrice, hasMultiplePrices } = summarizePrices(p.variants);
+      const minPriceFilter = query.minPrice ?? null;
+      const maxPriceFilter = query.maxPrice ?? null;
+      const priceFilteredVariants =
+        minPriceFilter !== null || maxPriceFilter !== null
+          ? p.variants.filter((v) => {
+              if (minPriceFilter !== null && v.price < minPriceFilter) return false;
+              if (maxPriceFilter !== null && v.price > maxPriceFilter) return false;
+              return true;
+            })
+          : p.variants;
+      const pricingVariants = priceFilteredVariants.length > 0 ? priceFilteredVariants : p.variants;
+      const { minPrice, hasMultiplePrices } = summarizePrices(pricingVariants);
       return { ...p, minPrice, hasMultiplePrices, relevance: scoreMap?.get(p.id) ?? 0 };
     });
 

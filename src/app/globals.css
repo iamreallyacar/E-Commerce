@@ -67,6 +67,8 @@ html[data-weather-mood="dusk"] {
   --amber-soft: #f8ebe0;
   --danger: #a33330;
   --danger-soft: #f9e9e8;
+  --danger-hover: #f2d5d2;
+  --danger-border: #e6b8b3;
   --weather-bar-bg: rgba(252, 246, 242, 0.92);
 }
 
@@ -90,6 +92,8 @@ html[data-weather-mood="starlit-night"] {
   --amber-soft: #36291a;
   --danger: #f0958d;
   --danger-soft: #3d1f21;
+  --danger-hover: #52292c;
+  --danger-border: #7a3e43;
   --weather-bar-bg: rgba(23, 33, 51, 0.92);
 }
 
@@ -238,13 +242,13 @@ h3 {
     font-size: 0.875rem;
     border-radius: 0.5rem;
     padding: 0.45rem 0.9rem;
-    border: 1px solid #e6b8b3;
+    border: 1px solid var(--danger-border, #e6b8b3);
     transition: background-color 150ms ease, border-color 150ms ease;
     cursor: pointer;
   }
 
   .brand-btn-danger:hover:not(:disabled) {
-    background-color: #f8dfdc;
+    background-color: var(--danger-hover, #f8dfdc);
     border-color: var(--danger);
   }
 

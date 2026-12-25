@@ -66,6 +66,26 @@ export async function enqueueEmailInTransaction(
   return id;
 }
 
+const SEND_TIMEOUT_MS = 20_000;
+
+async function sendWithTimeout(transport: EmailTransport, payload: OutboxEmailPayload): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      transport.send(payload),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error(`Email transport timed out after ${String(SEND_TIMEOUT_MS)}ms`));
+        }, SEND_TIMEOUT_MS);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) {
+      clearTimeout(timer);
+    }
+  }
+}
+
 export async function drainOutbox(options?: {
   transport?: EmailTransport;
   limit?: number;
@@ -129,21 +149,23 @@ export async function drainOutbox(options?: {
     };
 
     try {
-      await transport.send(payload);
-      await database().outboxEmail.update({
-        where: { id: row.id },
+      await sendWithTimeout(transport, payload);
+      const completed = await database().outboxEmail.updateMany({
+        where: { id: row.id, status: "pending", attempts: row.attempts },
         data: {
           status: "sent",
           lastError: null,
           sentAt: now(),
         },
       });
-      sent += 1;
+      if (completed.count > 0) {
+        sent += 1;
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       const exhausted = row.attempts >= row.max_attempts;
-      await database().outboxEmail.update({
-        where: { id: row.id },
+      const updated = await database().outboxEmail.updateMany({
+        where: { id: row.id, status: "pending", attempts: row.attempts },
         data: {
           status: exhausted ? "failed" : "pending",
           lastError: message,
@@ -152,10 +174,12 @@ export async function drainOutbox(options?: {
             : new Date(now().getTime() + retryBackoffMs(row.attempts)),
         },
       });
-      if (exhausted) {
-        failed += 1;
-      } else {
-        retried += 1;
+      if (updated.count > 0) {
+        if (exhausted) {
+          failed += 1;
+        } else {
+          retried += 1;
+        }
       }
     }
   }
@@ -191,8 +215,8 @@ export async function retryOutboxEmail(
     return { ok: false, refusal: "not-failed" };
   }
 
-  await database().outboxEmail.update({
-    where: { id: existing.id },
+  const resetResult = await database().outboxEmail.updateMany({
+    where: { id: existing.id, status: "failed" },
     data: {
       status: "pending",
       attempts: 0,
@@ -200,6 +224,9 @@ export async function retryOutboxEmail(
       nextAttemptAt: now(),
     },
   });
+  if (resetResult.count === 0) {
+    return { ok: false, refusal: "not-failed" };
+  }
 
   await drainOutbox({ transport: options?.transport });
 

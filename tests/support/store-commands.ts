@@ -15,7 +15,7 @@ export interface CommandOutcome {
 export function copyOfProject(): string {
   mkdirSync(COPIES_FOLDER, { recursive: true });
   const copyRoot = mkdtempSync(join(COPIES_FOLDER, "copy-"));
-  const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], {
+  const files = execFileSync("git", ["ls-files", "--cached", "-z"], {
     cwd: PROJECT_ROOT,
     encoding: "utf8",
   })

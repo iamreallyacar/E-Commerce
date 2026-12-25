@@ -72,6 +72,12 @@ function checkSetting(
   return value;
 }
 
+function weatherModeProblem(value: string): string | undefined {
+  return value === "live" || value === "offline"
+    ? undefined
+    : "WEATHER_MODE must be 'live' or 'offline' when set";
+}
+
 export function readSettings(source: Record<string, string | undefined> = process.env): Settings {
   const problems: SettingProblem[] = [];
   const checkedSettings: Settings = {
@@ -80,6 +86,13 @@ export function readSettings(source: Record<string, string | undefined> = proces
     stripeWebhookSecret: checkSetting(source, "STRIPE_WEBHOOK_SECRET", stripeWebhookSecretProblem, problems),
     publicAddress: checkSetting(source, "PUBLIC_ADDRESS", publicAddressProblem, problems).replace(/\/$/, ""),
   };
+  const rawWeatherMode = source.WEATHER_MODE;
+  if (rawWeatherMode !== undefined && rawWeatherMode !== "") {
+    const weatherProblem = weatherModeProblem(rawWeatherMode);
+    if (weatherProblem !== undefined) {
+      problems.push({ settingName: "WEATHER_MODE", message: weatherProblem });
+    }
+  }
   if (problems.length > 0) {
     throw new SettingsError(problems);
   }

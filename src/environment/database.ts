@@ -8,7 +8,12 @@ const storeGlobals = globalThis as typeof globalThis & { storeDatabase?: PrismaC
 
 export function database(): PrismaClient {
   storeGlobals.storeDatabase ??= new PrismaClient({
-    adapter: new PrismaPg({ connectionString: settings().databaseUrl }),
+    adapter: new PrismaPg({
+      connectionString: settings().databaseUrl,
+      connectionTimeoutMillis: 10_000,
+      idleTimeoutMillis: 30_000,
+      statement_timeout: 30_000,
+    }),
   });
   return storeGlobals.storeDatabase;
 }

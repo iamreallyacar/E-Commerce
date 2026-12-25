@@ -8,6 +8,7 @@ import {
   getLakeKawaguchiForecast,
   moonIlluminationFor,
   parseOpenMeteoForecast,
+  pickGearForHour,
   roundToUtcHour,
   solarPhaseFor,
 } from "./index";
@@ -203,6 +204,60 @@ describe("Lake Kawaguchi forecast service", () => {
       if (precipitationMm >= 0.2 || weatherCode === 61) {
         expect(mood).toBe("rain");
       }
+    }
+  });
+
+  it("does not return stale offline fallback cache when switching to online mode within TTL", async () => {
+    clearWeatherCache();
+    const anchor = new Date("2026-12-25T00:00:00Z");
+    const offlineForecast = await getLakeKawaguchiForecast({ forceOffline: true, clockNow: anchor });
+    expect(offlineForecast.source).toBe("fallback");
+
+    let fetchCalls = 0;
+    const fakeFetch: typeof fetch = () => {
+      fetchCalls += 1;
+      return Promise.resolve(new Response("{}", { status: 503 }));
+    };
+    await getLakeKawaguchiForecast({
+      forceOffline: false,
+      clockNow: new Date(anchor.getTime() + 60_000),
+      fetchImpl: fakeFetch,
+    });
+    expect(fetchCalls).toBe(1);
+  });
+
+  it("picks rain gear in cold rain, clear-day gear in cool daylight, and avoids sub-zero gear on warm dusk", () => {
+    const items = [
+      { id: "p-rain-1", name: "Dome Tent", available: 5, weatherTags: ["rain", "wind"], tempRatingC: null },
+      { id: "p-rain-2", name: "Hex Tarp", available: 5, weatherTags: ["rain"], tempRatingC: null },
+      { id: "p-day-1", name: "Camp Chair", available: 5, weatherTags: ["clear-day"], tempRatingC: null },
+      { id: "p-day-2", name: "Coffee Dripper", available: 5, weatherTags: ["clear-day"], tempRatingC: null },
+      { id: "p-dusk-1", name: "Lantern", available: 5, weatherTags: ["stargazing"], tempRatingC: null },
+      { id: "p-cold-1", name: "Insulated Pad", available: 5, weatherTags: ["cold-night"], tempRatingC: -5 },
+      { id: "p-cold-2", name: "Sleeping Bag", available: 5, weatherTags: ["cold-night"], tempRatingC: -2 },
+    ];
+
+    const winter = buildFallbackForecast(new Date("2026-12-25T00:00:00Z"));
+    const coldRain = winter.hours.find((h) => h.mood === "rain");
+    expect(coldRain).toBeDefined();
+    if (coldRain) {
+      const picks = pickGearForHour(items, coldRain, 2);
+      expect(picks.every((p) => p.product.weatherTags.includes("rain"))).toBe(true);
+    }
+
+    const coolDay = winter.hours.find((h) => h.mood === "clear-day" && h.temperatureC <= 10);
+    expect(coolDay).toBeDefined();
+    if (coolDay) {
+      const picks = pickGearForHour(items, coolDay, 2);
+      expect(picks.every((p) => p.product.weatherTags.includes("clear-day"))).toBe(true);
+    }
+
+    const summer = buildFallbackForecast(new Date("2026-07-15T00:00:00Z"));
+    const warmDusk = summer.hours.find((h) => h.mood === "dusk");
+    expect(warmDusk).toBeDefined();
+    if (warmDusk) {
+      const picks = pickGearForHour(items, warmDusk, 3);
+      expect(picks.every((p) => !p.reason.includes("Rated to"))).toBe(true);
     }
   });
 });

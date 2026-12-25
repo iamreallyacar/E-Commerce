@@ -63,6 +63,9 @@ jobs:
       - name: Install the test browsers
         run: npx playwright install --with-deps chromium firefox webkit msedge
 
+      - name: Structural boundary check
+        run: ./xray --check
+
       - name: Lint
         run: npm run lint
 
@@ -84,11 +87,13 @@ jobs:
       - name: System tests
         run: npm run test:system
         env:
+          PLAYWRIGHT_SKIP_BUILD: "1"
           E2E_BROWSERS: chromium,firefox,webkit,msedge
 
       - name: Acceptance tests
         run: npm run test:acceptance
         env:
+          PLAYWRIGHT_SKIP_BUILD: "1"
           E2E_BROWSERS: chromium,firefox,webkit,msedge
 
       - name: Keep the Playwright report

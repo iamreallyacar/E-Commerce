@@ -153,6 +153,7 @@ def find_dead_files(files: list[Path], graph: dict[str, set[str]]) -> list[str]:
         mod = module_of(f)
         if mod == "app" or rel in {
             "src/instrumentation.ts",
+            "src/proxy.ts",
             "src/demo/setup-command.ts",
             "src/environment/build-settings-check.ts",
         }:

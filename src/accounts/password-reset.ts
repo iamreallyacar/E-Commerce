@@ -40,24 +40,24 @@ export async function requestPasswordReset(
 
   const currentTime = now();
   const cooldownCutoff = new Date(currentTime.getTime() - RESET_COOLDOWN_MS);
-  const recentToken = await database().passwordResetToken.findFirst({
-    where: {
-      accountId: account.id,
-      usedAt: null,
-      createdAt: { gt: cooldownCutoff },
-    },
-    select: { tokenHash: true },
-  });
-  if (recentToken !== null) {
-    return { ok: true };
-  }
-
   const rawToken = randomBytes(RESET_TOKEN_BYTES).toString("base64url");
   const hash = tokenHash(rawToken);
   const expiresAt = new Date(currentTime.getTime() + RESET_TOKEN_TTL_MS);
 
-  await inTransaction(
+  const created = await inTransaction(
     async (transaction) => {
+      await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('pwreset:' || ${account.id}))`;
+      const recentToken = await transaction.passwordResetToken.findFirst({
+        where: {
+          accountId: account.id,
+          usedAt: null,
+          createdAt: { gt: cooldownCutoff },
+        },
+        select: { tokenHash: true },
+      });
+      if (recentToken !== null) {
+        return false;
+      }
       await transaction.passwordResetToken.updateMany({
         where: { accountId: account.id, usedAt: null },
         data: { usedAt: currentTime },
@@ -86,12 +86,15 @@ export async function requestPasswordReset(
         links: [{ label: "Reset password", href: `/reset-password/${rawToken}` }],
         orderNumber: null,
       });
+      return true;
     },
     { timeLimitMs: RESET_TIME_LIMIT_MS },
   );
 
-  if (options?.autoDrain !== false) {
-    await drainOutbox().catch(() => {});
+  if (created && options?.autoDrain !== false) {
+    await drainOutbox().catch((error: unknown) => {
+      console.warn("Outbox drain failed after password reset request:", error instanceof Error ? error.message : String(error));
+    });
   }
 
   return { ok: true };

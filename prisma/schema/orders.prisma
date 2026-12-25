@@ -16,11 +16,15 @@ model Order {
   paymentPageReference String?     @map("payment_page_reference")
   paymentIntentId      String?     @map("payment_intent_id")
   refundId             String?     @map("refund_id")
+  refundAttempt        Int         @default(0) @map("refund_attempt")
   startedAt            DateTime    @map("started_at") @db.Timestamptz
   paidAt               DateTime?   @map("paid_at") @db.Timestamptz
   refundedAt           DateTime?   @map("refunded_at") @db.Timestamptz
   lines                OrderLine[]
 
+  @@index([status, startedAt])
+  @@index([customerId, status, startedAt])
+  @@index([paymentIntentId])
   @@map("orders")
 }
 

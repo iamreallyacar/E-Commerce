@@ -1,7 +1,9 @@
-import type { DatabaseClient } from "@/environment";
+import { now, type DatabaseClient } from "@/environment";
 import { comparableEmail } from "./email";
 import { hashPassword } from "./passwords";
 import type { Role, SavedAddress } from "./types";
+
+const LOCKOUT_RETENTION_MS = 15 * 60 * 1000;
 
 export interface StartingAccount {
   id: string;
@@ -13,6 +15,16 @@ export interface StartingAccount {
 }
 
 export async function replaceWithStartingAccounts(transaction: DatabaseClient, accounts: StartingAccount[]): Promise<void> {
+  const currentTime = now();
+  const staleCutoff = new Date(currentTime.getTime() - LOCKOUT_RETENTION_MS);
+  await transaction.loginLockout.deleteMany({
+    where: {
+      OR: [
+        { lockedUntil: { lte: currentTime } },
+        { lockedUntil: null, windowStart: { lte: staleCutoff } },
+      ],
+    },
+  });
   await transaction.passwordResetToken.deleteMany();
   await transaction.login.deleteMany();
   await transaction.account.deleteMany();

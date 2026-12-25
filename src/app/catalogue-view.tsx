@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   buildCatalogueHref,
@@ -169,11 +170,23 @@ export function CatalogueView({
                 >
                   <div className="relative aspect-square w-full overflow-hidden bg-surface-subtle">
                     {product.firstPicture !== null ? (
-                      <img
-                        src={product.firstPicture}
-                        alt=""
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                      />
+                      product.firstPicture.startsWith("/") ? (
+                        <Image
+                          src={product.firstPicture}
+                          alt=""
+                          fill
+                          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                      ) : (
+                        <img
+                          src={product.firstPicture}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                      )
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-sm text-ink-subtle">
                         No picture available
@@ -191,7 +204,7 @@ export function CatalogueView({
                     )}
                     {product.hasSpin && (
                       <span
-                        className="brand-badge absolute right-2.5 bottom-2.5 bg-foreground/75 text-white backdrop-blur-xs"
+                        className="brand-badge absolute right-2.5 bottom-2.5 bg-[#141a24]/85 text-white backdrop-blur-xs"
                         aria-label="360° view available"
                       >
                         360°
