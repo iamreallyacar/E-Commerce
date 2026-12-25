@@ -17,10 +17,13 @@ model Product {
   // In the order they are shown.
   pictures    String[]
   // Optional ordered 360° turntable spin frame URLs.
-  spinFrames  String[]         @default([]) @map("spin_frames")
-  weatherTags String[]         @default([]) @map("weather_tags")
-  tempRatingC Int?             @map("temp_rating_c")
-  onSale      Boolean          @map("on_sale")
+  spinFrames     String[]         @default([]) @map("spin_frames")
+  weatherTags    String[]         @default([]) @map("weather_tags")
+  tempRatingC    Int?             @map("temp_rating_c")
+  modelUrl       String?          @map("model_url")
+  weightGrams    Int?             @map("weight_grams")
+  packedVolumeMl Int?             @map("packed_volume_ml")
+  onSale         Boolean          @map("on_sale")
   addedAt     DateTime         @map("added_at") @db.Timestamptz
   variants    ProductVariant[]
 

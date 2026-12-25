@@ -208,6 +208,52 @@ export function ProductForm({
         )}
       </label>
 
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
+        3D model URL (.glb, optional)
+        <input
+          name="modelUrl"
+          type="text"
+          defaultValue={state.values.modelUrl}
+          placeholder="/models/prod-titanium-mug.glb"
+          className="brand-input"
+        />
+        {state.errors.modelUrl !== undefined && (
+          <span className="text-xs font-medium text-danger">{state.errors.modelUrl}</span>
+        )}
+      </label>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
+          Weight (grams, optional)
+          <input
+            name="weightGrams"
+            type="text"
+            inputMode="numeric"
+            defaultValue={state.values.weightGrams}
+            placeholder="e.g. 280"
+            className="brand-input tabular-nums"
+          />
+          {state.errors.weightGrams !== undefined && (
+            <span className="text-xs font-medium text-danger">{state.errors.weightGrams}</span>
+          )}
+        </label>
+
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
+          Packed volume (mL, optional)
+          <input
+            name="packedVolumeMl"
+            type="text"
+            inputMode="numeric"
+            defaultValue={state.values.packedVolumeMl}
+            placeholder="e.g. 680"
+            className="brand-input tabular-nums"
+          />
+          {state.errors.packedVolumeMl !== undefined && (
+            <span className="text-xs font-medium text-danger">{state.errors.packedVolumeMl}</span>
+          )}
+        </label>
+      </div>
+
       <label className="flex items-center gap-2 text-sm text-foreground">
         <input name="onSale" type="checkbox" defaultChecked={state.values.onSale} className="accent-forest" />
         On sale (visible to customers)

@@ -47,6 +47,9 @@ async function NewStaffProductContent() {
             spinFrames: "",
             weatherTags: [],
             tempRatingC: "",
+            modelUrl: "",
+            weightGrams: "",
+            packedVolumeMl: "",
             onSale: true,
           }}
           submitLabel="Add product"

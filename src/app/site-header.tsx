@@ -24,6 +24,9 @@ export function SiteHeader() {
             <Link href="/categories" className="font-medium text-ink-muted transition-colors hover:text-forest">
               Categories
             </Link>
+            <Link href="/campsite" className="font-medium text-ink-muted transition-colors hover:text-forest">
+              Campsite 3D
+            </Link>
             <Link href="/demo/inbox" className="font-medium text-ink-muted transition-colors hover:text-forest">
               Demo inbox
             </Link>

@@ -14,6 +14,9 @@ export interface StartingProduct {
   spinFrames?: string[];
   weatherTags?: string[];
   tempRatingC?: number | null;
+  modelUrl?: string | null;
+  weightGrams?: number | null;
+  packedVolumeMl?: number | null;
   addedAt: Date;
 }
 
@@ -43,6 +46,9 @@ export async function replaceWithStartingCatalogue(
       spinFrames: product.spinFrames ?? [],
       weatherTags: product.weatherTags ?? [],
       tempRatingC: product.tempRatingC ?? null,
+      modelUrl: product.modelUrl ?? null,
+      weightGrams: product.weightGrams ?? null,
+      packedVolumeMl: product.packedVolumeMl ?? null,
       onSale: true,
     })),
   });

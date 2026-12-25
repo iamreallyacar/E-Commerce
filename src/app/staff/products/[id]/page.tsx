@@ -57,6 +57,9 @@ async function EditStaffProductContent({ params }: EditStaffProductPageProps) {
               spinFrames: product.spinFrames.join("\n"),
               weatherTags: product.weatherTags,
               tempRatingC: product.tempRatingC === null ? "" : String(product.tempRatingC),
+              modelUrl: product.modelUrl ?? "",
+              weightGrams: product.weightGrams === null ? "" : String(product.weightGrams),
+              packedVolumeMl: product.packedVolumeMl === null ? "" : String(product.packedVolumeMl),
               onSale: product.onSale,
             }}
             submitLabel="Save product details"

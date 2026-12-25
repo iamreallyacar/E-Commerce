@@ -72,6 +72,42 @@ async function ProductDetails({ params }: { params: PageProps<"/products/[id]">[
                 />
               </div>
             )}
+            {(product.weightGrams !== null || product.packedVolumeMl !== null || product.modelUrl !== null) && (
+              <div className="mt-4 rounded-md border border-border-subtle bg-surface-subtle/60 p-3 text-xs text-ink-muted" data-testid="product-gear-specs">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                  {product.weightGrams !== null && (
+                    <span>
+                      Weight:{" "}
+                      <strong className="font-semibold text-foreground tabular-nums">
+                        {product.weightGrams >= 1000
+                          ? `${(product.weightGrams / 1000).toFixed(2)} kg`
+                          : `${String(product.weightGrams)} g`}
+                      </strong>
+                    </span>
+                  )}
+                  {product.packedVolumeMl !== null && (
+                    <span>
+                      Packed volume:{" "}
+                      <strong className="font-semibold text-foreground tabular-nums">
+                        {product.packedVolumeMl >= 1000
+                          ? `${(product.packedVolumeMl / 1000).toFixed(1)} L`
+                          : `${String(product.packedVolumeMl)} mL`}
+                      </strong>
+                    </span>
+                  )}
+                </div>
+                {product.modelUrl !== null && (
+                  <p className="mt-2">
+                    <Link
+                      href={`/campsite?add=${encodeURIComponent(product.id)}`}
+                      className="brand-link font-medium"
+                    >
+                      Preview in 3D campsite →
+                    </Link>
+                  </p>
+                )}
+              </div>
+            )}
             <div className="mt-5 border-t border-border-subtle pt-5">
               <VariantPurchasePanel
                 variants={product.variants}

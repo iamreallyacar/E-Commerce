@@ -23,6 +23,9 @@ export interface ProductFormValues {
   spinFrames: string;
   weatherTags: string[];
   tempRatingC: string;
+  modelUrl: string;
+  weightGrams: string;
+  packedVolumeMl: string;
   onSale: boolean;
   sku?: string;
   variantLabel?: string;
@@ -88,6 +91,17 @@ function parseOptionalTempC(raw: string): number | null {
   return Number.parseInt(trimmed, 10);
 }
 
+function parseOptionalPositiveInt(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (trimmed.length === 0) {
+    return null;
+  }
+  if (!/^\d+$/.test(trimmed)) {
+    return Number.NaN;
+  }
+  return Number.parseInt(trimmed, 10);
+}
+
 function parseWeatherTags(form: FormData): string[] {
   return form
     .getAll("weatherTags")
@@ -112,6 +126,9 @@ export async function saveProductFromForm(
     spinFrames: textFrom(form, "spinFrames"),
     weatherTags: parseWeatherTags(form),
     tempRatingC: textFrom(form, "tempRatingC"),
+    modelUrl: textFrom(form, "modelUrl"),
+    weightGrams: textFrom(form, "weightGrams"),
+    packedVolumeMl: textFrom(form, "packedVolumeMl"),
     onSale: form.get("onSale") === "on",
     ...(isNew
       ? {
@@ -136,6 +153,9 @@ export async function saveProductFromForm(
         spinFrames: parsePictures(values.spinFrames),
         weatherTags: values.weatherTags,
         tempRatingC: parseOptionalTempC(values.tempRatingC),
+        modelUrl: values.modelUrl.trim().length > 0 ? values.modelUrl.trim() : null,
+        weightGrams: parseOptionalPositiveInt(values.weightGrams),
+        packedVolumeMl: parseOptionalPositiveInt(values.packedVolumeMl),
         onSale: values.onSale,
         sku: values.sku ?? "",
         variantLabel: values.variantLabel ?? "",
@@ -150,6 +170,9 @@ export async function saveProductFromForm(
         spinFrames: parsePictures(values.spinFrames),
         weatherTags: values.weatherTags,
         tempRatingC: parseOptionalTempC(values.tempRatingC),
+        modelUrl: values.modelUrl.trim().length > 0 ? values.modelUrl.trim() : null,
+        weightGrams: parseOptionalPositiveInt(values.weightGrams),
+        packedVolumeMl: parseOptionalPositiveInt(values.packedVolumeMl),
         onSale: values.onSale,
       });
 

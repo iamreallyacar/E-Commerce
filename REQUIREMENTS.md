@@ -132,10 +132,10 @@ Build an online store for **Hoshizora Camp Supply**, a fictional small camping s
 ## v5
 
 ### Slice 1 — 3D Asset Pipeline, Gear Specs & Interactive Lakeside Campsite Scene
-- [ ] Batch-export script converting the 32 `.blend` `Product` collections in `hoshizora-camp-supply/models/` to lightweight `.glb` files in `public/models/` (preserving Principled BSDF materials and emissives for lighting gear, no baked texture bloat)
-- [ ] Store optional product-level 3D and pack-spec metadata (`modelUrl`, `weightGrams`, `packedVolumeMl`) on `Product` (URL-based, no file upload), seeded across all 32 demo products, editable on staff product forms, and displayed on product detail pages when set (degrading cleanly when unset)
-- [ ] Interactive `/campsite` 3D lakeside campsite builder built with `three` (accessible from site navigation): lakeside ground + camp table/mat zone for small gear, orbit/zoom camera, place/select/move/rotate/remove on-sale gear via both 3D pointer interaction and accessible UI controls, quick starter campsite layouts, and responsive layout at 360px and 1366px with graceful non-WebGL fallback
-- [ ] Campsite lighting synced with V4's active Lake Kawaguchi mood/time machine (`clear-day`, `rain`, `dusk`, `starlit-night`) plus an optional in-scene Day/Night override toggle that previews real lantern, headlamp, beacon, and string-light illumination at night
+- [x] Batch-export script converting the 32 `.blend` `Product` collections in `hoshizora-camp-supply/models/` to lightweight `.glb` files in `public/models/` (preserving Principled BSDF materials and emissives for lighting gear, no baked texture bloat)
+- [x] Store optional product-level 3D and pack-spec metadata (`modelUrl`, `weightGrams`, `packedVolumeMl`) on `Product` (URL-based, no file upload), seeded across all 32 demo products, editable on staff product forms, and displayed on product detail pages when set (degrading cleanly when unset)
+- [x] Interactive `/campsite` 3D lakeside campsite builder built with `three` (accessible from site navigation): lakeside ground + camp table/mat zone for small gear, orbit/zoom camera, place/select/move/rotate/remove on-sale gear via both 3D pointer interaction and accessible UI controls, quick starter campsite layouts, and responsive layout at 360px and 1366px with graceful non-WebGL fallback
+- [x] Campsite lighting synced with V4's active Lake Kawaguchi mood/time machine (`clear-day`, `rain`, `dusk`, `starlit-night`) plus an optional in-scene Day/Night override toggle that previews real lantern, headlamp, beacon, and string-light illumination at night
 
 ### Slice 2 — Pack Capacity Meters, Local Persistence & One-Click Add to Cart
 - [ ] Live total pack weight (`g`/`kg`) and packed volume (`L`) meters checked against store-matched capacity presets (`Saiko 22L Daypack`, `Ridge 45L Overnight Pack`, `Kei Car Trunk`) with clear over-capacity warnings

@@ -29,6 +29,17 @@ describe("starting data", () => {
     }
   });
 
+  it("every starting product has a valid existing .glb model and positive pack specs", () => {
+    const products = startingData(PUBLIC_ADDRESS).products;
+    expect(products.length).toBe(32);
+    for (const product of products) {
+      expect(product.modelUrl).toMatch(/^\/models\/.+\.glb$/);
+      expect(existsSync(`public${product.modelUrl ?? ""}`)).toBe(true);
+      expect(product.weightGrams).toBeGreaterThan(0);
+      expect(product.packedVolumeMl).toBeGreaterThan(0);
+    }
+  });
+
   it("every starting variant has exactly one stock entry, and every stock entry names a starting variant", () => {
     const data = startingData(PUBLIC_ADDRESS);
     const variantIds = data.variants.map((variant) => variant.id).sort();

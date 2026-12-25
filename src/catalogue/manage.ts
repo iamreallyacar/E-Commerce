@@ -47,6 +47,9 @@ export interface StaffProductDetail {
   spinFrames: string[];
   weatherTags: string[];
   tempRatingC: number | null;
+  modelUrl: string | null;
+  weightGrams: number | null;
+  packedVolumeMl: number | null;
   onSale: boolean;
   variants: StaffVariantRow[];
 }
@@ -69,6 +72,9 @@ export interface CreateProductInput {
   spinFrames?: string[];
   weatherTags?: string[];
   tempRatingC?: number | null;
+  modelUrl?: string | null;
+  weightGrams?: number | null;
+  packedVolumeMl?: number | null;
   onSale: boolean;
   sku: string;
   variantLabel: string;
@@ -84,6 +90,9 @@ export interface UpdateProductInput {
   spinFrames?: string[];
   weatherTags?: string[];
   tempRatingC?: number | null;
+  modelUrl?: string | null;
+  weightGrams?: number | null;
+  packedVolumeMl?: number | null;
   onSale: boolean;
 }
 
@@ -110,6 +119,9 @@ export type ProductFieldError =
   | "spinFrames"
   | "weatherTags"
   | "tempRatingC"
+  | "modelUrl"
+  | "weightGrams"
+  | "packedVolumeMl"
   | "sku"
   | "variantLabel"
   | "price"
@@ -201,6 +213,21 @@ function validateProductFields(input: UpdateProductInput): Partial<Record<Produc
       input.tempRatingC > MAX_TEMP_RATING_C
     ) {
       errors.tempRatingC = `Comfort temperature rating must be a whole number between ${String(MIN_TEMP_RATING_C)}°C and ${String(MAX_TEMP_RATING_C)}°C.`;
+    }
+  }
+  if (input.modelUrl !== undefined && input.modelUrl !== null && input.modelUrl.trim().length > 0) {
+    if (!isValidMediaUrl(input.modelUrl.trim())) {
+      errors.modelUrl = "Model URL must be a valid http, https, or site-relative (/...) web address.";
+    }
+  }
+  if (input.weightGrams !== undefined && input.weightGrams !== null) {
+    if (!Number.isInteger(input.weightGrams) || input.weightGrams < 1 || input.weightGrams > MAX_INT4) {
+      errors.weightGrams = "Weight must be a positive whole number of grams.";
+    }
+  }
+  if (input.packedVolumeMl !== undefined && input.packedVolumeMl !== null) {
+    if (!Number.isInteger(input.packedVolumeMl) || input.packedVolumeMl < 1 || input.packedVolumeMl > MAX_INT4) {
+      errors.packedVolumeMl = "Packed volume must be a positive whole number of millilitres.";
     }
   }
   return errors;
@@ -300,6 +327,9 @@ export async function productForStaffEdit(productId: string): Promise<StaffProdu
     spinFrames: product.spinFrames,
     weatherTags: product.weatherTags,
     tempRatingC: product.tempRatingC,
+    modelUrl: product.modelUrl,
+    weightGrams: product.weightGrams,
+    packedVolumeMl: product.packedVolumeMl,
     onSale: product.onSale,
     variants: product.variants.map((variant) => {
       const counts = stockMap.get(variant.id) ?? { inStock: 0, held: 0 };
@@ -389,6 +419,9 @@ export async function createProduct(input: CreateProductInput): Promise<SaveProd
             spinFrames: input.spinFrames ?? [],
             weatherTags: input.weatherTags !== undefined ? normalizeWeatherTags(input.weatherTags).tags : [],
             tempRatingC: input.tempRatingC ?? null,
+            modelUrl: input.modelUrl !== undefined && input.modelUrl !== null && input.modelUrl.trim().length > 0 ? input.modelUrl.trim() : null,
+            weightGrams: input.weightGrams ?? null,
+            packedVolumeMl: input.packedVolumeMl ?? null,
             onSale: input.onSale,
             addedAt: now(),
           },
@@ -454,6 +487,11 @@ export async function updateProduct(productId: string, input: UpdateProductInput
           ...(input.spinFrames !== undefined ? { spinFrames: input.spinFrames } : {}),
           ...(input.weatherTags !== undefined ? { weatherTags: normalizeWeatherTags(input.weatherTags).tags } : {}),
           ...(input.tempRatingC !== undefined ? { tempRatingC: input.tempRatingC } : {}),
+          ...(input.modelUrl !== undefined
+            ? { modelUrl: input.modelUrl !== null && input.modelUrl.trim().length > 0 ? input.modelUrl.trim() : null }
+            : {}),
+          ...(input.weightGrams !== undefined ? { weightGrams: input.weightGrams } : {}),
+          ...(input.packedVolumeMl !== undefined ? { packedVolumeMl: input.packedVolumeMl } : {}),
           onSale: input.onSale,
         },
       });

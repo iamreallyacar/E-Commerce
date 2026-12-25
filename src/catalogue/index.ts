@@ -1,3 +1,4 @@
+export { listCampsiteGear, type CampsiteGearItem } from "./campsite";
 export { variantsForCart, type CartVariant } from "./cart-products";
 export { categoryById, listCategories, type ListedCategory } from "./categories";
 export {

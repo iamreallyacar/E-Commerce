@@ -33,6 +33,9 @@ interface SeedProductSpec {
   day: number;
   weatherTags?: string[];
   tempRatingC?: number | null;
+  modelUrl?: string | null;
+  weightGrams?: number | null;
+  packedVolumeMl?: number | null;
   variants?: SeedVariantSpec[];
 }
 
@@ -401,6 +404,41 @@ const PRODUCT_WEATHER_METADATA: Record<string, { weatherTags: string[]; tempRati
   "prod-hip-pouch": { weatherTags: ["clear-day"], tempRatingC: null },
 };
 
+const PRODUCT_3D_SPECS: Record<string, { weightGrams: number; packedVolumeMl: number }> = {
+  "prod-titanium-mug": { weightGrams: 72, packedVolumeMl: 450 },
+  "prod-fuji-dome-tent": { weightGrams: 2150, packedVolumeMl: 6500 },
+  "prod-motoko-tarp": { weightGrams: 680, packedVolumeMl: 1800 },
+  "prod-solo-bivy": { weightGrams: 490, packedVolumeMl: 1400 },
+  "prod-forged-stakes": { weightGrams: 1080, packedVolumeMl: 650 },
+  "prod-ground-sheet": { weightGrams: 210, packedVolumeMl: 450 },
+  "prod-tent-pole-repair": { weightGrams: 24, packedVolumeMl: 40 },
+  "prod-kawaguchi-stove": { weightGrams: 86, packedVolumeMl: 280 },
+  "prod-cast-iron-skillet": { weightGrams: 1180, packedVolumeMl: 1200 },
+  "prod-titanium-kettle": { weightGrams: 140, packedVolumeMl: 750 },
+  "prod-folding-spork": { weightGrams: 17, packedVolumeMl: 25 },
+  "prod-coffee-dripper": { weightGrams: 95, packedVolumeMl: 220 },
+  "prod-insulated-bottle": { weightGrams: 360, packedVolumeMl: 850 },
+  "prod-windscreen": { weightGrams: 195, packedVolumeMl: 320 },
+  "prod-down-sleeping-bag": { weightGrams: 890, packedVolumeMl: 4200 },
+  "prod-insulated-pad": { weightGrams: 430, packedVolumeMl: 1300 },
+  "prod-foam-pad": { weightGrams: 410, packedVolumeMl: 6200 },
+  "prod-camp-pillow": { weightGrams: 115, packedVolumeMl: 250 },
+  "prod-silk-liner": { weightGrams: 135, packedVolumeMl: 380 },
+  "prod-wool-blanket": { weightGrams: 1450, packedVolumeMl: 5500 },
+  "prod-led-lantern": { weightGrams: 280, packedVolumeMl: 680 },
+  "prod-trail-headlamp": { weightGrams: 78, packedVolumeMl: 160 },
+  "prod-mini-beacon": { weightGrams: 45, packedVolumeMl: 85 },
+  "prod-lantern-stand": { weightGrams: 310, packedVolumeMl: 520 },
+  "prod-string-lights": { weightGrams: 165, packedVolumeMl: 360 },
+  "prod-candle-lantern": { weightGrams: 245, packedVolumeMl: 420 },
+  "prod-ridge-pack-45": { weightGrams: 1120, packedVolumeMl: 3500 },
+  "prod-daypack-22": { weightGrams: 610, packedVolumeMl: 1900 },
+  "prod-dry-sack-15": { weightGrams: 68, packedVolumeMl: 180 },
+  "prod-gear-tote": { weightGrams: 690, packedVolumeMl: 2400 },
+  "prod-hip-pouch": { weightGrams: 92, packedVolumeMl: 260 },
+  "prod-compression-sack": { weightGrams: 84, packedVolumeMl: 150 },
+};
+
 const FLAT_LAYOUT_PRODUCTS = new Set([
   "prod-folding-spork",
   "prod-forged-stakes",
@@ -483,6 +521,7 @@ export function startingData(publicAddress: string): StartingData {
     products: SEED_PRODUCTS.map((item) => {
       const hasPictures = item.pictures.length > 0;
       const weatherMeta = PRODUCT_WEATHER_METADATA[item.id];
+      const specMeta = PRODUCT_3D_SPECS[item.id];
       return {
         id: item.id,
         categoryId: item.categoryId,
@@ -496,6 +535,9 @@ export function startingData(publicAddress: string): StartingData {
           : [],
         weatherTags: item.weatherTags ?? weatherMeta?.weatherTags ?? [],
         tempRatingC: item.tempRatingC !== undefined ? item.tempRatingC : (weatherMeta?.tempRatingC ?? null),
+        modelUrl: item.modelUrl !== undefined ? item.modelUrl : (specMeta ? `/models/${item.id}.glb` : null),
+        weightGrams: item.weightGrams !== undefined ? item.weightGrams : (specMeta?.weightGrams ?? null),
+        packedVolumeMl: item.packedVolumeMl !== undefined ? item.packedVolumeMl : (specMeta?.packedVolumeMl ?? null),
         addedAt: new Date(Date.UTC(2026, 9, item.day, 0, 0, 0)),
       };
     }),
