@@ -6,6 +6,7 @@ import {
   type ProductListQuery,
 } from "@/catalogue";
 import { yen } from "@/pages-support/showing";
+import { WeatherBadges } from "./weather-badges";
 
 interface CatalogueViewProps {
   basePath: string;
@@ -163,6 +164,7 @@ export function CatalogueView({
               <li key={product.id}>
                 <Link
                   href={`/products/${product.id}`}
+                  aria-label={product.name}
                   className="brand-card group flex h-full flex-col overflow-hidden transition-all duration-150 hover:-translate-y-0.5 hover:border-forest/50 hover:shadow-md"
                 >
                   <div className="relative aspect-square w-full overflow-hidden bg-surface-subtle">
@@ -197,9 +199,16 @@ export function CatalogueView({
                     )}
                   </div>
                   <div className="flex flex-1 flex-col justify-between gap-2 p-3.5">
-                    <span className="line-clamp-2 text-sm font-semibold text-foreground group-hover:text-forest">
-                      {product.name}
-                    </span>
+                    <div className="space-y-2">
+                      <span className="line-clamp-2 text-sm font-semibold text-foreground group-hover:text-forest">
+                        {product.name}
+                      </span>
+                      <WeatherBadges
+                        weatherTags={product.weatherTags}
+                        tempRatingC={product.tempRatingC}
+                        maxTags={2}
+                      />
+                    </div>
                     <div className="flex items-baseline justify-between gap-2 pt-1">
                       <span className="tabular-nums text-base font-semibold text-foreground">
                         {product.hasMultiplePrices ? `from ${yen(product.minPrice)}` : yen(product.minPrice)}

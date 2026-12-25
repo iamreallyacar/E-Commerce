@@ -9,6 +9,7 @@ import {
   stockAndHeldForVariants,
   type LedgerEntry,
 } from "@/stock";
+import { MAX_TEMP_RATING_C, MIN_TEMP_RATING_C, normalizeWeatherTags } from "@/weather";
 
 export const MIN_PRODUCT_PRICE = 50;
 const MAX_INT4 = 2_147_483_647;
@@ -44,6 +45,8 @@ export interface StaffProductDetail {
   categoryId: string;
   pictures: string[];
   spinFrames: string[];
+  weatherTags: string[];
+  tempRatingC: number | null;
   onSale: boolean;
   variants: StaffVariantRow[];
 }
@@ -64,6 +67,8 @@ export interface CreateProductInput {
   categoryId: string;
   pictures: string[];
   spinFrames?: string[];
+  weatherTags?: string[];
+  tempRatingC?: number | null;
   onSale: boolean;
   sku: string;
   variantLabel: string;
@@ -77,6 +82,8 @@ export interface UpdateProductInput {
   categoryId: string;
   pictures: string[];
   spinFrames?: string[];
+  weatherTags?: string[];
+  tempRatingC?: number | null;
   onSale: boolean;
 }
 
@@ -101,6 +108,8 @@ export type ProductFieldError =
   | "categoryId"
   | "pictures"
   | "spinFrames"
+  | "weatherTags"
+  | "tempRatingC"
   | "sku"
   | "variantLabel"
   | "price"
@@ -177,6 +186,21 @@ function validateProductFields(input: UpdateProductInput): Partial<Record<Produc
     if (!isValidMediaUrl(url)) {
       errors.spinFrames = "Each 360° spin frame must be a valid http, https, or site-relative (/...) web address.";
       break;
+    }
+  }
+  if (input.weatherTags !== undefined) {
+    const { invalid } = normalizeWeatherTags(input.weatherTags);
+    if (invalid.length > 0) {
+      errors.weatherTags = `Unknown weather tag(s): ${invalid.join(", ")}.`;
+    }
+  }
+  if (input.tempRatingC !== undefined && input.tempRatingC !== null) {
+    if (
+      !Number.isInteger(input.tempRatingC) ||
+      input.tempRatingC < MIN_TEMP_RATING_C ||
+      input.tempRatingC > MAX_TEMP_RATING_C
+    ) {
+      errors.tempRatingC = `Comfort temperature rating must be a whole number between ${String(MIN_TEMP_RATING_C)}°C and ${String(MAX_TEMP_RATING_C)}°C.`;
     }
   }
   return errors;
@@ -274,6 +298,8 @@ export async function productForStaffEdit(productId: string): Promise<StaffProdu
     categoryId: product.categoryId,
     pictures: product.pictures,
     spinFrames: product.spinFrames,
+    weatherTags: product.weatherTags,
+    tempRatingC: product.tempRatingC,
     onSale: product.onSale,
     variants: product.variants.map((variant) => {
       const counts = stockMap.get(variant.id) ?? { inStock: 0, held: 0 };
@@ -361,6 +387,8 @@ export async function createProduct(input: CreateProductInput): Promise<SaveProd
             description: input.description.trim(),
             pictures: input.pictures,
             spinFrames: input.spinFrames ?? [],
+            weatherTags: input.weatherTags !== undefined ? normalizeWeatherTags(input.weatherTags).tags : [],
+            tempRatingC: input.tempRatingC ?? null,
             onSale: input.onSale,
             addedAt: now(),
           },
@@ -424,6 +452,8 @@ export async function updateProduct(productId: string, input: UpdateProductInput
           description: input.description.trim(),
           pictures: input.pictures,
           ...(input.spinFrames !== undefined ? { spinFrames: input.spinFrames } : {}),
+          ...(input.weatherTags !== undefined ? { weatherTags: normalizeWeatherTags(input.weatherTags).tags } : {}),
+          ...(input.tempRatingC !== undefined ? { tempRatingC: input.tempRatingC } : {}),
           onSale: input.onSale,
         },
       });

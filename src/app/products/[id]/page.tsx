@@ -5,6 +5,7 @@ import { productForPage, type ProductPageOutcome } from "@/catalogue";
 import { viewerCustomerId, whoIsAsking } from "@/pages-support/who-is-asking";
 import { VariantPurchasePanel } from "./add-to-cart-button";
 import { ProductGallery } from "./product-gallery";
+import { WeatherBadges } from "@/app/weather-badges";
 
 type ProductPageRefusal = Extract<ProductPageOutcome, { ok: false }>["refusal"];
 
@@ -63,6 +64,14 @@ async function ProductDetails({ params }: { params: PageProps<"/products/[id]">[
               {product.name}
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-ink-muted">{product.description}</p>
+            {(product.weatherTags.length > 0 || product.tempRatingC !== null) && (
+              <div className="mt-4">
+                <WeatherBadges
+                  weatherTags={product.weatherTags}
+                  tempRatingC={product.tempRatingC}
+                />
+              </div>
+            )}
             <div className="mt-5 border-t border-border-subtle pt-5">
               <VariantPurchasePanel
                 variants={product.variants}

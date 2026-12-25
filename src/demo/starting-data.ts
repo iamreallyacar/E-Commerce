@@ -31,6 +31,8 @@ interface SeedProductSpec {
   pictures: string[];
   stock: number;
   day: number;
+  weatherTags?: string[];
+  tempRatingC?: number | null;
   variants?: SeedVariantSpec[];
 }
 
@@ -370,6 +372,35 @@ const SEED_PRODUCTS: SeedProductSpec[] = [
   },
 ];
 
+const PRODUCT_WEATHER_METADATA: Record<string, { weatherTags: string[]; tempRatingC: number | null }> = {
+  "prod-titanium-mug": { weatherTags: ["clear-day", "cold-night"], tempRatingC: null },
+  "prod-fuji-dome-tent": { weatherTags: ["rain", "wind"], tempRatingC: null },
+  "prod-motoko-tarp": { weatherTags: ["rain", "clear-day"], tempRatingC: null },
+  "prod-solo-bivy": { weatherTags: ["rain", "wind"], tempRatingC: 0 },
+  "prod-forged-stakes": { weatherTags: ["wind"], tempRatingC: null },
+  "prod-ground-sheet": { weatherTags: ["rain"], tempRatingC: null },
+  "prod-kawaguchi-stove": { weatherTags: ["cold-night", "wind"], tempRatingC: -5 },
+  "prod-cast-iron-skillet": { weatherTags: ["clear-day"], tempRatingC: null },
+  "prod-coffee-dripper": { weatherTags: ["clear-day"], tempRatingC: null },
+  "prod-insulated-bottle": { weatherTags: ["cold-night"], tempRatingC: 0 },
+  "prod-windscreen": { weatherTags: ["wind"], tempRatingC: null },
+  "prod-down-sleeping-bag": { weatherTags: ["cold-night", "stargazing"], tempRatingC: -2 },
+  "prod-insulated-pad": { weatherTags: ["cold-night"], tempRatingC: -5 },
+  "prod-foam-pad": { weatherTags: ["cold-night", "clear-day"], tempRatingC: 5 },
+  "prod-silk-liner": { weatherTags: ["cold-night"], tempRatingC: 5 },
+  "prod-wool-blanket": { weatherTags: ["stargazing", "cold-night"], tempRatingC: 8 },
+  "prod-led-lantern": { weatherTags: ["stargazing", "clear-day"], tempRatingC: null },
+  "prod-trail-headlamp": { weatherTags: ["stargazing", "rain", "cold-night"], tempRatingC: null },
+  "prod-mini-beacon": { weatherTags: ["stargazing"], tempRatingC: null },
+  "prod-string-lights": { weatherTags: ["clear-day", "stargazing"], tempRatingC: null },
+  "prod-candle-lantern": { weatherTags: ["stargazing", "wind"], tempRatingC: null },
+  "prod-ridge-pack-45": { weatherTags: ["clear-day", "wind"], tempRatingC: null },
+  "prod-daypack-22": { weatherTags: ["clear-day"], tempRatingC: null },
+  "prod-dry-sack-15": { weatherTags: ["rain"], tempRatingC: null },
+  "prod-gear-tote": { weatherTags: ["rain", "clear-day"], tempRatingC: null },
+  "prod-hip-pouch": { weatherTags: ["clear-day"], tempRatingC: null },
+};
+
 const FLAT_LAYOUT_PRODUCTS = new Set([
   "prod-folding-spork",
   "prod-forged-stakes",
@@ -451,6 +482,7 @@ export function startingData(publicAddress: string): StartingData {
     ],
     products: SEED_PRODUCTS.map((item) => {
       const hasPictures = item.pictures.length > 0;
+      const weatherMeta = PRODUCT_WEATHER_METADATA[item.id];
       return {
         id: item.id,
         categoryId: item.categoryId,
@@ -462,6 +494,8 @@ export function startingData(publicAddress: string): StartingData {
         spinFrames: hasPictures
           ? spinPathsFor(item.id).map((path) => `${publicAddress}${path}`)
           : [],
+        weatherTags: item.weatherTags ?? weatherMeta?.weatherTags ?? [],
+        tempRatingC: item.tempRatingC !== undefined ? item.tempRatingC : (weatherMeta?.tempRatingC ?? null),
         addedAt: new Date(Date.UTC(2026, 9, item.day, 0, 0, 0)),
       };
     }),

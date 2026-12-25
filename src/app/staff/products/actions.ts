@@ -21,6 +21,8 @@ export interface ProductFormValues {
   categoryId: string;
   pictures: string;
   spinFrames: string;
+  weatherTags: string[];
+  tempRatingC: string;
   onSale: boolean;
   sku?: string;
   variantLabel?: string;
@@ -75,6 +77,25 @@ function parsePictures(raw: string): string[] {
     .filter((line) => line.length > 0);
 }
 
+function parseOptionalTempC(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (trimmed.length === 0) {
+    return null;
+  }
+  if (!/^-?\d+$/.test(trimmed)) {
+    return Number.NaN;
+  }
+  return Number.parseInt(trimmed, 10);
+}
+
+function parseWeatherTags(form: FormData): string[] {
+  return form
+    .getAll("weatherTags")
+    .filter((entry): entry is string => typeof entry === "string")
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0);
+}
+
 export async function saveProductFromForm(
   _previous: ProductFormState,
   form: FormData,
@@ -89,6 +110,8 @@ export async function saveProductFromForm(
     categoryId: textFrom(form, "categoryId"),
     pictures: textFrom(form, "pictures"),
     spinFrames: textFrom(form, "spinFrames"),
+    weatherTags: parseWeatherTags(form),
+    tempRatingC: textFrom(form, "tempRatingC"),
     onSale: form.get("onSale") === "on",
     ...(isNew
       ? {
@@ -111,6 +134,8 @@ export async function saveProductFromForm(
         categoryId: values.categoryId,
         pictures: parsePictures(values.pictures),
         spinFrames: parsePictures(values.spinFrames),
+        weatherTags: values.weatherTags,
+        tempRatingC: parseOptionalTempC(values.tempRatingC),
         onSale: values.onSale,
         sku: values.sku ?? "",
         variantLabel: values.variantLabel ?? "",
@@ -123,6 +148,8 @@ export async function saveProductFromForm(
         categoryId: values.categoryId,
         pictures: parsePictures(values.pictures),
         spinFrames: parsePictures(values.spinFrames),
+        weatherTags: values.weatherTags,
+        tempRatingC: parseOptionalTempC(values.tempRatingC),
         onSale: values.onSale,
       });
 
@@ -135,6 +162,7 @@ export async function saveProductFromForm(
 
   revalidatePath("/staff/products");
   revalidatePath(`/staff/products/${outcome.productId}`);
+  revalidatePath(`/products/${outcome.productId}`);
   revalidatePath("/staff");
   revalidatePath("/");
   redirect("/staff/products");

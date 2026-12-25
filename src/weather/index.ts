@@ -5,6 +5,19 @@ export {
   solarElevationDeg,
   solarPhaseFor,
 } from "./astronomy";
+export {
+  isWeatherTag,
+  MAX_TEMP_RATING_C,
+  MIN_TEMP_RATING_C,
+  normalizeWeatherTags,
+  pickGearForHour,
+  WEATHER_TAGS,
+  weatherPicksHeading,
+  weatherTagLabel,
+  type WeatherGearPick,
+  type WeatherMatchableProduct,
+  type WeatherTag,
+} from "./gear-match";
 export { classifyMood, describeWeatherCode, isPrecipitationCode, moodLabel } from "./mood";
 export {
   buildFallbackForecast,

@@ -12,6 +12,8 @@ export interface StartingProduct {
   description: string;
   pictures: string[];
   spinFrames?: string[];
+  weatherTags?: string[];
+  tempRatingC?: number | null;
   addedAt: Date;
 }
 
@@ -39,6 +41,8 @@ export async function replaceWithStartingCatalogue(
     data: products.map((product) => ({
       ...product,
       spinFrames: product.spinFrames ?? [],
+      weatherTags: product.weatherTags ?? [],
+      tempRatingC: product.tempRatingC ?? null,
       onSale: true,
     })),
   });

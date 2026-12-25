@@ -11,6 +11,8 @@ export interface ListedProduct {
   hasMultiplePrices: boolean;
   firstPicture: string | null;
   hasSpin: boolean;
+  weatherTags: string[];
+  tempRatingC: number | null;
   available: number;
   variantCount: number;
 }
@@ -182,6 +184,8 @@ export async function browseProducts(
       name: true,
       pictures: true,
       spinFrames: true,
+      weatherTags: true,
+      tempRatingC: true,
       addedAt: true,
       variants: {
         where: { onSale: true },
@@ -216,6 +220,8 @@ export async function browseProducts(
       hasMultiplePrices: product.hasMultiplePrices,
       firstPicture: product.pictures[0] ?? null,
       hasSpin: product.spinFrames.length > 0,
+      weatherTags: product.weatherTags,
+      tempRatingC: product.tempRatingC,
       available: product.variants.reduce((sum, v) => sum + numbersFor(numbers, v.id).available, 0),
       variantCount: product.variants.length,
     })),
@@ -236,6 +242,8 @@ export async function listProducts(viewerCustomerId: string | null): Promise<Lis
       name: true,
       pictures: true,
       spinFrames: true,
+      weatherTags: true,
+      tempRatingC: true,
       variants: {
         where: { onSale: true },
         orderBy: [{ position: "asc" }, { id: "asc" }],
@@ -254,6 +262,8 @@ export async function listProducts(viewerCustomerId: string | null): Promise<Lis
       hasMultiplePrices,
       firstPicture: product.pictures[0] ?? null,
       hasSpin: product.spinFrames.length > 0,
+      weatherTags: product.weatherTags,
+      tempRatingC: product.tempRatingC,
       available: product.variants.reduce((sum, v) => sum + numbersFor(numbers, v.id).available, 0),
       variantCount: product.variants.length,
     };

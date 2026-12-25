@@ -1,0 +1,4 @@
+BEGIN;
+ALTER TABLE "product" ADD COLUMN "weather_tags" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];
+ALTER TABLE "product" ADD COLUMN "temp_rating_c" INTEGER;
+COMMIT;

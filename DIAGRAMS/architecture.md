@@ -32,6 +32,7 @@ flowchart LR
     cart --> stock
     catalogue --> environment
     catalogue --> stock
+    catalogue --> weather
     demo --> accounts
     demo --> cart
     demo --> catalogue

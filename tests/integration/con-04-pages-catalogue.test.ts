@@ -26,6 +26,8 @@ describe("CON-4 Pages → Catalogue", () => {
       hasMultiplePrices: true,
       firstPicture: MUG_PICTURE,
       hasSpin: true,
+      weatherTags: ["clear-day", "cold-night"],
+      tempRatingC: null,
       available: 17,
       variantCount: 2,
     });

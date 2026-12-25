@@ -1,8 +1,16 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { browseProducts, listCategories, parseProductListQuery, type RawSearchParams } from "@/catalogue";
+import {
+  browseProducts,
+  listCategories,
+  listProducts,
+  parseProductListQuery,
+  type RawSearchParams,
+} from "@/catalogue";
 import { viewerCustomerId, whoIsAsking } from "@/pages-support/who-is-asking";
+import { getLakeKawaguchiForecast } from "@/weather";
 import { CatalogueView } from "./catalogue-view";
+import { WeatherGearPicks } from "./weather-gear-picks";
 
 export default function ProductListPage({ searchParams }: PageProps<"/">) {
   return (
@@ -25,17 +33,33 @@ async function ProductList({ searchParams }: { searchParams: Promise<RawSearchPa
   const rawParams = await searchParams;
   const query = parseProductListQuery(rawParams);
   const viewer = await whoIsAsking();
-  const [result, categories] = await Promise.all([
-    browseProducts(query, viewerCustomerId(viewer)),
+  const customerId = viewerCustomerId(viewer);
+  const [result, categories, allProducts, forecast] = await Promise.all([
+    browseProducts(query, customerId),
     listCategories(),
+    listProducts(customerId),
+    getLakeKawaguchiForecast(),
   ]);
+  const candidates = allProducts.map((product) => ({
+    id: product.id,
+    name: product.name,
+    minPrice: product.minPrice,
+    hasMultiplePrices: product.hasMultiplePrices,
+    firstPicture: product.firstPicture,
+    weatherTags: product.weatherTags,
+    tempRatingC: product.tempRatingC,
+    available: product.available,
+  }));
   return (
-    <CatalogueView
-      basePath="/"
-      query={query}
-      result={result}
-      categories={categories}
-      showCategoryFilter={true}
-    />
+    <>
+      <WeatherGearPicks forecast={forecast} candidates={candidates} />
+      <CatalogueView
+        basePath="/"
+        query={query}
+        result={result}
+        categories={categories}
+        showCategoryFilter={true}
+      />
+    </>
   );
 }

@@ -16,6 +16,8 @@ export interface ShownProduct {
   description: string;
   pictures: string[];
   spinFrames: string[];
+  weatherTags: string[];
+  tempRatingC: number | null;
   variants: ShownVariant[];
 }
 
@@ -53,6 +55,8 @@ export async function productForPage(productId: string, viewerCustomerId: string
       description: product.description,
       pictures: product.pictures,
       spinFrames: product.spinFrames,
+      weatherTags: product.weatherTags,
+      tempRatingC: product.tempRatingC,
       variants: product.variants.map((variant) => ({
         id: variant.id,
         sku: variant.sku,

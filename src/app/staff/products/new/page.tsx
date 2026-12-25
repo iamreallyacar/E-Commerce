@@ -45,6 +45,8 @@ async function NewStaffProductContent() {
             stock: "0",
             pictures: "",
             spinFrames: "",
+            weatherTags: [],
+            tempRatingC: "",
             onSale: true,
           }}
           submitLabel="Add product"

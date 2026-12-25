@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { WEATHER_TAGS, weatherTagLabel } from "@/weather/gear-match";
 import { saveProductFromForm, type ProductFormState, type ProductFormValues } from "./actions";
 
 interface ProductFormProps {
@@ -163,6 +164,42 @@ export function ProductForm({
         />
         {state.errors.spinFrames !== undefined && (
           <span className="text-xs font-medium text-danger">{state.errors.spinFrames}</span>
+        )}
+      </label>
+
+      <fieldset className="flex flex-col gap-2">
+        <legend className="text-sm font-medium text-foreground">Weather suitability (optional)</legend>
+        <div className="flex flex-wrap gap-3 pt-1">
+          {WEATHER_TAGS.map((tag) => (
+            <label key={tag} className="inline-flex items-center gap-1.5 text-sm text-foreground">
+              <input
+                type="checkbox"
+                name="weatherTags"
+                value={tag}
+                defaultChecked={state.values.weatherTags.includes(tag)}
+                className="accent-forest"
+              />
+              {weatherTagLabel(tag)}
+            </label>
+          ))}
+        </div>
+        {state.errors.weatherTags !== undefined && (
+          <span className="text-xs font-medium text-danger">{state.errors.weatherTags}</span>
+        )}
+      </fieldset>
+
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
+        Comfort temperature rating (°C, optional)
+        <input
+          name="tempRatingC"
+          type="text"
+          inputMode="numeric"
+          defaultValue={state.values.tempRatingC}
+          placeholder="e.g. -2 for sleeping bags or 5 for liners"
+          className="brand-input max-w-xs tabular-nums"
+        />
+        {state.errors.tempRatingC !== undefined && (
+          <span className="text-xs font-medium text-danger">{state.errors.tempRatingC}</span>
         )}
       </label>
 
