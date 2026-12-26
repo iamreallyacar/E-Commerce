@@ -64,7 +64,8 @@ export function CampsiteScene({
   onMove,
 }: CampsiteSceneProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const webglSupported = useSyncExternalStore(subscribeNoop, detectWebGL, () => true);
+  const webglSupported = useSyncExternalStore(subscribeNoop, detectWebGL, () => false);
+  const [webglFailed, setWebglFailed] = useState<boolean>(false);
   const [loadingCount, setLoadingCount] = useState<number>(0);
 
   const callbacksRef = useRef({ onSelect, onMove });
@@ -98,14 +99,22 @@ export function CampsiteScene({
     const container = containerRef.current;
     if (container === null) return;
 
-    if (!webglSupported) {
+    if (!webglSupported || webglFailed) {
       return;
     }
 
     const width = Math.max(container.clientWidth, 300);
     const height = Math.max(container.clientHeight, 320);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    } catch {
+      queueMicrotask(() => {
+        setWebglFailed(true);
+      });
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = true;
@@ -457,12 +466,13 @@ export function CampsiteScene({
       renderer.domElement.removeEventListener("pointercancel", handlePointerUp);
       controls.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
       stateRef.current = null;
     };
-  }, [webglSupported]);
+  }, [webglSupported, webglFailed]);
   useEffect(() => {
     const ctx = stateRef.current;
     if (ctx === null) return;
@@ -652,7 +662,7 @@ export function CampsiteScene({
     }
   }, [gearById, items, selectedInstanceId]);
 
-  if (!webglSupported) {
+  if (!webglSupported || webglFailed) {
     return (
       <div
         data-testid="campsite-webgl-fallback"

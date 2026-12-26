@@ -40,10 +40,10 @@ describe("CON-4 Pages → Catalogue", () => {
     expect(outcome.product.id).toBe(TITANIUM_MUG.id);
     expect(outcome.product.name).toBe(TITANIUM_MUG.name);
     expect(outcome.product.pictures).toEqual([
-      `${INTEGRATION_TEST_PUBLIC_ADDRESS}/pictures/renders/${TITANIUM_MUG.id}/hero.png`,
-      `${INTEGRATION_TEST_PUBLIC_ADDRESS}/pictures/renders/${TITANIUM_MUG.id}/alt.png`,
-      `${INTEGRATION_TEST_PUBLIC_ADDRESS}/pictures/renders/${TITANIUM_MUG.id}/back.png`,
-      `${INTEGRATION_TEST_PUBLIC_ADDRESS}/pictures/renders/${TITANIUM_MUG.id}/detail.png`,
+      `${INTEGRATION_TEST_PUBLIC_ADDRESS}/pictures/renders/${TITANIUM_MUG.id}/hero.webp`,
+      `${INTEGRATION_TEST_PUBLIC_ADDRESS}/pictures/renders/${TITANIUM_MUG.id}/alt.webp`,
+      `${INTEGRATION_TEST_PUBLIC_ADDRESS}/pictures/renders/${TITANIUM_MUG.id}/back.webp`,
+      `${INTEGRATION_TEST_PUBLIC_ADDRESS}/pictures/renders/${TITANIUM_MUG.id}/detail.webp`,
     ]);
     expect(outcome.product.spinFrames).toHaveLength(36);
     expect(outcome.product.variants).toEqual([

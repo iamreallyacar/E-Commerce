@@ -1,3 +1,4 @@
+export { checkVariantForCart } from "./availability";
 export type { CheckedCart, CheckedLine, LineProblem } from "./checking";
 export {
   addToCart,

@@ -30,6 +30,7 @@ flowchart LR
     app --> orders
     app --> pages_support
     app --> weather
+    campsite --> catalogue
     campsite --> weather
     cart --> catalogue
     cart --> environment

@@ -23,5 +23,11 @@ async function CampsiteContent({ searchParams }: CampsitePageProps) {
   const [params, viewer] = await Promise.all([searchParams, whoIsAsking()]);
   const gear = await listCampsiteGear(viewerCustomerId(viewer));
   const addParam = Array.isArray(params.add) ? params.add[0] : params.add;
-  return <CampsiteBuilder gear={gear} initialAddProductId={addParam ?? null} />;
+  return (
+    <CampsiteBuilder
+      gear={gear}
+      initialAddProductId={addParam ?? null}
+      isStaff={viewer?.role === "staff"}
+    />
+  );
 }

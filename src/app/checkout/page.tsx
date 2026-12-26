@@ -65,7 +65,7 @@ async function CheckoutAddressContent({ searchParams }: CheckoutPageProps) {
     <div>
       <h1 className="mb-6 text-2xl font-semibold sm:text-3xl">Shipping address</h1>
       <div className="brand-card p-5 sm:p-6">
-        <AddressForm initialValues={initialValues} />
+        <AddressForm key={JSON.stringify(initialValues)} initialValues={initialValues} />
       </div>
     </div>
   );

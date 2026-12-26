@@ -1,4 +1,43 @@
 import { expect, test } from "@playwright/test";
+import { setUpStore } from "../support/store-setup";
+
+test.beforeEach(() => {
+  setUpStore();
+});
+
+test("campsite builder renders non-WebGL fallback cleanly when WebGL is unavailable", async ({ page }) => {
+  await page.addInitScript(() => {
+    const orig = Reflect.get(HTMLCanvasElement.prototype, "getContext") as (
+      this: HTMLCanvasElement,
+      contextId: string,
+      options?: unknown,
+    ) => RenderingContext | null;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      contextId: string,
+      options?: unknown,
+    ): RenderingContext | null {
+      if (/webgl/i.test(contextId)) {
+        return null;
+      }
+      return orig.call(this, contextId, options);
+    } as typeof HTMLCanvasElement.prototype.getContext;
+  });
+  await page.goto("/campsite");
+  await expect(page.getByTestId("campsite-webgl-fallback")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Lakeside Campsite Builder" })).toBeVisible();
+  await page.getByTestId("campsite-clear-all").click();
+  await page.getByTestId("add-gear-prod-titanium-mug").click();
+  await expect(page.getByTestId("placed-gear-list").locator("li")).toHaveCount(1);
+});
+
+test("campsite ?add= deep link is idempotent across reloads", async ({ page }) => {
+  await page.goto("/campsite?add=prod-titanium-mug");
+  await expect(page.getByTestId("placed-gear-list").locator("li")).toHaveCount(7);
+  await expect(page).toHaveURL(/\/campsite$/);
+  await page.reload();
+  await expect(page.getByTestId("placed-gear-list").locator("li")).toHaveCount(7);
+});
 
 test("campsite builder loads, supports placing/editing gear, lighting modes, and responsive layout", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });

@@ -120,11 +120,14 @@ export async function logIn(email: string, password: string, connection = "defau
   const endsAt = loginEnd(currentTime);
   const createdSession = await inTransaction(
     async (transaction) => {
-      const fresh = await transaction.account.findUnique({
-        where: { id: account.id },
-        select: { passwordHash: true },
-      });
-      if (fresh === null || fresh.passwordHash !== account.passwordHash) {
+      const freshRows = await transaction.$queryRaw<{ password_hash: string }[]>`
+        SELECT password_hash
+        FROM account
+        WHERE id = ${account.id}
+        FOR UPDATE
+      `;
+      const fresh = freshRows[0];
+      if (fresh === undefined || fresh.password_hash !== account.passwordHash) {
         return false;
       }
       await transaction.loginLockout.deleteMany({ where: { email: comparable, connection } });

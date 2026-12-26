@@ -4,6 +4,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -567,6 +568,40 @@ def check_migration_transactions() -> bool:
     return True
 
 
+def check_test_import_boundaries() -> bool:
+    violations: list[str] = []
+    src_dir = ROOT_DIR / "src"
+    for path in sorted(src_dir.rglob("*.test.ts")) + sorted(src_dir.rglob("*.spec.ts")) + sorted(src_dir.rglob("*.test.tsx")) + sorted(src_dir.rglob("*.spec.tsx")):
+        violations.append(f"{path.relative_to(ROOT_DIR).as_posix()}: test file inside src/ is forbidden (place under tests/)")
+
+    import_re = re.compile(r"""(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"](@\/[^'"]+)['"]|import\(\s*['"](@\/[^'"]+)['"]\s*\)""")
+    tests_dir = ROOT_DIR / "tests"
+    if tests_dir.exists():
+        for path in sorted(tests_dir.rglob("*.ts")) + sorted(tests_dir.rglob("*.tsx")):
+            rel = path.relative_to(ROOT_DIR).as_posix()
+            text = path.read_text(encoding="utf-8")
+            for match in import_re.finditer(text):
+                spec = match.group(1) or match.group(2)
+                if not spec:
+                    continue
+                parts = spec.split("/")
+                if len(parts) <= 2:
+                    continue
+                if spec.startswith("@/app/api/") and spec.endswith("/route"):
+                    continue
+                if spec.startswith("@/app/") and spec.endswith("/actions"):
+                    continue
+                violations.append(f"{rel}: deep internal import '{spec}' forbidden in tests (use public module barrel, route, or action)")
+
+    if violations:
+        print(f"Test import boundary check failed ({len(violations)} violations):", file=sys.stderr)
+        for v in violations[:50]:
+            print(f"  {v}", file=sys.stderr)
+        return False
+    print("Test import boundary check passed.")
+    return True
+
+
 def main() -> int:
     total_start = time.monotonic()
     env = build_env()
@@ -576,6 +611,8 @@ def main() -> int:
     if not check_no_skipped_tests(env):
         return 1
     if not check_migration_transactions():
+        return 1
+    if not check_test_import_boundaries():
         return 1
 
     phase1: list[tuple[str, Callable[[], tuple[bool, str]]]] = [

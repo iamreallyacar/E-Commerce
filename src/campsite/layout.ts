@@ -6,6 +6,7 @@ export type LightingOverride = "weather" | "day" | "night";
 export interface PlacedGearItem {
   instanceId: string;
   productId: string;
+  variantId?: string | null;
   zone: PlacementZone;
   x: number;
   z: number;

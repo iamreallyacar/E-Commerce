@@ -22,14 +22,14 @@ test("catalogue cards show 360° badge and product detail gallery supports thumb
   await expect(page).toHaveURL(/\/products\/prod-titanium-mug/);
 
   const mainImg = page.locator("main img").first();
-  await expect(mainImg).toHaveAttribute("src", /\/pictures\/renders\/prod-titanium-mug\/hero\.png$/);
+  await expect(mainImg).toHaveAttribute("src", /\/pictures\/renders\/prod-titanium-mug\/hero\.webp$/);
   await expect(page.getByRole("tab", { name: /View picture 2 of 4/ })).toBeVisible();
   await expect(page.getByRole("tab", { name: /360°/ })).toBeVisible();
 
   expect(spinRequests.length).toBe(0);
 
   await page.getByRole("tab", { name: /View picture 2 of 4/ }).click();
-  await expect(mainImg).toHaveAttribute("src", /\/pictures\/renders\/prod-titanium-mug\/alt\.png$/);
+  await expect(mainImg).toHaveAttribute("src", /\/pictures\/renders\/prod-titanium-mug\/alt\.webp$/);
 
   await page.getByRole("tab", { name: /360°/ }).click();
   const spinRegion = page.getByRole("region", { name: /360° interactive view/ });
@@ -64,7 +64,7 @@ test("staff can view and edit 360° spin frame URLs and products without spin fr
   await page.getByLabel("Initial variant SKU").fill("HCS-COMP-01");
   await page.getByLabel("Price (JPY, min ¥50)").fill("1800");
   await page.getByLabel("Initial stock").fill("5");
-  await page.getByLabel("Picture URLs (one per line, optional)").fill("/pictures/renders/prod-titanium-mug/hero.png");
+  await page.getByLabel("Picture URLs (one per line, optional)").fill("/pictures/renders/prod-titanium-mug/hero.webp");
   await page.getByRole("button", { name: "Add product" }).click();
   await expect(page).toHaveURL(/\/staff\/products$/);
 

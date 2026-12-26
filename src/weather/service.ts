@@ -81,8 +81,8 @@ function buildHour(
 export function buildFallbackForecast(anchorTime: Date): WeatherForecast {
   const anchor = roundToUtcHour(anchorTime);
   const hours: WeatherHour[] = [];
-  const monthUtc = anchor.getUTCMonth();
-  const baseTemp = monthUtc >= 5 && monthUtc <= 8 ? 19 : monthUtc >= 10 || monthUtc <= 2 ? 4 : 11;
+  const monthJst = new Date(anchor.getTime() + 9 * MS_PER_HOUR).getUTCMonth();
+  const baseTemp = monthJst >= 5 && monthJst <= 8 ? 19 : monthJst >= 10 || monthJst <= 2 ? 4 : 11;
 
   for (let offset = 0; offset < FORECAST_HOURS; offset += 1) {
     const date = new Date(anchor.getTime() + offset * MS_PER_HOUR);

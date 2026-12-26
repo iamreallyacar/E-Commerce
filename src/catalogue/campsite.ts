@@ -2,6 +2,14 @@ import { database } from "@/environment";
 import { variantNumbers } from "@/stock";
 import { numbersFor } from "./product-numbers";
 
+export interface CampsiteVariantOption {
+  id: string;
+  label: string;
+  sku: string;
+  price: number;
+  available: number;
+}
+
 export interface CampsiteGearItem {
   id: string;
   name: string;
@@ -15,6 +23,7 @@ export interface CampsiteGearItem {
   available: number;
   weatherTags: string[];
   tempRatingC: number | null;
+  variants: CampsiteVariantOption[];
 }
 
 export async function listCampsiteGear(viewerCustomerId: string | null): Promise<CampsiteGearItem[]> {
@@ -31,7 +40,7 @@ export async function listCampsiteGear(viewerCustomerId: string | null): Promise
       variants: {
         where: { onSale: true },
         orderBy: [{ position: "asc" }, { id: "asc" }],
-        select: { id: true, price: true },
+        select: { id: true, label: true, sku: true, price: true },
       },
     },
   });
@@ -42,11 +51,18 @@ export async function listCampsiteGear(viewerCustomerId: string | null): Promise
   return products
     .filter((product): product is typeof product & { modelUrl: string } => product.modelUrl !== null)
     .map((product) => {
-      const prices = product.variants.map((v) => v.price);
+      const variants: CampsiteVariantOption[] = product.variants.map((variant) => ({
+        id: variant.id,
+        label: variant.label,
+        sku: variant.sku,
+        price: variant.price,
+        available: numbersFor(numbers, variant.id).available,
+      }));
+      const prices = variants.map((v) => v.price);
       const minPrice = prices.length > 0 ? Math.min(...prices) : 0;
       let available = 0;
-      for (const variant of product.variants) {
-        available += numbersFor(numbers, variant.id).available;
+      for (const variant of variants) {
+        available += variant.available;
       }
       return {
         id: product.id,
@@ -61,6 +77,7 @@ export async function listCampsiteGear(viewerCustomerId: string | null): Promise
         available,
         weatherTags: product.weatherTags,
         tempRatingC: product.tempRatingC,
+        variants,
       };
     });
 }

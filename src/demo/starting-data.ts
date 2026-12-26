@@ -447,8 +447,8 @@ const FLAT_LAYOUT_PRODUCTS = new Set([
 ]);
 
 function renderPathsFor(productId: string): string[] {
-  const thirdShot = FLAT_LAYOUT_PRODUCTS.has(productId) ? "top.png" : "back.png";
-  return ["hero.png", "alt.png", thirdShot, "detail.png"].map(
+  const thirdShot = FLAT_LAYOUT_PRODUCTS.has(productId) ? "top.webp" : "back.webp";
+  return ["hero.webp", "alt.webp", thirdShot, "detail.webp"].map(
     (file) => `/pictures/renders/${productId}/${file}`,
   );
 }

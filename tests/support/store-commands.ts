@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -15,14 +15,18 @@ export interface CommandOutcome {
 export function copyOfProject(): string {
   mkdirSync(COPIES_FOLDER, { recursive: true });
   const copyRoot = mkdtempSync(join(COPIES_FOLDER, "copy-"));
-  const files = execFileSync("git", ["ls-files", "--cached", "-z"], {
+  const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], {
     cwd: PROJECT_ROOT,
     encoding: "utf8",
   })
     .split("\0")
     .filter((path) => path !== "");
   for (const path of files) {
-    cpSync(join(PROJECT_ROOT, path), join(copyRoot, path), { recursive: true });
+    const srcPath = join(PROJECT_ROOT, path);
+    if (!existsSync(srcPath)) {
+      continue;
+    }
+    cpSync(srcPath, join(copyRoot, path), { recursive: true });
   }
   execFileSync("cp", ["-al", join(PROJECT_ROOT, "node_modules"), join(copyRoot, "node_modules")]);
   return copyRoot;

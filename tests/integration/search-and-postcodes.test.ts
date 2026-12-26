@@ -2,7 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { browseProducts, createProduct } from "@/catalogue";
 import { resetToStartingData } from "@/demo";
 import { disconnectDatabase } from "@/environment";
-import { lookupJapanesePostcode } from "@/pages-support/postcodes";
+import { GET as getPostcode } from "@/app/api/postcodes/route";
 
 describe("PostgreSQL full-text/fuzzy search and offline postcode lookup", () => {
   beforeEach(async () => {
@@ -108,10 +108,12 @@ describe("PostgreSQL full-text/fuzzy search and offline postcode lookup", () => 
   });
 
   it("preserves offline Japanese postcode lookup across 24-hour demo reset", async () => {
-    const before = lookupJapanesePostcode("401-0301");
+    const beforeRes = getPostcode(new Request("http://localhost/api/postcodes?postcode=401-0301"));
+    const before = (await beforeRes.json()) as { found: boolean };
     await resetToStartingData();
-    const after = lookupJapanesePostcode("401-0301");
-    expect(before.status).toBe("found");
+    const afterRes = getPostcode(new Request("http://localhost/api/postcodes?postcode=401-0301"));
+    const after = (await afterRes.json()) as { found: boolean };
+    expect(before.found).toBe(true);
     expect(after).toEqual(before);
   });
 });
