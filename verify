@@ -6,6 +6,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -486,6 +487,46 @@ def playwright_projects(env: dict[str, str]) -> list[str]:
     return projects
 
 
+def read_dotenv_value(key: str) -> str | None:
+    dotenv_path = ROOT_DIR / ".env"
+    if not dotenv_path.exists():
+        return None
+    for raw_line in dotenv_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        if k.strip() == key:
+            return v.strip().strip('"').strip("'")
+    return None
+
+
+def is_tcp_reachable(host: str, port: int, timeout: float = 1.0) -> bool:
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def ensure_local_postgres(env: dict[str, str]) -> bool:
+    db_url = env.get("DATABASE_URL") or read_dotenv_value("DATABASE_URL") or DEFAULT_SYSTEM_DB_URL
+    parsed = urlparse(db_url)
+    host = parsed.hostname or "127.0.0.1"
+    port = parsed.port or 5432
+    if is_tcp_reachable(host, port):
+        return True
+    if host not in {"127.0.0.1", "localhost", "::1"} or not shutil.which("docker"):
+        return True
+    print(f"Local PostgreSQL ({host}:{port}) is not running; starting via docker compose...", flush=True)
+    ok, output = run_step("Start local PostgreSQL", ["docker", "compose", "up", "-d", "--wait"], env)
+    if not ok:
+        if output:
+            print(output, flush=True)
+        return False
+    return True
+
+
 def ensure_system_databases(env: dict[str, str], count: int) -> tuple[bool, list[str]]:
     base_url = env.get("SYSTEM_TEST_DATABASE_URL", DEFAULT_SYSTEM_DB_URL)
     base_db = urlparse(base_url).path.lstrip("/") or "hcs_system"
@@ -622,6 +663,9 @@ def main() -> int:
         ("Unit tests", lambda: run_step("Unit tests", ["npm", "run", "test:unit"], env)),
     ]
     if not run_phase("Phase 1: Static checks & unit tests", phase1):
+        return 1
+
+    if not ensure_local_postgres(env):
         return 1
 
     phase2: list[tuple[str, Callable[[], tuple[bool, str]]]] = [
